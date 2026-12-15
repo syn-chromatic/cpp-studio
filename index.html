@@ -1229,6 +1229,9 @@
             .toolchain-pill { width: 30px; height: 30px; }
             .topbar-right { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; min-width: 0; }
             .topbar-right .btn { height: 30px; padding: 0 9px; font-size: 12px; }
+            body.kb-open { height: var(--vvh, 100dvh); }
+            body.kb-open .terminal-pane, body.kb-open #splitResizer { display: none; }
+            body.kb-open.mode-problems .problem-pane { height: calc(var(--vvh, 100dvh) * 0.22); }
             .code-layer, .gutter { font-size: 13px !important; }
             .gutter { width: 38px; padding-right: 8px; }
             .stdin-textarea, .term-input { font-size: 14px !important; }
@@ -1237,12 +1240,12 @@
             .editor-pane { width: 100% !important; height: auto !important; flex: 1 1 0 !important; min-height: 110px; }
             .terminal-pane { width: 100%; min-width: 0; flex: 0 0 auto; height: var(--term-h, 30dvh); min-height: 34px; }
             .terminal-pane.collapsed { height: 34px; }
-            .resizer { width: 100%; height: 18px; position: relative; background: #26272b; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); cursor: row-resize; }
-            .resizer::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 4px; margin: -2px 0 0 -23px; border-radius: 2px; background: #7b8190; }
+            .resizer { width: 100%; height: 18px; position: relative; background: #232838; border-top: 1px solid #343b52; border-bottom: 1px solid #343b52; cursor: row-resize; }
+            .resizer::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 4px; margin: -2px 0 0 -23px; border-radius: 2px; background: #6f7aa8; }
             body.mode-problems .problem-pane { flex: 0 0 auto; height: var(--pp-h, 26dvh); max-height: none; }
             body.mode-problems .problem-pane.collapsed { display: none; }
-            body.mode-problems .pp-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; height: 30px; padding: 0 12px; background: #26272b; border-bottom: 1px solid var(--border-color); font-size: 12px; font-weight: 700; color: #e4e4e7; touch-action: none; position: relative; user-select: none; }
-            .pp-grip { position: absolute; left: 50%; top: 50%; width: 46px; height: 4px; margin: -2px 0 0 -23px; border-radius: 2px; background: #7b8190; }
+            body.mode-problems .pp-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; height: 30px; padding: 0 12px; background: #232838; border-top: 1px solid #343b52; border-bottom: 1px solid #343b52; font-size: 12px; font-weight: 700; color: #e4e4e7; touch-action: none; position: relative; user-select: none; }
+            .pp-grip { position: absolute; left: 50%; top: 50%; width: 46px; height: 4px; margin: -2px 0 0 -23px; border-radius: 2px; background: #6f7aa8; }
             .pp-chev { color: #e8b04a; font-size: 14px; transition: transform .15s; }
             .pp-bar.collapsed .pp-chev { transform: rotate(180deg); }
             .kbd-hint { display: none; }
@@ -1341,8 +1344,8 @@
             </div>
         </aside>
 
-        <div id="ppBar" class="pp-bar"><span id="ppBarTitle">Problem</span><span class="pp-grip"></span><span class="pp-chev">&#9662;</span></div>
         <aside id="problemPane" class="problem-pane"></aside>
+        <div id="ppBar" class="pp-bar"><span id="ppBarTitle">Problem</span><span class="pp-grip"></span><span class="pp-chev">&#9652;</span></div>
 
         <!-- Center Code Editor -->
         <section id="editorPane" class="editor-pane">
@@ -1382,6 +1385,7 @@
             <div class="panel-tabs">
                 <div class="panel-tab-list">
                     <button class="panel-tab active" data-panel="output">Output</button>
+                    <button class="panel-tab" data-panel="build">Build</button>
                     <button class="panel-tab" data-panel="problems">
                         <span>Problems</span>
                         <span id="problemCountBadge" class="count-pill">0</span>
@@ -1400,6 +1404,14 @@
 
             <!-- OUTPUT TAB -->
             <div id="panelOutput" class="panel-view">
+                <!-- Console Output -->
+                <div id="outputConsole" class="output-console"><span style="color: #858585;">The compiler is not loaded yet.
+Press <strong style="color: #7dd3fc;">Load compiler</strong> (or <strong style="color: #3fb950;">Run</strong>) to download the real Clang/LLVM C++17 compiler (about 99 MB, kept in the browser cache afterwards).
+Once it is loaded, errors are underlined as you type and programs are compiled and run for real, inside your browser.</span></div>
+            </div>
+
+            <!-- BUILD TAB -->
+            <div id="panelBuild" class="panel-view hidden">
                 <!-- Real-Time Multi-Stage Progress HUD -->
                 <div class="progress-hud">
                     <div class="hud-header">
@@ -1440,10 +1452,6 @@
                     </div>
                 </div>
 
-                <!-- Console Output -->
-                <div id="outputConsole" class="output-console"><span style="color: #858585;">The compiler is not loaded yet.
-Press <strong style="color: #7dd3fc;">Load compiler</strong> (or <strong style="color: #3fb950;">Run</strong>) to download the real Clang/LLVM C++17 compiler (about 99 MB, kept in the browser cache afterwards).
-Once it is loaded, errors are underlined as you type and programs are compiled and run for real, inside your browser.</span></div>
             </div>
 
             <!-- PROBLEMS TAB -->
@@ -2140,6 +2148,7 @@ int main() {
                     btn.classList.toggle("active", btn.dataset.panel === panelName);
                 });
                 document.getElementById("panelOutput").classList.toggle("hidden", panelName !== "output");
+                document.getElementById("panelBuild").classList.toggle("hidden", panelName !== "build");
                 document.getElementById("panelProblems").classList.toggle("hidden", panelName !== "problems");
                 document.getElementById("panelStdin").classList.toggle("hidden", panelName !== "stdin");
                 const pt = document.getElementById("panelTests"); if (pt) pt.classList.toggle("hidden", panelName !== "tests");
@@ -2219,6 +2228,10 @@ int main() {
                     waiting: "⌨ Waiting for input..."
                 };
                 el.statusIndicator.textContent = labels[next];
+                const actTab = document.querySelector(".panel-tab.active");
+                const ap = actTab ? actTab.dataset.panel : "output";
+                if ((next === "loading" || next === "compiling") && ap === "output") switchPanel("build");
+                else if ((next === "running" || next === "waiting" || next === "idle") && ap === "build") switchPanel("output");
                 setToolchainUI();
             }
 
@@ -3272,7 +3285,7 @@ int main() {
                 session = null;
                 interactiveSession = { lines: [], eof: false };
                 cachedBuild = null;
-                switchPanel("output");
+                switchPanel("build");
                 el.execMetaBar.classList.add("hidden");
                 el.downloadWasmBtn.disabled = true;
                 el.statusBar.classList.remove("error-state");
@@ -3588,7 +3601,7 @@ int main() {
                 });
                 $("newFileBtn").addEventListener("click", startNewFile);
 
-                el.preloadBtn.addEventListener("click", () => { switchPanel("output"); preloadToolchain(); });
+                el.preloadBtn.addEventListener("click", () => { switchPanel("build"); preloadToolchain(); });
                 el.formatBtn.addEventListener("click", formatCode);
                 el.compileBtn.addEventListener("click", () => compileAndRun(true));
                 el.runBtn.addEventListener("click", () => compileAndRun(false));
@@ -4180,13 +4193,23 @@ int main() {
                 barDrag(ppBar, (y) => {
                     if (!mob()) return;
                     const r = ws.getBoundingClientRect();
-                    const h = Math.max(0, Math.min(r.height - 200, y - pp.getBoundingClientRect().top));
+                    const h = Math.max(0, Math.min(r.height - 200, y - r.top - 15));
                     if (h < 40) { pp.classList.add("collapsed"); ppBar.classList.add("collapsed"); }
                     else { pp.classList.remove("collapsed"); ppBar.classList.remove("collapsed"); pp.style.setProperty("--pp-h", h + "px"); }
                 }, () => {
                     const c = pp.classList.toggle("collapsed"); ppBar.classList.toggle("collapsed", c);
                     if (!c && pp.getBoundingClientRect().height < 60) pp.style.removeProperty("--pp-h");
                 });
+                // keyboard open (editor focused on a phone): hide the output area so the editor gets the room
+                const vv = window.visualViewport;
+                const syncVV = () => {
+                    if (!vv) return;
+                    document.documentElement.style.setProperty("--vvh", vv.height + "px");
+                    if (document.body.classList.contains("kb-open")) window.scrollTo(0, 0);
+                };
+                if (vv) { vv.addEventListener("resize", syncVV); vv.addEventListener("scroll", syncVV); }
+                el.codeTextarea.addEventListener("focus", () => { if (!mob()) return; syncVV(); document.body.classList.add("kb-open"); });
+                el.codeTextarea.addEventListener("blur", () => document.body.classList.remove("kb-open"));
                 const expandTerm = () => term.classList.remove("collapsed");
                 document.querySelector(".panel-tabs").addEventListener("click", expandTerm);
                 $("runBtn").addEventListener("click", expandTerm);
