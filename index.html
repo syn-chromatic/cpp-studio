@@ -1386,7 +1386,7 @@ Once it is loaded, errors are underlined as you type and programs are compiled a
             <div id="panelStdin" class="panel-view hidden">
                 <div class="stdin-wrapper">
                     <div style="display:flex; justify-content:space-between; align-items:center; color:#94a3b8; font-size:12px;">
-                        <span id="stdinLabel">Standard Input (<code style="color:#9cdcfe;">std::cin</code>) passed directly to WASI <code style="color:#9cdcfe;">fd_read(0)</code>:</span>
+                        <span id="stdinLabel">STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:</span>
                         <button id="clearStdinBtn" class="icon-btn">Clear Input</button>
                     </div>
                     <div id="stdinPresets" class="stdin-presets"></div>
@@ -3646,7 +3646,7 @@ int main() {
                 $("stdinTabLabel").textContent = isFile ? "in.txt Input" : "Stdin Input";
                 $("stdinLabel").innerHTML = isFile
                     ? 'Contents of <code style="color:#9cdcfe;">in.txt</code> (your program reads this file; its <code style="color:#9cdcfe;">out.txt</code> is shown in Output):'
-                    : 'Standard Input (<code style="color:#9cdcfe;">std::cin</code>) passed directly to WASI <code style="color:#9cdcfe;">fd_read(0)</code>:';
+                    : 'STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:';
                 const btns = p.examples.map((e, i) => `<button data-ex="${i}">Example ${i + 1}</button>`).join("") +
                     p.tests.cases.filter((c) => c.source !== "example").slice(0, 12).map((c) => `<button data-case="${p.tests.cases.indexOf(c)}">${escapeHtml(c.name)}</button>`).join("");
                 $("stdinPresets").innerHTML = `<span>Insert default input:</span>${btns}`;
@@ -3899,7 +3899,7 @@ int main() {
                     el.stdinInput.value = studioState.stdin;
                     el.stdinInput.dispatchEvent(new Event("input"));
                     $("stdinTabLabel").textContent = "Stdin Input";
-                    $("stdinLabel").innerHTML = 'Standard Input (<code style="color:#9cdcfe;">std::cin</code>) passed directly to WASI <code style="color:#9cdcfe;">fd_read(0)</code>:';
+                    $("stdinLabel").innerHTML = 'STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:';
                     $("stdinPresets").innerHTML = "";
                     const act = document.querySelector(".panel-tab.active");
                     if (act && act.dataset.panel === "tests") switchPanel("output");
