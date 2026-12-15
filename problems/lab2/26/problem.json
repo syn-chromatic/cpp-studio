@@ -1,0 +1,108 @@
+{
+ "id": "26",
+ "lab": 2,
+ "number": 26,
+ "title": "Lab 2 – Problem 26",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 4",
+    "in": "tests/04.in",
+    "out": "tests/04.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 5",
+    "in": "tests/05.in",
+    "out": "tests/05.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 6",
+    "in": "tests/06.in",
+    "out": "tests/06.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 7",
+    "in": "tests/07.in",
+    "out": "tests/07.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 8",
+    "in": "tests/08.in",
+    "out": "tests/08.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given a matrix of size n×n find the largest negative element that is above the minor diagonal"
+  },
+  {
+   "heading": "Формат входного файла"
+  },
+  {
+   "text": "numbers n and matrix elements a_ij (1 ≤ n ≤ 10, − 10^6 ≤ a_ij ≤ 10^6)."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "output the answer, if answer does not exist output \"NO\""
+  },
+  {
+   "heading": "Example"
+  },
+  {
+   "example": 1
+  },
+  {
+   "example": 2
+  }
+ ],
+ "examples": [
+  {
+   "input": "4\n9 -6 -2 4\n-8 -2 1 9\n-4 7 4 -9\n4 -4 -5 -5",
+   "output": "-2"
+  },
+  {
+   "input": "3\n1 2 3\n4 5 6\n7 8 9",
+   "output": "NO"
+  }
+ ]
+}

@@ -1,0 +1,3968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Studio — On-Device WebAssembly IDE & Compiler</title>
+    <style>
+        /* =====================================================================
+           VS CODE DARK+ THEME & SELF-CONTAINED LAYOUT SYSTEM (ZERO CDN DEPENDENCIES)
+           ===================================================================== */
+        :root {
+            --bg-editor: #1e1e1e;
+            --bg-sidebar: #252526;
+            --bg-header: #323233;
+            --bg-panel: #1e1e1e;
+            --bg-tab-inactive: #2d2d2d;
+            --bg-tab-active: #1e1e1e;
+            --bg-hover: #2a2d2e;
+            --bg-input: #3c3c3c;
+            --border-color: #3c3c3c;
+            --border-subtle: #2d2d2d;
+            --text-primary: #d4d4d4;
+            --text-bright: #ffffff;
+            --text-muted: #858585;
+            --accent-blue: #007acc;
+            --accent-blue-hover: #1b8ad3;
+            --accent-sky: #38bdf8;
+            --accent-green: #2ea043;
+            --accent-green-hover: #3fb950;
+            --accent-red: #f14c4c;
+            --accent-amber: #cca700;
+            --accent-purple: #c586c0;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-editor);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #424242;
+            border-radius: 5px;
+            border: 2px solid #1e1e1e;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555555;
+        }
+
+        /* =====================================================================
+           TOP TOOLBAR & SLIM PROGRESS BAR
+           ===================================================================== */
+        .topbar {
+            position: relative;
+            height: 46px;
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+            user-select: none;
+            z-index: 30;
+        }
+
+        .topbar-left, .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .brand-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #007acc, #4f46e5);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: -0.5px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .brand-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-bright);
+            white-space: nowrap;
+        }
+
+        .toolchain-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            min-width: 0;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-amber);
+            flex-shrink: 0;
+        }
+        .status-dot.ready { background-color: #3fb950; }
+        .status-dot.pulse { animation: pulseDot 1.2s infinite ease-in-out; }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .toolchain-label {
+            color: #9cdcfe;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 210px;
+        }
+
+        .pct-badge {
+            background-color: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #7dd3fc;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            padding: 0 10px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-sidebar);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.15s, border-color 0.15s, transform 0.08s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #37373d;
+            border-color: #52525b;
+            color: var(--text-bright);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-xs {
+            height: 22px;
+            padding: 0 8px;
+            font-size: 11px;
+        }
+
+        .btn-preload {
+            background-color: rgba(0, 122, 204, 0.22);
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+        }
+        .btn-preload:hover:not(:disabled) {
+            background-color: rgba(0, 122, 204, 0.38);
+        }
+
+        .btn-compile {
+            color: #7dd3fc;
+        }
+
+        .btn-wasm {
+            color: #d8b4fe;
+        }
+
+        .btn-run {
+            background-color: var(--accent-green);
+            border-color: #2ea043;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0 13px;
+        }
+        .btn-run:hover:not(:disabled) {
+            background-color: var(--accent-green-hover);
+            border-color: #3fb950;
+        }
+
+        .btn-stop {
+            background-color: #da3633;
+            border-color: #f85149;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .btn-stop:hover:not(:disabled) {
+            background-color: #f85149;
+        }
+
+        .preset-select {
+            height: 30px;
+            background-color: var(--bg-sidebar);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 0 8px;
+            font-family: var(--font-sans);
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+        .preset-select:hover, .preset-select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* Slim Top Progress Bar */
+        .top-progress-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: transparent;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .top-progress-track.active {
+            opacity: 1;
+        }
+        .top-progress-fill {
+            position: relative;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #007acc, #38bdf8, #3fb950);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+            transition: width 0.2s ease-out;
+        }
+        .top-progress-fill::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 1.4s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        /* =====================================================================
+           MAIN WORKSPACE: EXPLORER + EDITOR + RESIZER + TERMINAL/OUTPUT
+           ===================================================================== */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Left Explorer Sidebar */
+        .explorer {
+            width: 195px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .explorer-header {
+            height: 34px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .explorer-body {
+            flex: 1;
+            padding: 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .folder-label {
+            padding: 4px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #cccccc;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .file-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px 6px 18px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.12s;
+        }
+        .file-item:hover {
+            background-color: var(--bg-hover);
+        }
+        .file-item.active {
+            background-color: #37373d;
+            color: #ffffff;
+        }
+
+        .file-badge {
+            font-size: 10px;
+            font-weight: 700;
+            color: #569cd6;
+        }
+
+        .explorer-footer {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Center Code Editor Pane */
+        .editor-pane {
+            width: 54%;
+            min-width: 240px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-editor);
+        }
+
+        .tab-bar {
+            height: 34px;
+            background-color: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-right: 10px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .active-tab {
+            height: 100%;
+            background-color: var(--bg-tab-active);
+            border-top: 2px solid var(--accent-blue);
+            border-right: 1px solid var(--border-color);
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-bright);
+        }
+
+        .modified-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #38bdf8;
+        }
+
+        .tab-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .icon-btn:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-bright);
+        }
+
+        /* Editor Surface (Gutter + Syntax Layer + Transparent Textarea) */
+        .editor-surface {
+            position: relative;
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            background-color: var(--bg-editor);
+        }
+
+        .gutter {
+            width: 50px;
+            background-color: #1e1e1e;
+            border-right: 1px solid #2d2d2d;
+            color: #858585;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 22px;
+            padding: 12px 10px 12px 0;
+            text-align: right;
+            user-select: none;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .gutter-line.err { color: #f14c4c; font-weight: 700; }
+        .gutter-line.warn { color: #cca700; font-weight: 700; }
+
+        .code-scroller {
+            position: relative;
+            flex: 1;
+            overflow: auto;
+            background-color: #1e1e1e;
+        }
+
+        .code-stage {
+            position: relative;
+            min-width: 100%;
+            min-height: 100%;
+        }
+
+        .code-layer {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 22px;
+            tab-size: 4;
+            -moz-tab-size: 4;
+            letter-spacing: 0;
+            font-variant-ligatures: none;
+            padding: 12px;
+            margin: 0;
+            white-space: pre;
+        }
+
+        .highlight-pre {
+            pointer-events: none;
+            color: #d4d4d4;
+            min-width: 100%;
+            min-height: 100%;
+        }
+
+        .diag-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            color: transparent;
+        }
+        .sq-err, .sq-warn {
+            text-decoration-line: underline;
+            text-decoration-style: wavy;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 3px;
+            text-decoration-skip-ink: none;
+        }
+        .sq-err { text-decoration-color: #f14c4c; background-color: rgba(241, 76, 76, 0.18); }
+        .sq-warn { text-decoration-color: #cca700; background-color: rgba(204, 167, 0, 0.16); }
+
+        .code-textarea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            color: transparent;
+            caret-color: #ffffff;
+            border: none;
+            outline: none;
+            resize: none;
+            overflow: hidden;
+        }
+        .code-textarea::selection {
+            background-color: rgba(38, 79, 120, 0.75);
+        }
+
+        /* Syntax Highlighting Colors (VS Code Dark+) */
+        .tok-kw { color: #c586c0; }
+        .tok-type { color: #569cd6; }
+        .tok-std { color: #4ec9b0; }
+        .tok-fn { color: #dcdcaa; }
+        .tok-str { color: #ce9178; }
+        .tok-num { color: #b5cea8; }
+        .tok-cmt { color: #6a9955; font-style: italic; }
+        .tok-prep { color: #c586c0; }
+
+        .line-span {
+            display: inline-block;
+            min-width: 100%;
+        }
+        .line-err {
+            background-color: rgba(241, 76, 76, 0.14);
+            background-image: radial-gradient(circle at 2px 100%, #f14c4c 1.25px, transparent 1.35px);
+            background-size: 4px 3px;
+            background-repeat: repeat-x;
+            background-position: bottom;
+        }
+        .line-warn {
+            background-color: rgba(204, 167, 0, 0.12);
+            background-image: radial-gradient(circle at 2px 100%, #cca700 1.25px, transparent 1.35px);
+            background-size: 4px 3px;
+            background-repeat: repeat-x;
+            background-position: bottom;
+        }
+
+        /* IntelliSense Autocomplete Popup */
+        .intellisense-popup {
+            position: absolute;
+            z-index: 50;
+            width: 310px;
+            max-height: 220px;
+            overflow-y: auto;
+            background-color: #252526;
+            border: 1px solid #454545;
+            border-radius: 5px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+        .intellisense-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            text-align: left;
+            cursor: pointer;
+        }
+        .intellisense-item.selected {
+            background-color: #04395e;
+            color: #ffffff;
+        }
+        .intellisense-label {
+            color: #7dd3fc;
+            font-weight: 600;
+        }
+        .intellisense-item.selected .intellisense-label {
+            color: #ffffff;
+        }
+        .intellisense-detail {
+            color: var(--text-muted);
+            font-size: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Split Resizer */
+        .resizer {
+            width: 4px;
+            background-color: var(--border-color);
+            cursor: col-resize;
+            flex-shrink: 0;
+            transition: background-color 0.15s;
+        }
+        .resizer:hover, .resizer.active {
+            background-color: var(--accent-blue);
+        }
+
+        /* =====================================================================
+           RIGHT / BOTTOM TERMINAL, PROGRESS HUD, PROBLEMS & STDIN PANE
+           ===================================================================== */
+        .terminal-pane {
+            flex: 1;
+            min-width: 240px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-panel);
+            overflow: hidden;
+        }
+
+        .panel-tabs {
+            height: 34px;
+            background-color: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .panel-tab-list {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            gap: 4px;
+        }
+
+        .panel-tab {
+            height: 100%;
+            padding: 0 10px;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .panel-tab:hover {
+            color: var(--text-bright);
+        }
+        .panel-tab.active {
+            color: var(--text-bright);
+            border-bottom-color: var(--accent-blue);
+        }
+
+        .count-pill {
+            background-color: #3c3c3c;
+            color: #e4e4e7;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+
+        .panel-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Detailed Multi-Stage Wasm Progress HUD */
+        .progress-hud {
+            background-color: #232529;
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .hud-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .hud-stage-title {
+            font-weight: 600;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-telemetry {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hud-bar-track {
+            width: 100%;
+            height: 8px;
+            background-color: #141517;
+            border: 1px solid #333842;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .hud-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #10b981);
+            border-radius: 999px;
+            transition: width 0.2s ease-out;
+        }
+
+        .pipeline-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+
+        .step-pill {
+            background-color: #1b1d21;
+            border: 1px solid #30343d;
+            border-radius: 4px;
+            padding: 4px 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: #71717a;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.15s;
+        }
+        .step-pill.active {
+            background-color: rgba(2, 132, 199, 0.2);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+            font-weight: 600;
+        }
+        .step-pill.done {
+            background-color: rgba(16, 185, 129, 0.15);
+            border-color: rgba(52, 211, 153, 0.45);
+            color: #6ee7b7;
+        }
+        .step-pill.error {
+            background-color: rgba(239, 68, 68, 0.18);
+            border-color: #f87171;
+            color: #fca5a5;
+        }
+
+        /* Execution Metadata Strip */
+        .exec-meta-bar {
+            background-color: #252526;
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .meta-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag-badge {
+            padding: 2px 7px;
+            border-radius: 4px;
+            background-color: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            color: #cbd5e1;
+        }
+
+        /* Output Console */
+        .output-console {
+            flex: 1;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.55;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #e6edf3;
+        }
+
+        /* Problems List */
+        .problems-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .problem-row {
+            width: 100%;
+            padding: 9px 14px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            text-align: left;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .problem-row:hover {
+            background-color: var(--bg-hover);
+        }
+
+        /* Interactive terminal input (inline in Output console) */
+        .term-input-row { display: inline; }
+        .term-caret { margin-right: 6px; }
+        .term-caret { color: #38bdf8; font-weight: 700; }
+        .term-input {
+            min-width: 240px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #38bdf8;
+            color: #e6edf3;
+            font: inherit;
+            outline: none;
+            padding: 0 2px;
+        }
+        .term-input::placeholder { color: #52525b; }
+
+        /* Stdin Input Area */
+        .stdin-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 8px;
+        }
+        .stdin-textarea {
+            flex: 1;
+            width: 100%;
+            background-color: #181818;
+            color: #e6edf3;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 10px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+        }
+        .stdin-textarea:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* =====================================================================
+           BOTTOM STATUS BAR & TOAST NOTIFICATIONS
+           ===================================================================== */
+        .statusbar {
+            height: 24px;
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+        .statusbar.error-state {
+            background-color: #a1260d;
+        }
+        .status-left, .status-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .status-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-btn:hover {
+            background-color: rgba(255, 255, 255, 0.16);
+        }
+
+        .mini-meter {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(0, 0, 0, 0.22);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+        }
+        .mini-track {
+            width: 56px;
+            height: 5px;
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .mini-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #ffffff;
+            transition: width 0.2s;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 54px;
+            right: 16px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            background-color: #252526;
+            border: 1px solid #454545;
+            border-left: 3px solid var(--accent-blue);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 5px;
+            font-size: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            animation: slideIn 0.18s ease-out;
+        }
+        .toast.success { border-left-color: #3fb950; }
+        .toast.error { border-left-color: #f85149; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        /* Notices (warnings, stuck detection, errors) */
+        .notice-stack { flex-shrink: 0; max-height: 40vh; overflow-y: auto; }
+        .notice {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 12px;
+            font-size: 12px;
+            line-height: 1.5;
+            border-bottom: 1px solid var(--border-color);
+            border-left: 3px solid #007acc;
+            background: rgba(0, 122, 204, 0.13);
+            color: #cfe8ff;
+        }
+        .notice.warn { border-left-color: #cca700; background: rgba(204, 167, 0, 0.14); color: #f5e6a3; }
+        .notice.error { border-left-color: #f14c4c; background: rgba(241, 76, 76, 0.14); color: #fecaca; }
+        .notice-detail { opacity: 0.75; font-family: var(--font-mono); font-size: 11px; word-break: break-word; }
+        .notice-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+        #checkStatus { opacity: 0.9; font-size: 11px; }
+        .diag-tooltip {
+            position: absolute;
+            z-index: 60;
+            max-width: min(440px, 92%);
+            background: #252526;
+            border: 1px solid #454545;
+            border-left: 3px solid #f14c4c;
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e4e4e7;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            pointer-events: none;
+            white-space: normal;
+            word-break: break-word;
+        }
+        .diag-tooltip.warn { border-left-color: #cca700; }
+        .dt-item + .dt-item { margin-top: 8px; padding-top: 8px; border-top: 1px solid #3c3c3c; }
+        .dt-sev { font-weight: 700; margin-right: 8px; text-transform: uppercase; font-size: 11px; }
+        .dt-sev.err { color: #f14c4c; }
+        .dt-sev.warn { color: #cca700; }
+        .dt-note { color: #9cdcfe; margin-top: 4px; font-size: 11px; }
+        .dt-src { color: #858585; font-size: 10px; margin-top: 4px; }
+        .code-textarea, .highlight-pre { touch-action: manipulation; }
+        .resizer { touch-action: none; }
+        @media (pointer: coarse) { .kbd-hint { display: none; } }
+
+        /* Responsive Mobile & Tablet Stack */
+        @media (max-width: 960px) {
+            .explorer { display: none; }
+            .toolchain-label, .pct-badge { display: none; }
+            .brand-title { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            html, body { height: 100dvh; }
+            .topbar { height: auto; min-height: 46px; flex-wrap: wrap; padding: 6px 10px; }
+            .topbar-right { flex-wrap: wrap; }
+            .btn { height: 36px; padding: 0 12px; font-size: 13px; }
+            .btn-xs { height: 30px; }
+            .preset-select { height: 36px; font-size: 14px; }
+            .code-layer, .gutter { font-size: 16px; }
+            .stdin-textarea, .term-input { font-size: 16px; }
+            .status-right span:not(:last-child) { display: none; }
+            .tab-actions span { display: none; }
+            .workspace {
+                flex-direction: column;
+            }
+            .editor-pane {
+                width: 100% !important;
+                height: 52% !important;
+            }
+            .resizer {
+                width: 100%;
+                height: 5px;
+                cursor: row-resize;
+            }
+            .terminal-pane {
+                width: 100%;
+                height: 48%;
+            }
+            .pipeline-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ===== Problems mode ===== */
+        .mode-switch { display: inline-flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; margin-left: 14px; }
+        .mode-btn { background: transparent; border: 0; color: var(--text-muted); font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 28px; cursor: pointer; }
+        .mode-btn.active { background: #3794ff; color: #06101c; }
+        .problem-pane, .problem-nav, .mode-only-problems, #runTestsBtn { display: none; }
+        body.mode-problems .explorer, body.mode-problems #presetSelect { display: none; }
+        body.mode-problems .problem-pane { display: block; }
+        body.mode-problems .problem-nav { display: flex; }
+        body.mode-problems .panel-tab.mode-only-problems { display: flex; }
+        body.mode-problems #runTestsBtn { display: inline-flex; }
+        .problem-nav { flex-direction: column; gap: 8px; padding: 8px 14px; background: #1e1e1e; border-bottom: 1px solid var(--border-color); }
+        .pn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+        .lab-tab { background: transparent; color: #e4e4e7; border: 1px solid var(--border-color); border-radius: 5px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+        .lab-tab.active { background: #3794ff; border-color: #3794ff; color: #06101c; font-weight: 700; }
+        .pn-legend { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-muted); }
+        .problem-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+        .pcell { position: relative; min-width: 42px; height: 32px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--border-color); background: #252526; color: #e4e4e7; font: 500 11px var(--font-sans); box-shadow: inset 0 -3px 0 #5a5a60; cursor: pointer; }
+        .pcell.solved { box-shadow: inset 0 -3px 0 #4ec27a; }
+        .pcell.attempted { box-shadow: inset 0 -3px 0 #e5b43c; }
+        .pcell.current { border-color: #3794ff; background: #1f3a5a; }
+        .pcell .mk-custom { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #e5b43c; }
+        .pcell .mk-file { position: absolute; top: 3px; left: 3px; width: 5px; height: 5px; background: #3794ff; }
+        .problem-pane { flex: 0 0 380px; width: 380px; overflow: auto; background: var(--bg-sidebar); border-right: 1px solid var(--border-color); padding: 16px 20px 28px; font-size: 14px; line-height: 1.6; color: #e4e4e7; }
+        .pp-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--text-muted); }
+        .pp-top button { background: transparent; border: 1px solid var(--border-color); color: #e4e4e7; border-radius: 5px; min-height: 28px; padding: 0 10px; cursor: pointer; }
+        .pp-top button:disabled { opacity: .4; cursor: default; }
+        .problem-pane h1 { margin: 0 0 8px; font-size: 21px; }
+        .problem-pane h3 { margin: 18px 0 6px; font-size: 15px; }
+        .problem-pane p { margin: 0 0 10px; }
+        .pp-meta { font-size: 12px; line-height: 1.8; color: var(--text-muted); }
+        .pp-meta b { color: #e4e4e7; font-weight: 600; }
+        .tests-badge { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border-color); color: var(--text-muted); cursor: help; }
+        .tests-badge.custom { border-color: #cca700; color: #e5b43c; background: rgba(204,167,0,.10); }
+        .pp-ex { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+        .pp-ex > div { flex: 1 1 140px; min-width: 0; }
+        .pp-lbl { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+        .pp-pre { margin: 0; padding: 8px 10px; min-height: 36px; background: #1b1b1c; border: 1px solid var(--border-color); border-radius: 5px; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; }
+        .pp-pic { max-width: 100%; border-radius: 5px; background: #fff; margin: 4px 0 10px; }
+        .stdin-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #94a3b8; }
+        .stdin-presets:empty { display: none; }
+        .stdin-presets button { background: transparent; border: 1px solid var(--border-color); color: #e4e4e7; border-radius: 5px; min-height: 26px; padding: 0 10px; font-size: 12px; cursor: pointer; }
+        .stdin-presets button:hover { border-color: #3794ff; }
+        .tests-wrap { padding: 12px 16px; overflow: auto; flex: 1; font-size: 13px; }
+        .tests-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; }
+        .tests-summary .tv { font-weight: 700; font-size: 14px; }
+        .test-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 5px; cursor: pointer; background: #252526; }
+        .test-row.open { border-color: #3794ff; }
+        .t-dot { width: 9px; height: 9px; border-radius: 50%; background: #5a5a60; flex: none; }
+        .t-src { font-size: 10px; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 9px; padding: 0 7px; }
+        .t-sp { flex: 1; }
+        .t-time { color: var(--text-muted); font: 12px var(--font-mono); }
+        .test-detail { border: 1px solid var(--border-color); border-top: 0; border-radius: 0 0 6px 6px; margin: -6px 0 8px; padding: 10px; display: flex; flex-wrap: wrap; gap: 10px; background: #1b1b1c; }
+        .test-detail > div { flex: 1 1 160px; min-width: 0; }
+        .td-pre { margin: 0; padding: 6px 8px; max-height: 180px; overflow: auto; border: 1px solid var(--border-color); border-radius: 5px; font: 12px/1.5 var(--font-mono); white-space: pre; }
+        .td-pre .bad { background: rgba(248,81,73,.22); display: block; }
+        .td-pre .ok { display: block; }
+        .td-actions { flex-basis: 100%; display: flex; gap: 8px; align-items: center; color: var(--text-muted); font-size: 12px; }
+        .td-actions button { background: transparent; border: 1px solid var(--border-color); color: #e4e4e7; border-radius: 5px; min-height: 26px; padding: 0 10px; font-size: 12px; cursor: pointer; }
+        .test-row b, .t-time, .t-src { white-space: nowrap; }
+        body.mode-problems .panel-tab { padding: 0 8px; }
+        @media (max-width: 900px) {
+            .problem-pane { flex: 0 0 auto; width: 100%; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--border-color); }
+            .pn-legend { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         TOP TOOLBAR
+         ===================================================================== -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="brand">
+                <div class="brand-badge">C++</div>
+                <span class="brand-title">C++ Studio</span>
+            </div>
+            <div class="mode-switch" role="tablist" aria-label="Mode"><button id="modeStudio" class="mode-btn active" role="tab">Studio</button><button id="modeProblems" class="mode-btn" role="tab">Problems</button></div>
+
+            <div class="toolchain-pill" title="Real Clang/LLVM compiler running as WebAssembly in your browser">
+                <span id="toolchainDot" class="status-dot"></span>
+                <span id="toolchainLabel" class="toolchain-label">Compiler not loaded</span>
+                <span id="headerPctBadge" class="pct-badge">0%</span>
+                <button id="preloadBtn" class="btn btn-xs btn-preload" title="Download the Clang/LLVM WebAssembly compiler (~99 MB, kept in the browser cache afterwards)">
+                    Load compiler
+                </button>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <select id="presetSelect" class="preset-select" title="Load C++17 Example Preset">
+                <option value="showcase">C++17 Showcase</option>
+                <option value="algorithms">STL Algorithms</option>
+                <option value="stdin">Interactive Stdin</option>
+                <option value="error_demo">Compiler Error Demo</option>
+            </select>
+
+            <button id="formatBtn" class="btn" title="Auto-Format C++17 Code">Format</button>
+            <button id="downloadWasmBtn" class="btn btn-wasm" disabled title="Download compiled .wasm binary">.wasm</button>
+            <button id="compileBtn" class="btn btn-compile" title="Compile C++17 to .wasm without running">Compile</button>
+            <button id="stopBtn" class="btn btn-stop hidden" title="Stop the current download, compile or program">Stop</button>
+            <button id="runTestsBtn" class="btn btn-run" title="Compile once and run every test of this problem">&#9654; Run all tests</button>
+            <button id="runBtn" class="btn btn-run" title="Compile & run on this device (Ctrl+Enter)">&#9654; Run <span class="kbd-hint">(Ctrl+Enter)</span></button>
+        </div>
+
+        <!-- Glowing Slim Progress Bar -->
+        <div id="topProgressTrack" class="top-progress-track">
+            <div id="topProgressFill" class="top-progress-fill"></div>
+        </div>
+    </header>
+
+    <div id="noticeStack" class="notice-stack"></div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="problemNav" class="problem-nav">
+        <div class="pn-row"><div id="labTabs" class="pn-row"></div>
+            <div class="pn-legend"><span><b style="color:#4ec27a">&#9632;</b> solved</span><span><b style="color:#e5b43c">&#9632;</b> attempted</span><span><b style="color:#5a5a60">&#9632;</b> new</span><span><b style="color:#e5b43c">&#9679;</b> custom tests</span><span><b style="color:#3794ff">&#9632;</b> in.txt / out.txt</span></div></div>
+        <div id="problemGrid" class="problem-grid"></div>
+    </div>
+
+    <!-- =====================================================================
+         MAIN WORKSPACE
+         ===================================================================== -->
+    <main id="workspace" class="workspace">
+        <!-- Left Explorer Sidebar -->
+        <aside class="explorer">
+            <div class="explorer-header">
+                <span>Explorer</span>
+                <span style="color: #569cd6; font-family: var(--font-mono);">C++17</span>
+            </div>
+            <div class="explorer-body">
+                <div class="folder-label">&#9662; WASM-WORKSPACE</div>
+                <button class="file-item active" data-file="main.cpp">
+                    <span class="file-badge">C++</span>
+                    <span>main.cpp</span>
+                </button>
+                <button class="file-item" data-file="algorithms.cpp">
+                    <span class="file-badge">C++</span>
+                    <span>algorithms.cpp</span>
+                </button>
+                <button class="file-item" data-file="stdin_demo.cpp">
+                    <span class="file-badge">C++</span>
+                    <span>stdin_demo.cpp</span>
+                </button>
+            </div>
+            <div class="explorer-footer">
+                <div class="meta-row">
+                    <span>Standard:</span>
+                    <span style="color: #9cdcfe; font-family: var(--font-mono);">-std=c++17</span>
+                </div>
+                <div class="meta-row">
+                    <span>Target ABI:</span>
+                    <span style="color: #d8b4fe; font-family: var(--font-mono);">wasm32-wasip1</span>
+                </div>
+                <div class="meta-row">
+                    <span>Engine:</span>
+                    <span id="sidebarEngineBadge" style="color: #6ee7b7; font-family: var(--font-mono);">Not loaded</span>
+                </div>
+            </div>
+        </aside>
+
+        <aside id="problemPane" class="problem-pane"></aside>
+
+        <!-- Center Code Editor -->
+        <section id="editorPane" class="editor-pane">
+            <div class="tab-bar">
+                <div class="active-tab">
+                    <span style="color: #569cd6; font-weight: 700;">C++</span>
+                    <span id="activeTabTitle">main.cpp</span>
+                    <span id="modifiedDot" class="modified-dot hidden" title="Modified"></span>
+                </div>
+                <div class="tab-actions">
+                    <span>Ctrl+Space IntelliSense</span>
+                    <button id="copyBtn" class="icon-btn" title="Copy Code">Copy</button>
+                    <button id="resetBtn" class="icon-btn" title="Reset File">Reset</button>
+                </div>
+            </div>
+
+            <div class="editor-surface">
+                <div id="gutter" class="gutter">1</div>
+                <div id="codeScroller" class="code-scroller">
+                    <div class="code-stage">
+                        <pre id="diagLayer" class="code-layer diag-layer" aria-hidden="true"></pre>
+                        <pre id="highlightLayer" class="code-layer highlight-pre" aria-hidden="true"></pre>
+                        <textarea id="codeTextarea" class="code-layer code-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                    </div>
+                </div>
+                <div id="intellisensePopup" class="intellisense-popup hidden"></div>
+                <div id="diagTooltip" class="diag-tooltip hidden"></div>
+            </div>
+        </section>
+
+        <!-- Split Pane Resizer -->
+        <div id="splitResizer" class="resizer" title="Drag to resize panes"></div>
+
+        <!-- Right / Bottom Panel: Output, Problems, Stdin -->
+        <section class="terminal-pane">
+            <div class="panel-tabs">
+                <div class="panel-tab-list">
+                    <button class="panel-tab active" data-panel="output">Output</button>
+                    <button class="panel-tab" data-panel="problems">
+                        <span>Problems</span>
+                        <span id="problemCountBadge" class="count-pill">0</span>
+                    </button>
+                    <button class="panel-tab mode-only-problems" data-panel="tests">
+                        <span>Tests</span>
+                        <span id="testsBadge" class="count-pill">0/0</span>
+                    </button>
+                    <button class="panel-tab" data-panel="stdin">
+                        <span id="stdinTabLabel">Stdin Input</span>
+                        <span id="stdinBadge" class="count-pill hidden" style="background:#007acc; color:#fff;">Active</span>
+                    </button>
+                </div>
+                <button id="clearOutputBtn" class="icon-btn" title="Clear Output Console">Clear</button>
+            </div>
+
+            <!-- OUTPUT TAB -->
+            <div id="panelOutput" class="panel-view">
+                <!-- Real-Time Multi-Stage Progress HUD -->
+                <div class="progress-hud">
+                    <div class="hud-header">
+                        <div class="hud-stage-title">
+                            <span id="hudSpinner" style="color: #38bdf8;">&#9679;</span>
+                            <span id="hudStageText">Compiler not loaded - press Load compiler or Run</span>
+                        </div>
+                        <div class="hud-telemetry">
+                            <span id="hudBytesText">0.0 / 0.0 MB</span>
+                            <span id="hudSpeedText">0.0 MB/s</span>
+                            <span id="hudPctText" style="color: #7dd3fc; font-weight: 700;">0%</span>
+                        </div>
+                    </div>
+                    <div class="hud-bar-track">
+                        <div id="hudBarFill" class="hud-bar-fill"></div>
+                    </div>
+                    <div class="pipeline-steps">
+                        <div id="step1" class="step-pill">1. Download</div>
+                        <div id="step2" class="step-pill">2. Start compiler</div>
+                        <div id="step3" class="step-pill">3. Compile &amp; link</div>
+                        <div id="step4" class="step-pill">4. Run</div>
+                    </div>
+                </div>
+
+                <!-- Execution Telemetry Metadata Strip -->
+                <div id="execMetaBar" class="exec-meta-bar hidden">
+                    <div class="meta-group">
+                        <span id="execStatusBadge" style="font-weight: 700; color: #3fb950;">&#10003; Executed</span>
+                        <span id="execBackendBadge" class="tag-badge" style="color: #d8b4fe;">wasm32-wasip1</span>
+                        <span id="execWasmSizeBadge" class="tag-badge" style="color: #7dd3fc;">main.wasm</span>
+                    </div>
+                    <div class="meta-group" style="color: #94a3b8;">
+                        <span id="execCompileTime">Compile: 0ms</span>
+                        <span>|</span>
+                        <span id="execRunTime">Run: 0ms</span>
+                        <span>|</span>
+                        <span id="execExitCode">Exit: 0</span>
+                    </div>
+                </div>
+
+                <!-- Console Output -->
+                <div id="outputConsole" class="output-console"><span style="color: #858585;">The compiler is not loaded yet.
+Press <strong style="color: #7dd3fc;">Load compiler</strong> (or <strong style="color: #3fb950;">Run</strong>) to download the real Clang/LLVM C++17 compiler (about 99 MB, kept in the browser cache afterwards).
+Once it is loaded, errors are underlined as you type and programs are compiled and run for real, inside your browser.</span></div>
+            </div>
+
+            <!-- PROBLEMS TAB -->
+            <div id="panelProblems" class="panel-view hidden">
+                <div id="problemsList" class="problems-list">
+                    <div style="padding: 24px; text-align: center; color: #858585;">No problems detected in active file.</div>
+                </div>
+            </div>
+
+            <!-- TESTS TAB (Problems mode) -->
+            <div id="panelTests" class="panel-view hidden">
+                <div id="testsWrap" class="tests-wrap"></div>
+            </div>
+
+            <!-- STDIN INPUT TAB -->
+            <div id="panelStdin" class="panel-view hidden">
+                <div class="stdin-wrapper">
+                    <div style="display:flex; justify-content:space-between; align-items:center; color:#94a3b8; font-size:12px;">
+                        <span id="stdinLabel">Standard Input (<code style="color:#9cdcfe;">std::cin</code>) passed directly to WASI <code style="color:#9cdcfe;">fd_read(0)</code>:</span>
+                        <button id="clearStdinBtn" class="icon-btn">Clear Input</button>
+                    </div>
+                    <div id="stdinPresets" class="stdin-presets"></div>
+                    <textarea id="stdinInput" class="stdin-textarea" placeholder="Leave this empty to type input interactively in the Output console, like a terminal (Ctrl+D = end of input).">4
+15 25 35 45</textarea>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         BOTTOM STATUS BAR
+         ===================================================================== -->
+    <footer id="statusBar" class="statusbar">
+        <div class="status-left">
+            <span id="statusIndicator" style="font-weight: 600;">&#9881; Ready</span>
+            <span id="checkStatus">Error checking: off</span>
+
+            <div class="mini-meter">
+                <div class="mini-track">
+                    <div id="miniBarFill" class="mini-fill"></div>
+                </div>
+                <span id="miniPctText">0%</span>
+            </div>
+
+            <button id="statusProblemsBtn" class="status-btn" title="View Problems">
+                <span>&#10005; <strong id="statusErrCount">0</strong></span>
+                <span>&#9888; <strong id="statusWarnCount">0</strong></span>
+            </button>
+        </div>
+
+        <div class="status-right" style="font-family: var(--font-mono);">
+            <span id="cursorPos">Ln 1, Col 1</span>
+            <span>Spaces: 4</span>
+            <span>wasm32-wasip1</span>
+            <strong>C++17</strong>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         APPLICATION LOGIC: EDITOR, LINTER, INTELLISENSE, WASM COMPILER & RUNTIME
+         ===================================================================== -->
+    <script type="text/plain" id="compilerWorkerSrc">
+"use strict";
+// Compiler worker: loads the real Clang/LLD WebAssembly toolchain (@yowasp/clang) and compiles C++17.
+let runClang = null;
+let queue = Promise.resolve();
+// Precompiled headers (PCH) make live checks ~5x faster. A PCH holds exactly the file's leading
+// #include <...> lines, so diagnostics are identical to compiling the whole file.
+const pchCache = new Map();   // prelude -> { bytes, header }
+const pchFailed = new Set();
+const PCH_MAX_BYTES = 80 * 1024 * 1024;
+const BASE_FLAGS = ["--target=wasm32-wasip1", "-std=c++17", "-Wall", "-Wextra", "-fno-exceptions"];
+
+function extractPrelude(code) {
+    const inc = [];
+    for (const raw of code.split("\n")) {
+        const t = raw.trim();
+        if (t === "" || t.startsWith("//")) continue;
+        if (/^#\s*include\s*<[^>\n]+>\s*(\/\/.*)?$/.test(t)) { inc.push(t.replace(/\s*\/\/.*$/, "")); continue; }
+        break;
+    }
+    return inc.length ? inc.join("\n") + "\n" : "";
+}
+
+self.onmessage = (e) => {
+    const m = e.data;
+    queue = queue
+        .then(() => (m.type === "load" ? load(m) : m.type === "compile" ? compile(m) : m.type === "buildPch" ? buildPch(m) : null))
+        .catch((err) => self.postMessage({ type: "workerError", message: String((err && err.message) || err) }));
+};
+
+async function load(m) {
+    let loaded = 0, lastPost = 0, fromCache = false;
+    const post = (force) => {
+        const now = Date.now();
+        if (force || now - lastPost > 120) {
+            lastPost = now;
+            self.postMessage({ type: "progress", loaded, cached: fromCache });
+        }
+    };
+    let cache = null;
+    try { if (self.caches) cache = await caches.open("cpp17-studio-clang-" + m.version); } catch (_) {}
+
+    const origFetch = self.fetch.bind(self);
+    const track = (resp) => {
+        if (!resp.body) return resp;
+        const reader = resp.body.getReader();
+        const stream = new ReadableStream({
+            async pull(controller) {
+                const r = await reader.read();
+                if (r.done) { post(true); controller.close(); return; }
+                loaded += r.value.byteLength;
+                post(false);
+                controller.enqueue(r.value);
+            },
+            cancel(reason) { return reader.cancel(reason); }
+        });
+        return new Response(stream, { status: resp.status, statusText: resp.statusText, headers: resp.headers });
+    };
+    // The toolchain fetches its own .wasm files while it is imported; wrap fetch to report real byte progress
+    // and keep a copy in Cache Storage so later visits do not download ~99 MB again.
+    self.fetch = async (input, init) => {
+        const url = typeof input === "string" ? input : ((input && input.url) || String(input));
+        if (!url.startsWith(m.base)) return origFetch(input, init);
+        if (cache) {
+            try { const hit = await cache.match(url); if (hit) { fromCache = true; return track(hit); } } catch (_) {}
+        }
+        const resp = await origFetch(input, init);
+        if (!resp.ok) throw new Error("HTTP " + resp.status + " while fetching " + url);
+        if (cache && resp.body) {
+            const parts = resp.body.tee();
+            const meta = { status: resp.status, statusText: resp.statusText, headers: resp.headers };
+            cache.put(url, new Response(parts[1], meta)).catch(() => {});
+            return track(new Response(parts[0], meta));
+        }
+        return track(resp);
+    };
+
+    try {
+        post(true);
+        // "?attempt=N": a failed module evaluation is cached per URL, so retries need a fresh URL
+        const mod = await import(m.base + "bundle.js?attempt=" + m.attempt);
+        if (!mod || typeof mod.runClang !== "function") throw new Error("runClang export not found in toolchain module");
+        // The toolchain fetches its .wasm modules and sysroot lazily on the first run, so do a tiny real
+        // compile now (with the fetch wrapper still active) to download, cache and start everything.
+        await mod.runClang(
+            ["clang++", "--target=wasm32-wasip1", "-std=c++17", "-fsyntax-only", "warmup.cpp"],
+            { "warmup.cpp": "#include <iostream>\nint main() { std::cout << 1; }\n" },
+            { stderr: () => {}, stdout: () => {} }
+        );
+        runClang = mod.runClang;
+        self.postMessage({ type: "loaded" });
+    } catch (err) {
+        self.postMessage({ type: "loadError", message: String((err && err.message) || err) });
+    } finally {
+        self.fetch = origFetch;
+    }
+}
+
+async function buildPch(m) {
+    const done = (ok, extra) => self.postMessage(Object.assign({ type: "pchReady", prelude: m.prelude, ok }, extra || {}));
+    if (!runClang || !m.prelude || pchCache.has(m.prelude) || pchFailed.has(m.prelude)) return done(pchCache.has(m.prelude));
+    const t0 = Date.now();
+    try {
+        const out = await runClang(["clang++", ...BASE_FLAGS, "-x", "c++-header", "pch.h", "-o", "pch.pch"], { "pch.h": m.prelude }, { stderr: () => {}, stdout: () => {} });
+        const bytes = out && out["pch.pch"];
+        if (!(bytes instanceof Uint8Array) || bytes.length > PCH_MAX_BYTES) throw new Error("PCH unusable");
+        if (pchCache.size >= 3) pchCache.delete(pchCache.keys().next().value);
+        pchCache.set(m.prelude, { bytes, header: m.prelude });
+        done(true, { ms: Date.now() - t0, size: bytes.length });
+    } catch (_) {
+        pchFailed.add(m.prelude);
+        done(false);
+    }
+}
+
+async function compile(m) {
+    const reply = (obj, transfer) => self.postMessage(Object.assign({ type: "compiled", id: m.id }, obj), transfer || []);
+    if (!runClang) return reply({ ok: false, internal: true, stderr: "Compiler is not loaded." });
+    const check = m.mode === "check";
+    const dec = new TextDecoder();
+    let stderr = "";
+    const prelude = check && m.usePch ? extractPrelude(m.code) : "";
+    const entry = prelude ? pchCache.get(prelude) : null;
+    const pchState = !prelude ? "none" : entry ? "used" : pchFailed.has(prelude) ? "none" : "missing";
+    const args = ["clang++", ...BASE_FLAGS];
+    const files = { [m.file]: m.code };
+    if (check) {
+        args.push("-fsyntax-only");
+        if (entry) { args.push("-include-pch", "pch.pch"); files["pch.pch"] = entry.bytes; files["pch.h"] = entry.header; }
+    } else {
+        args.push("-O2", "-Wl,-z,stack-size=8388608");
+        if (m.maxMemoryMb) args.push("-Wl,--max-memory=" + (m.maxMemoryMb * 1024 * 1024));
+    }
+    args.push(m.file);
+    if (!check) args.push("-o", "main.wasm");
+    try {
+        const out = await runClang(args, files, {
+            stderr: (b) => { if (b) stderr += dec.decode(b, { stream: true }); },
+            stdout: () => {}
+        });
+        stderr += dec.decode();
+        if (check) return reply({ ok: true, stderr, pch: pchState, prelude });
+        const wasm = out && out["main.wasm"];
+        if (!(wasm instanceof Uint8Array)) return reply({ ok: false, internal: true, stderr: "Compiler finished but produced no main.wasm." });
+        reply({ ok: true, stderr, wasm }, [wasm.buffer]);
+    } catch (e) {
+        stderr += dec.decode();
+        // A PCH problem must never produce wrong results: drop it and redo the check without it
+        if (check && pchState === "used" && /precompiled|PCH|AST file/i.test(stderr) && !/: error: /.test(stderr)) {
+            pchCache.delete(prelude);
+            pchFailed.add(prelude);
+            return compile(Object.assign({}, m, { usePch: false }));
+        }
+        // The toolchain throws an "Exit" error for ordinary compile errors; anything else is an internal failure
+        const isExit = !!e && ((e.constructor && e.constructor.name === "Exit") || typeof e.code === "number");
+        reply({ ok: false, internal: !isExit, stderr: stderr || String((e && e.message) || e), pch: pchState, prelude });
+    }
+}
+    </script>
+    <script type="text/plain" id="runnerWorkerSrc">
+"use strict";
+// Runner worker: executes a compiled wasm32-wasip1 binary with a small WASI runtime.
+// Runs off the main thread so an infinite loop can be stopped by terminating this worker.
+class NeedInput extends Error {}
+class WasiExit extends Error { constructor(code) { super("exit " + code); this.code = code; } }
+
+self.onmessage = async (e) => {
+    const { wasm, interactive, stdinText, files: inFiles } = e.data;
+    const enc = new TextEncoder();
+    const decOut = new TextDecoder();
+    const decErr = new TextDecoder();
+    const decEcho = new TextDecoder();
+    const stdinBuf = enc.encode(interactive ? interactive.lines.map((l) => l + "\n").join("") : (stdinText || ""));
+    let stdinPos = 0;
+    let memory = null;
+    const out = (stream, text) => { if (text) self.postMessage({ type: "out", stream, text }); };
+    const warned = new Set();
+    // Tiny in-memory file system so programs can use ifstream("in.txt") / ofstream("out.txt")
+    const vfs = new Map();
+    for (const [n, t] of Object.entries(inFiles || {})) { const d = enc.encode(t); vfs.set(n, { data: d, len: d.length }); }
+    const fds = new Map();
+    let nextFd = 4;
+    const decPath = new TextDecoder();
+    const collectFiles = () => {
+        const o = {};
+        for (const [n, f] of vfs) if (f.written) o[n] = new TextDecoder().decode(f.data.subarray(0, f.len));
+        return o;
+    };
+
+    const impl = {
+        args_sizes_get(argcPtr, bufSizePtr) {
+            const v = new DataView(memory.buffer);
+            v.setUint32(argcPtr, 1, true);
+            v.setUint32(bufSizePtr, 10, true);
+            return 0;
+        },
+        args_get(argvPtr, argvBufPtr) {
+            const v = new DataView(memory.buffer);
+            v.setUint32(argvPtr, argvBufPtr, true);
+            new Uint8Array(memory.buffer).set(enc.encode("main.wasm\0"), argvBufPtr);
+            return 0;
+        },
+        environ_sizes_get(cntPtr, szPtr) {
+            const v = new DataView(memory.buffer);
+            v.setUint32(cntPtr, 0, true);
+            v.setUint32(szPtr, 0, true);
+            return 0;
+        },
+        environ_get() { return 0; },
+        fd_prestat_get(fd, ptr) {
+            if (fd !== 3) return 8;
+            const v = new DataView(memory.buffer);
+            v.setUint8(ptr, 0);
+            v.setUint32(ptr + 4, 1, true);
+            return 0;
+        },
+        fd_prestat_dir_name(fd, ptr, len) {
+            if (fd !== 3 || len < 1) return 8;
+            new Uint8Array(memory.buffer)[ptr] = 47;
+            return 0;
+        },
+        fd_fdstat_get(fd, ptr) {
+            if (fd > 3 && !fds.has(fd)) return 8;
+            const v = new DataView(memory.buffer);
+            v.setUint8(ptr, fd === 3 ? 3 : fd > 3 ? 4 : 2);
+            v.setUint16(ptr + 2, 0, true);
+            v.setBigUint64(ptr + 8, 0xFFFFFFFFFFFFFFFFn, true);
+            v.setBigUint64(ptr + 16, 0xFFFFFFFFFFFFFFFFn, true);
+            return 0;
+        },
+        fd_fdstat_set_flags() { return 0; },
+        fd_seek(fd, off, whence, ptr) {
+            const e = fds.get(fd);
+            if (!e) return 70;
+            const base = whence === 0 ? 0 : whence === 1 ? e.pos : e.f.len;
+            const np = base + Number(off);
+            if (np < 0) return 28;
+            e.pos = np;
+            new DataView(memory.buffer).setBigUint64(ptr, BigInt(np), true);
+            return 0;
+        },
+        fd_tell(fd, ptr) {
+            const e = fds.get(fd);
+            if (!e) return 70;
+            new DataView(memory.buffer).setBigUint64(ptr, BigInt(e.pos), true);
+            return 0;
+        },
+        fd_close(fd) { fds.delete(fd); return 0; },
+        fd_sync() { return 0; },
+        fd_datasync() { return 0; },
+        fd_filestat_get(fd, ptr) {
+            const e = fds.get(fd);
+            if (!e && fd > 3) return 8;
+            const v = new DataView(memory.buffer);
+            for (let i = 0; i < 64; i += 8) v.setBigUint64(ptr + i, 0n, true);
+            v.setUint8(ptr + 16, e ? 4 : fd === 3 ? 3 : 2);
+            v.setBigUint64(ptr + 24, 1n, true);
+            v.setBigUint64(ptr + 32, BigInt(e ? e.f.len : 0), true);
+            return 0;
+        },
+        fd_read(fd, iovsPtr, iovsLen, nreadPtr) {
+            if (fd !== 0) {
+                const e = fds.get(fd);
+                if (!e) return 8;
+                const v2 = new DataView(memory.buffer);
+                const u82 = new Uint8Array(memory.buffer);
+                let tot = 0;
+                for (let i = 0; i < iovsLen; i++) {
+                    const ptr = v2.getUint32(iovsPtr + i * 8, true);
+                    const len = v2.getUint32(iovsPtr + i * 8 + 4, true);
+                    const rem = e.f.len - e.pos;
+                    if (rem <= 0) break;
+                    const n = Math.min(len, rem);
+                    u82.set(e.f.data.subarray(e.pos, e.pos + n), ptr);
+                    e.pos += n;
+                    tot += n;
+                }
+                v2.setUint32(nreadPtr, tot, true);
+                return 0;
+            }
+            const v = new DataView(memory.buffer);
+            const u8 = new Uint8Array(memory.buffer);
+            if (interactive) {
+                // Terminal-like: one line per read; when nothing is buffered, ask the user (pause the run)
+                if (stdinPos >= stdinBuf.length) {
+                    if (!interactive.eof) throw new NeedInput();
+                    v.setUint32(nreadPtr, 0, true);
+                    return 0;
+                }
+                const bufPtr = iovsLen > 0 ? v.getUint32(iovsPtr, true) : 0;
+                const bufLen = iovsLen > 0 ? v.getUint32(iovsPtr + 4, true) : 0;
+                const nl = stdinBuf.indexOf(10, stdinPos);
+                const end = Math.min(nl < 0 ? stdinBuf.length : nl + 1, stdinPos + bufLen);
+                const chunk = stdinBuf.subarray(stdinPos, end);
+                u8.set(chunk, bufPtr);
+                stdinPos = end;
+                v.setUint32(nreadPtr, chunk.length, true);
+                out("stdout", decEcho.decode(chunk, { stream: true })); // echo what was typed, like a terminal
+                return 0;
+            }
+            let total = 0;
+            for (let i = 0; i < iovsLen; i++) {
+                const ptr = v.getUint32(iovsPtr + i * 8, true);
+                const len = v.getUint32(iovsPtr + i * 8 + 4, true);
+                const rem = stdinBuf.length - stdinPos;
+                if (rem <= 0) break;
+                const n = Math.min(len, rem);
+                u8.set(stdinBuf.subarray(stdinPos, stdinPos + n), ptr);
+                stdinPos += n;
+                total += n;
+            }
+            v.setUint32(nreadPtr, total, true);
+            return 0;
+        },
+        fd_write(fd, iovsPtr, iovsLen, nwrittenPtr) {
+            if (fd !== 1 && fd !== 2) {
+                const e = fds.get(fd);
+                if (!e) return 8;
+                const v2 = new DataView(memory.buffer);
+                const u82 = new Uint8Array(memory.buffer);
+                if (e.append) e.pos = e.f.len;
+                let tot = 0;
+                for (let i = 0; i < iovsLen; i++) {
+                    const ptr = v2.getUint32(iovsPtr + i * 8, true);
+                    const len = v2.getUint32(iovsPtr + i * 8 + 4, true);
+                    const need = e.pos + len;
+                    if (need > e.f.data.length) { const nd = new Uint8Array(Math.max(need, e.f.data.length * 2, 64)); nd.set(e.f.data.subarray(0, e.f.len)); e.f.data = nd; }
+                    e.f.data.set(u82.subarray(ptr, ptr + len), e.pos);
+                    e.pos += len;
+                    if (e.pos > e.f.len) e.f.len = e.pos;
+                    tot += len;
+                }
+                e.f.written = true;
+                v2.setUint32(nwrittenPtr, tot, true);
+                return 0;
+            }
+            const v = new DataView(memory.buffer);
+            const u8 = new Uint8Array(memory.buffer);
+            let total = 0;
+            const chunks = [];
+            for (let i = 0; i < iovsLen; i++) {
+                const ptr = v.getUint32(iovsPtr + i * 8, true);
+                const len = v.getUint32(iovsPtr + i * 8 + 4, true);
+                if (len > 0) { chunks.push(u8.slice(ptr, ptr + len)); total += len; }
+            }
+            v.setUint32(nwrittenPtr, total, true);
+            if (total > 0) {
+                const merged = new Uint8Array(total);
+                let off = 0;
+                for (const c of chunks) { merged.set(c, off); off += c.length; }
+                if (fd === 1) out("stdout", decOut.decode(merged, { stream: true }));
+                else out("stderr", decErr.decode(merged, { stream: true }));
+            }
+            return 0;
+        },
+        clock_time_get(id, prec, ptr) {
+            const ns = id === 0 ? BigInt(Date.now()) * 1000000n : BigInt(Math.floor(performance.now() * 1e6));
+            new DataView(memory.buffer).setBigUint64(ptr, ns, true);
+            return 0;
+        },
+        clock_res_get(id, ptr) {
+            new DataView(memory.buffer).setBigUint64(ptr, 1000n, true);
+            return 0;
+        },
+        random_get(ptr, len) {
+            const view = new Uint8Array(memory.buffer, ptr, len);
+            for (let i = 0; i < len; i += 65536) crypto.getRandomValues(view.subarray(i, Math.min(len, i + 65536)));
+            return 0;
+        },
+        sched_yield() { return 0; },
+        poll_oneoff() { return 52; },
+        path_open(dirfd, dirflags, pathPtr, pathLen, oflags, rightsBase, rightsInh, fdflags, fdPtr) {
+            if (dirfd !== 3) return 8;
+            const name = decPath.decode(new Uint8Array(memory.buffer, pathPtr, pathLen)).replace(/^(\.\/|\/)+/, "");
+            if (oflags & 2) return 54;
+            let f = vfs.get(name);
+            const creat = (oflags & 1) !== 0;
+            if (!f) {
+                if (!creat) return 44;
+                f = { data: new Uint8Array(64), len: 0, written: true };
+                vfs.set(name, f);
+            } else if (oflags & 8) { f.len = 0; f.written = true; }
+            const fd = nextFd++;
+            fds.set(fd, { f, pos: 0, append: (fdflags & 1) !== 0 });
+            new DataView(memory.buffer).setUint32(fdPtr, fd, true);
+            return 0;
+        },
+        proc_exit(code) { throw new WasiExit(code >>> 0); }
+    };
+
+    try {
+        const module = await WebAssembly.compile(wasm);
+        const wasi = {};
+        for (const imp of WebAssembly.Module.imports(module)) {
+            if (imp.module !== "wasi_snapshot_preview1" || imp.kind !== "function") {
+                throw new Error("Program needs an unsupported import: " + imp.module + "." + imp.name);
+            }
+            wasi[imp.name] = impl[imp.name] || (() => {
+                if (!warned.has(imp.name)) {
+                    warned.add(imp.name);
+                    out("stderr", "[runtime] the program called an unsupported system function: " + imp.name + "\n");
+                }
+                return 52;
+            });
+        }
+        const instance = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi });
+        memory = instance.exports.memory;
+        self.postMessage({ type: "started" });
+        let exitCode = 0;
+        try {
+            if (typeof instance.exports._start === "function") instance.exports._start();
+            else if (typeof instance.exports.main === "function") exitCode = instance.exports.main() || 0;
+            else throw new Error("No _start or main export in the program");
+        } catch (err) {
+            if (err instanceof WasiExit) exitCode = err.code;
+            else throw err;
+        }
+        self.postMessage({ type: "done", exitCode, files: collectFiles() });
+    } catch (err) {
+        if (err instanceof NeedInput) self.postMessage({ type: "done", needInput: true });
+        else self.postMessage({ type: "done", trap: String((err && err.message) || err), files: collectFiles() });
+    }
+};
+    </script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // =================================================================
+            // 1. PROJECT FILES & EXAMPLE PRESETS
+            // =================================================================
+            const DEFAULT_FILES = {
+                "main.cpp": `#include <iostream>
+#include <optional>
+#include <variant>
+#include <tuple>
+#include <map>
+#include <string>
+
+// C++17 std::optional for safe nullable return values
+std::optional<std::tuple<std::string, int, double>> findStudent(int id) {
+    static const std::map<int, std::tuple<std::string, int, double>> db = {
+        {101, {"Alice", 20, 3.92}},
+        {102, {"Bob", 22, 3.65}},
+        {103, {"Charlie", 21, 3.88}}
+    };
+
+    // C++17 if-statement with initializer
+    if (auto it = db.find(id); it != db.end()) {
+        return it->second;
+    }
+    return std::nullopt;
+}
+
+int main() {
+    std::cout << "=== C++17 On-Device WebAssembly Studio ===\\n";
+
+    for (int id : {101, 999, 103}) {
+        if (auto rec = findStudent(id); rec.has_value()) {
+            // C++17 Structured Bindings
+            const auto& [name, age, gpa] = *rec;
+            std::cout << "[ID " << id << "] " << name
+                      << " | Age: " << age << " | GPA: " << gpa << "\\n";
+        } else {
+            std::cout << "[ID " << id << "] Student record not found.\\n";
+        }
+    }
+
+    int a = 14;
+    int b = 28;
+    std::cout << "Sum (" << a << " + " << b << ") = " << (a + b) << "\\n";
+    return 0;
+}`,
+                "algorithms.cpp": `#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <numeric>
+#include <cmath>
+
+int main() {
+    std::vector<int> values = {42, 17, 93, 8, 64, 29, 51};
+
+    std::sort(values.begin(), values.end());
+
+    int total = std::accumulate(values.begin(), values.end(), 0);
+    double mean = static_cast<double>(total) / values.size();
+
+    std::cout << "Sorted Vector: ";
+    for (const auto& v : values) {
+        std::cout << v << " ";
+    }
+    std::cout << "\\nCount: " << values.size()
+              << " | Sum: " << total
+              << " | Mean: " << mean << "\\n";
+    return 0;
+}`,
+                "stdin_demo.cpp": `#include <iostream>
+#include <vector>
+
+int main() {
+    // Reads count followed by N integers from the 'Stdin Input' tab
+    int count = 0;
+    if (!(std::cin >> count) || count <= 0) {
+        std::cout << "Provide count and numbers in the Stdin Input tab.\\n";
+        return 0;
+    }
+
+    long long sum = 0;
+    std::cout << "Reading " << count << " integers from WASI stdin:\\n";
+    for (int i = 0; i < count; ++i) {
+        int num = 0;
+        std::cin >> num;
+        sum += num;
+        std::cout << "  Item[" << i << "] = " << num << "\\n";
+    }
+
+    std::cout << "Total Sum = " << sum << "\\n";
+    return 0;
+}`
+            };
+
+            const PRESETS = {
+                showcase: { file: "main.cpp", code: DEFAULT_FILES["main.cpp"] },
+                algorithms: { file: "algorithms.cpp", code: DEFAULT_FILES["algorithms.cpp"] },
+                stdin: { file: "stdin_demo.cpp", code: DEFAULT_FILES["stdin_demo.cpp"] },
+                error_demo: {
+                    file: "main.cpp",
+                    code: `#include <iostream>
+
+int main() {
+    // Intentional errors to show the compiler's diagnostics:
+    // 1. Missing #include <vector>
+    // 2. Missing semicolon after 99
+    // 3. Unused variable 'unusedCounter'
+    int unusedCounter = 99
+    std::vector<int> nums = {1, 2, 3};
+    std::cout << "Size: " << nums.size() << "\\n";
+    return 0;
+}`
+                }
+            };
+
+            const projectBuffers = {
+                "main.cpp": DEFAULT_FILES["main.cpp"],
+                "algorithms.cpp": DEFAULT_FILES["algorithms.cpp"],
+                "stdin_demo.cpp": DEFAULT_FILES["stdin_demo.cpp"]
+            };
+
+            // =================================================================
+            // 2. STATE & DOM REFERENCES
+            // =================================================================
+            const CLANG_VERSION = "22.0.0-git20695-13";
+            // Optional: self-host the toolchain by setting window.CPP17_STUDIO_CLANG_BASE (URL ending in "/") before this script runs
+            const CLANG_BASE = window.CPP17_STUDIO_CLANG_BASE || ("https://cdn.jsdelivr.net/npm/@yowasp/clang@" + CLANG_VERSION + "/gen/");
+            const CLANG_TOTAL_BYTES = 104146055; // llvm.core*.wasm + sysroot tar for this pinned version
+            const OUTPUT_LIMIT_CHARS = 2000000;
+            const LOAD_FLAG = "cpp17studio.loadInProgress";
+
+            const IS_TOUCH = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+            const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ||
+                (IS_TOUCH && Math.min(screen.width, screen.height) < 700);
+
+            let activeFile = "main.cpp";
+            let diagnostics = [];            // real Clang diagnostics for the current code
+            let diagnosticsLineCount = 0;
+            let checkState = "off";          // off | checking | done | failed
+            let phase = "idle";              // idle | loading | compiling | running | waiting
+            let lastCompiledWasm = null;
+            let cachedBuild = null;
+            let interactiveSession = null;   // {lines: [], eof: false} while the Stdin tab is empty
+            let session = null;              // the currently running program
+            let suggestItems = [];
+            let suggestIdx = 0;
+
+            const $ = (id) => document.getElementById(id);
+            const el = {};
+            [
+                "codeTextarea", "highlightLayer", "diagLayer", "gutter", "codeScroller", "intellisensePopup",
+                "activeTabTitle", "modifiedDot", "cursorPos", "presetSelect", "preloadBtn", "formatBtn",
+                "downloadWasmBtn", "compileBtn", "stopBtn", "runBtn", "copyBtn", "resetBtn", "toolchainDot",
+                "toolchainLabel", "headerPctBadge", "topProgressTrack", "topProgressFill", "hudStageText",
+                "hudBytesText", "hudSpeedText", "hudPctText", "hudBarFill", "execMetaBar", "execStatusBadge",
+                "execBackendBadge", "execWasmSizeBadge", "execCompileTime", "execRunTime", "execExitCode",
+                "outputConsole", "problemsList", "problemCountBadge", "stdinInput", "stdinBadge", "statusBar",
+                "statusIndicator", "checkStatus", "miniBarFill", "miniPctText", "statusErrCount",
+                "statusWarnCount", "sidebarEngineBadge", "noticeStack", "diagTooltip"
+            ].forEach((id) => { el[id] = $(id); });
+
+            // =================================================================
+            // 3. UTILITY HELPERS
+            // =================================================================
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function formatBytes(bytes) {
+                if (!bytes || bytes <= 0) return "0 B";
+                if (bytes < 1024) return bytes + " B";
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+                return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+            }
+
+            function showToast(message, type = "info") {
+                const container = document.getElementById("toastContainer");
+                const node = document.createElement("div");
+                node.className = "toast " + type;
+                node.textContent = message;
+                container.appendChild(node);
+                setTimeout(() => {
+                    node.style.opacity = "0";
+                    node.style.transition = "opacity 0.25s";
+                    setTimeout(() => node.remove(), 260);
+                }, 2600);
+            }
+
+            function switchPanel(panelName) {
+                document.querySelectorAll(".panel-tab").forEach(btn => {
+                    btn.classList.toggle("active", btn.dataset.panel === panelName);
+                });
+                document.getElementById("panelOutput").classList.toggle("hidden", panelName !== "output");
+                document.getElementById("panelProblems").classList.toggle("hidden", panelName !== "problems");
+                document.getElementById("panelStdin").classList.toggle("hidden", panelName !== "stdin");
+                const pt = document.getElementById("panelTests"); if (pt) pt.classList.toggle("hidden", panelName !== "tests");
+            }
+
+            function updateProgressUI({ step = 0, percent = 0, text = "", loadedMB = null, totalMB = null, speedMBps = null, state = "active" }) {
+                const pct = Math.max(0, Math.min(100, Math.round(percent)));
+                el.headerPctBadge.textContent = pct + "%";
+                el.hudPctText.textContent = pct + "%";
+                el.miniPctText.textContent = pct + "%";
+                el.topProgressFill.style.width = pct + "%";
+                el.hudBarFill.style.width = pct + "%";
+                el.miniBarFill.style.width = pct + "%";
+
+                if (pct > 0 && pct < 100) el.topProgressTrack.classList.add("active");
+                else setTimeout(() => el.topProgressTrack.classList.remove("active"), 450);
+
+                if (text) el.hudStageText.textContent = text;
+                el.hudBytesText.textContent = (loadedMB !== null && totalMB !== null) ? `${loadedMB.toFixed(1)} / ${totalMB.toFixed(1)} MB` : "";
+                el.hudSpeedText.textContent = speedMBps !== null ? `${speedMBps.toFixed(1)} MB/s` : "";
+
+                for (let i = 1; i <= 4; i++) {
+                    const pill = $("step" + i);
+                    if (!pill) continue;
+                    pill.classList.remove("active", "done", "error");
+                    if (step === 0) continue;
+                    if (state === "error" && i === step) pill.classList.add("error");
+                    else if (i < step || (i === step && pct === 100 && state === "done")) pill.classList.add("done");
+                    else if (i === step) pill.classList.add("active");
+                }
+            }
+
+            // Banner messages (warnings, stuck detection, errors) with optional action buttons
+            function showNotice(id, level, html, actions = []) {
+                let node = $("notice-" + id);
+                if (!node) {
+                    node = document.createElement("div");
+                    node.id = "notice-" + id;
+                    el.noticeStack.appendChild(node);
+                }
+                node.className = "notice " + level;
+                node.innerHTML = "";
+                const text = document.createElement("div");
+                text.className = "notice-text";
+                text.innerHTML = html;
+                const bar = document.createElement("div");
+                bar.className = "notice-actions";
+                actions.concat([{ label: "Dismiss", fn: () => clearNotice(id) }]).forEach((a) => {
+                    const b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "btn btn-xs";
+                    b.textContent = a.label;
+                    b.addEventListener("click", a.fn);
+                    bar.appendChild(b);
+                });
+                node.appendChild(text);
+                node.appendChild(bar);
+            }
+
+            function clearNotice(id) {
+                const node = $("notice-" + id);
+                if (node) node.remove();
+            }
+
+            function setPhase(next) {
+                phase = next;
+                const busy = next === "loading" || next === "compiling" || next === "running";
+                el.runBtn.disabled = busy;
+                el.compileBtn.disabled = busy;
+                const rtb = document.getElementById("runTestsBtn"); if (rtb) rtb.disabled = busy;
+                el.stopBtn.classList.toggle("hidden", !busy);
+                const labels = {
+                    idle: "⚙ Ready",
+                    loading: "⟳ Loading compiler...",
+                    compiling: "⟳ Compiling...",
+                    running: "⟳ Running...",
+                    waiting: "⌨ Waiting for input..."
+                };
+                el.statusIndicator.textContent = labels[next];
+                setToolchainUI();
+            }
+
+            function setCheckStatus() {
+                let text;
+                if (toolchain.state !== "ready") text = "Error checking: off (load the compiler)";
+                else if (checkState === "checking") text = "Checking...";
+                else if (pchBuilding) text = "Preparing faster checks (one-time)...";
+                else if (checkState === "failed") text = "Error checking failed";
+                else if (checkState === "done") text = diagnostics.some((d) => d.severity === "error") ? "Errors found" : "✓ No errors";
+                else text = "Error checking: ready";
+                el.checkStatus.textContent = text;
+            }
+
+            // =================================================================
+            // 4. SYNTAX HIGHLIGHTING, LINE NUMBERS & INTELLISENSE EDITOR
+            // =================================================================
+            const KW_SET = new Set([
+                "auto", "const", "constexpr", "if", "else", "for", "while", "do",
+                "switch", "case", "default", "break", "continue", "return",
+                "struct", "class", "public", "private", "protected", "virtual",
+                "override", "final", "template", "typename", "namespace", "using",
+                "static", "inline", "explicit", "noexcept", "nullptr", "true", "false",
+                "sizeof", "decltype", "static_assert", "try", "catch", "throw", "static_cast"
+            ]);
+
+            const TYPE_SET = new Set([
+                "int", "long", "double", "float", "char", "bool", "void", "size_t", "uint32_t", "int64_t"
+            ]);
+
+            const INTELLISENSE_ITEMS = [
+                { label: "std::cout", insert: 'std::cout <<  << "\\n";', back: 9, detail: "Standard output stream" },
+                { label: "std::cin", insert: "std::cin >> ;", back: 1, detail: "Standard input stream" },
+                { label: "std::vector", insert: "std::vector<int> vec = {};", back: 2, detail: "Dynamic array (<vector>)" },
+                { label: "std::string", insert: 'std::string str = "";', back: 2, detail: "Standard string (<string>)" },
+                { label: "std::optional", insert: "std::optional<int> opt = std::nullopt;", back: 0, detail: "C++17 nullable wrapper (<optional>)" },
+                { label: "std::variant", insert: "std::variant<int, std::string> var;", back: 0, detail: "C++17 type-safe union (<variant>)" },
+                { label: "std::map", insert: "std::map<std::string, int> mp;", back: 0, detail: "Sorted associative map (<map>)" },
+                { label: "std::sort", insert: "std::sort(vec.begin(), vec.end());", back: 0, detail: "Sort range (<algorithm>)" },
+                { label: "std::accumulate", insert: "std::accumulate(vec.begin(), vec.end(), 0)", back: 0, detail: "Sum range (<numeric>)" },
+                { label: "std::make_unique", insert: "std::make_unique<>()", back: 3, detail: "Create unique_ptr (<memory>)" },
+                { label: "main", insert: "int main() {\n    \n    return 0;\n}", back: 16, detail: "Snippet: main() entry point" },
+                { label: "for", insert: "for (int i = 0; i < n; ++i) {\n    \n}", back: 2, detail: "Snippet: indexed for loop" },
+                { label: "forr", insert: "for (const auto& item : container) {\n    \n}", back: 2, detail: "Snippet: range-based for loop" },
+                { label: "vector", insert: "std::vector<int> nums = {1, 2, 3};", back: 0, detail: "Snippet: initialized std::vector" },
+                { label: "structbind", insert: "const auto& [first, second] = pairOrTuple;", back: 0, detail: "Snippet: C++17 structured binding" },
+                { label: "optional", insert: "if (auto opt = getValue(); opt.has_value()) {\n    \n}", back: 2, detail: "Snippet: C++17 if-init optional" }
+            ];
+
+            const HEADERS_LIST = [
+                "iostream", "vector", "string", "algorithm", "numeric", "map",
+                "unordered_map", "set", "optional", "variant", "tuple", "memory",
+                "cmath", "cstdio", "cstdlib", "utility", "functional", "array"
+            ];
+
+            let blockOpen = false;
+
+            function highlightLine(raw) {
+                const cmt = t => `<span class="tok-cmt">${escapeHtml(t)}</span>`;
+                let out = "";
+                let rest = raw;
+
+                if (blockOpen) {
+                    const end = raw.indexOf("*/");
+                    if (end < 0) return cmt(raw);
+                    out += cmt(raw.slice(0, end + 2));
+                    blockOpen = false;
+                    rest = raw.slice(end + 2);
+                } else if (/^\s*#/.test(raw)) {
+                    return `<span class="tok-prep">${escapeHtml(raw)}</span>`;
+                }
+
+                const rx = /("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(\/\/.*$)|(\/\*)|(\b(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?)[uUlLfF]*\b)|(\bstd)(::)([A-Za-z_]\w*)|([A-Za-z_]\w*)/g;
+                let last = 0, m;
+                while ((m = rx.exec(rest)) !== null) {
+                    out += escapeHtml(rest.slice(last, m.index));
+                    last = m.index + m[0].length;
+                    if (m[1]) {
+                        out += `<span class="tok-str">${escapeHtml(m[1])}</span>`;
+                    } else if (m[2]) {
+                        out += cmt(m[2]);
+                    } else if (m[3]) {
+                        const end = rest.indexOf("*/", m.index + 2);
+                        if (end < 0) {
+                            out += cmt(rest.slice(m.index));
+                            blockOpen = true;
+                            last = rest.length;
+                            break;
+                        }
+                        out += cmt(rest.slice(m.index, end + 2));
+                        last = end + 2;
+                        rx.lastIndex = last;
+                    } else if (m[4]) {
+                        out += `<span class="tok-num">${m[4]}</span>`;
+                    } else if (m[5]) {
+                        out += `<span class="tok-std">std</span>::<span class="tok-fn">${m[7]}</span>`;
+                    } else if (m[8]) {
+                        if (KW_SET.has(m[8])) out += `<span class="tok-kw">${m[8]}</span>`;
+                        else if (TYPE_SET.has(m[8])) out += `<span class="tok-type">${m[8]}</span>`;
+                        else out += m[8];
+                    }
+                }
+                out += escapeHtml(rest.slice(last));
+                return out;
+            }
+
+            function renderEditor() {
+                const code = el.codeTextarea.value;
+                const lines = code.split("\n");
+
+                const diagMap = new Map();
+                diagnostics.forEach(d => {
+                    if (!diagMap.has(d.line) || d.severity === "error") {
+                        diagMap.set(d.line, d.severity);
+                    }
+                });
+
+                // Render Gutter
+                el.gutter.innerHTML = lines.map((_, i) => {
+                    const ln = i + 1;
+                    const sev = diagMap.get(ln);
+                    const cls = sev === "error" ? "gutter-line err" : (sev === "warning" ? "gutter-line warn" : "gutter-line");
+                    return `<div class="${cls}">${ln}</div>`;
+                }).join("");
+
+                // Render Highlighted Lines (single-pass tokenizer; never re-scans generated markup)
+                blockOpen = false;
+                el.highlightLayer.innerHTML = lines.map((rawLine, i) => {
+                    const html = highlightLine(rawLine);
+                    return `<span class="line-span">${html || " "}</span>`;
+                }).join("\n");
+
+                // Exact-range squiggles (transparent text layer under the code, same font metrics)
+                const rangesByLine = new Map();
+                const seenRange = new Set();
+                diagnostics.forEach(d => {
+                    const key = `${d.line}:${d.col}:${d.len || 1}:${d.severity}`;
+                    if (seenRange.has(key)) return;
+                    seenRange.add(key);
+                    if (!rangesByLine.has(d.line)) rangesByLine.set(d.line, []);
+                    rangesByLine.get(d.line).push(d);
+                });
+                el.diagLayer.innerHTML = lines.map((rawLine, i) => {
+                    const ranges = rangesByLine.get(i + 1) || [];
+                    let line = rawLine;
+                    // per-character severity: 0 none, 1 warning, 2 error (errors win where ranges overlap)
+                    const sev = [];
+                    for (const r of ranges) {
+                        const start = Math.max(0, r.col - 1);
+                        const end = start + Math.max(1, r.len || 1);
+                        if (line.length < end) line = line.padEnd(end, " ");
+                        const v = r.severity === "error" ? 2 : 1;
+                        for (let k = start; k < end; k++) sev[k] = Math.max(sev[k] || 0, v);
+                    }
+                    let out = "";
+                    let k = 0;
+                    while (k < line.length) {
+                        const v = sev[k] || 0;
+                        let j = k + 1;
+                        while (j < line.length && (sev[j] || 0) === v) j++;
+                        const text = escapeHtml(line.slice(k, j));
+                        out += v ? `<span class="${v === 2 ? "sq-err" : "sq-warn"}">${text}</span>` : text;
+                        k = j;
+                    }
+                    return out || " ";
+                }).join("\n");
+
+                // Sync textarea dimensions to pre dimensions so scrolling never clips
+                el.codeTextarea.style.height = Math.max(el.highlightLayer.scrollHeight, 360) + "px";
+                el.codeTextarea.style.width = Math.max(el.highlightLayer.scrollWidth, 360) + "px";
+            }
+
+            function updateCursorStatus() {
+                const pos = el.codeTextarea.selectionStart;
+                const before = el.codeTextarea.value.slice(0, pos);
+                const lines = before.split("\n");
+                el.cursorPos.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
+            }
+
+            function openAutocomplete(force = false) {
+                const pos = el.codeTextarea.selectionStart;
+                const before = el.codeTextarea.value.slice(0, pos);
+                const lineText = before.split("\n").pop() || "";
+
+                let matches = [];
+                let replaceLen = 0;
+
+                if (/^\s*#include\s*<([^>]*)$/.test(lineText)) {
+                    const q = lineText.match(/<([^>]*)$/)[1].toLowerCase();
+                    replaceLen = q.length;
+                    matches = HEADERS_LIST
+                        .filter(h => h.startsWith(q))
+                        .map(h => ({ label: `<${h}>`, insert: `${h}>`, back: 0, detail: "C++17 Header" }));
+                } else {
+                    const tok = lineText.match(/([a-zA-Z_:]+)$/);
+                    const q = tok ? tok[1].toLowerCase() : "";
+                    if (!force && q.length < 2) {
+                        el.intellisensePopup.classList.add("hidden");
+                        return;
+                    }
+                    replaceLen = q.length;
+                    matches = INTELLISENSE_ITEMS.filter(item => !q || item.label.toLowerCase().includes(q));
+                }
+
+                if (matches.length === 0) {
+                    el.intellisensePopup.classList.add("hidden");
+                    return;
+                }
+
+                suggestItems = matches.map(m => ({ ...m, replaceLen }));
+                suggestIdx = 0;
+
+                const linesBefore = before.split("\n");
+                const ln = linesBefore.length;
+                const col = linesBefore[linesBefore.length - 1].length;
+                const ctx = document.createElement("canvas").getContext("2d");
+                ctx.font = getComputedStyle(el.highlightLayer).font;
+                const charW = ctx.measureText("MMMMMMMMMM").width / 10;
+                const editorW = el.codeScroller.clientWidth + 50;
+                const topPx = Math.min(240, Math.max(26, ln * 22 - el.codeScroller.scrollTop + 10));
+                const leftPx = Math.max(58, Math.min(editorW - 320, 50 + 12 + col * charW - el.codeScroller.scrollLeft));
+
+                el.intellisensePopup.style.top = topPx + "px";
+                el.intellisensePopup.style.left = leftPx + "px";
+                renderAutocompleteList();
+                el.intellisensePopup.classList.remove("hidden");
+            }
+
+            function renderAutocompleteList() {
+                el.intellisensePopup.innerHTML = suggestItems.map((item, i) => `
+                    <button type="button" class="intellisense-item ${i === suggestIdx ? "selected" : ""}" data-idx="${i}">
+                        <span class="intellisense-label">${escapeHtml(item.label)}</span>
+                        <span class="intellisense-detail">${escapeHtml(item.detail)}</span>
+                    </button>
+                `).join("");
+
+                el.intellisensePopup.querySelectorAll(".intellisense-item").forEach(btn => {
+                    btn.addEventListener("pointerdown", (e) => {
+                        e.preventDefault();
+                        applyAutocomplete(parseInt(btn.dataset.idx, 10));
+                    });
+                });
+            }
+
+            function applyAutocomplete(idx) {
+                const item = suggestItems[idx];
+                if (!item) return;
+                const pos = el.codeTextarea.selectionStart;
+                const start = pos - item.replaceLen;
+                const val = el.codeTextarea.value;
+                el.codeTextarea.value = val.slice(0, start) + item.insert + val.slice(pos);
+                const nextCursor = start + item.insert.length - (item.back || 0);
+                el.codeTextarea.setSelectionRange(nextCursor, nextCursor);
+                el.intellisensePopup.classList.add("hidden");
+                handleCodeInput();
+            }
+
+            function handleCodeInput() {
+                projectBuffers[activeFile] = el.codeTextarea.value;
+                el.modifiedDot.classList.remove("hidden");
+                if (diagnostics.length && diagnosticsLineCount !== el.codeTextarea.value.split("\n").length) {
+                    diagnostics = [];
+                    syncDiagnosticsUI();
+                } else {
+                    renderEditor();
+                }
+                updateCursorStatus();
+                scheduleCheck(700, true);
+            }
+
+            // =================================================================
+            // 5. DIAGNOSTICS (from the real compiler only)
+            // =================================================================
+            // Parses clang output ("file:L:C: error: msg" + source line + caret line) into exact ranges
+            function parseClangDiagnostics(stderr, fileName) {
+                const lines = stderr.split("\n");
+                const rx = /^(.+?):(\d+):(\d+): (fatal error|error|warning): (.*)$/;
+                const noteRx = /^(.+?):(\d+):(\d+): note: (.*)$/;
+                const out = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const m = rx.exec(lines[i]);
+                    if (!m || m[1] !== fileName) continue;
+                    let col = parseInt(m[3], 10);
+                    let len = 1;
+                    const markerLine = lines[i + 2] || "";
+                    if (/^\s*\|/.test(markerLine)) {
+                        const marker = markerLine.replace(/^\s*\|\s?/, "");
+                        const start = marker.search(/[~^]/);
+                        if (start >= 0) {
+                            col = start + 1;
+                            len = marker.slice(start).match(/^[~^]+/)[0].length;
+                        }
+                    }
+                    const notes = [];
+                    for (let j = i + 1; j < lines.length; j++) {
+                        if (rx.test(lines[j])) break;
+                        const nm = noteRx.exec(lines[j]);
+                        if (nm) notes.push(nm[1] === fileName ? `${nm[4]} (line ${nm[2]})` : nm[4]);
+                    }
+                    out.push({
+                        severity: m[4] === "warning" ? "warning" : "error",
+                        line: parseInt(m[2], 10),
+                        col,
+                        len,
+                        message: m[5],
+                        notes,
+                        source: "Clang C++17"
+                    });
+                }
+                return out;
+            }
+
+            // ---- hover / tap tooltip for underlined code ----
+            let tipTimer = null;
+            let tipKey = "";
+            let charWCache = { font: "", w: 8.4 };
+
+            function getCharWidth() {
+                const font = getComputedStyle(el.highlightLayer).font;
+                if (charWCache.font !== font) {
+                    const ctx = document.createElement("canvas").getContext("2d");
+                    ctx.font = font;
+                    charWCache = { font, w: ctx.measureText("MMMMMMMMMM").width / 10 };
+                }
+                return charWCache.w;
+            }
+
+            function diagnosticsAtPoint(clientX, clientY, slack) {
+                const rect = el.codeTextarea.getBoundingClientRect(); // already includes scroll offset
+                const x = clientX - rect.left - 12;
+                const y = clientY - rect.top - 12;
+                if (x < 0 || y < 0) return [];
+                const line = Math.floor(y / 22) + 1;
+                const col = Math.floor(x / getCharWidth()) + 1;
+                return diagnostics.filter((d) => d.line === line && col >= d.col - slack && col < d.col + Math.max(1, d.len || 1) + slack);
+            }
+
+            function hideDiagTooltip() {
+                clearTimeout(tipTimer);
+                tipKey = "";
+                el.diagTooltip.classList.add("hidden");
+            }
+
+            function showDiagTooltip(hits, clientX, clientY) {
+                const seen = new Set();
+                const unique = hits.filter((d) => {
+                    const k = d.severity + d.message;
+                    if (seen.has(k)) return false;
+                    seen.add(k);
+                    return true;
+                });
+                const hasErr = unique.some((d) => d.severity === "error");
+                const tip = el.diagTooltip;
+                tip.className = "diag-tooltip " + (hasErr ? "err" : "warn");
+                tip.innerHTML = unique.map((d) =>
+                    `<div class="dt-item"><span class="dt-sev ${d.severity === "error" ? "err" : "warn"}">${d.severity}</span>${escapeHtml(d.message)}` +
+                    (d.notes || []).map((n) => `<div class="dt-note">note: ${escapeHtml(n)}</div>`).join("") +
+                    `<div class="dt-src">${escapeHtml(d.source)} &middot; Ln ${d.line}, Col ${d.col}</div></div>`
+                ).join("");
+                const s = tip.parentElement.getBoundingClientRect();
+                let left = clientX - s.left + 12;
+                let top = clientY - s.top + 20;
+                const w = tip.offsetWidth;
+                const h = tip.offsetHeight;
+                if (left + w > s.width - 4) left = Math.max(4, s.width - w - 4);
+                if (top + h > s.height - 4) top = Math.max(4, clientY - s.top - h - 10);
+                tip.style.left = left + "px";
+                tip.style.top = top + "px";
+            }
+
+            function setDiagnostics(list, code) {
+                diagnostics = list;
+                diagnosticsLineCount = code.split("\n").length;
+                checkState = "done";
+                syncDiagnosticsUI();
+            }
+
+            function syncDiagnosticsUI() {
+                hideDiagTooltip();
+                const seen = new Set();
+                const unique = diagnostics.filter((d) => {
+                    const key = `${d.line}:${d.col}:${d.severity}:${d.message}`;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+
+                let errCount = 0;
+                let warnCount = 0;
+                unique.forEach((d) => (d.severity === "error" ? errCount++ : warnCount++));
+                el.statusErrCount.textContent = errCount;
+                el.statusWarnCount.textContent = warnCount;
+                el.problemCountBadge.textContent = unique.length;
+
+                renderEditor();
+                setCheckStatus();
+
+                if (unique.length === 0) {
+                    let msg;
+                    if (toolchain.state !== "ready") msg = "Error checking is off. Load the compiler to see errors and warnings as you type.";
+                    else if (checkState === "checking") msg = "Checking...";
+                    else msg = `No problems detected in <strong>${escapeHtml(activeFile)}</strong>.`;
+                    el.problemsList.innerHTML = `<div style="padding: 24px; text-align: center; color: #858585;">${msg}</div>`;
+                    return;
+                }
+
+                el.problemsList.innerHTML = unique.map((d) => {
+                    const isErr = d.severity === "error";
+                    const badge = isErr
+                        ? `<span style="color:#f14c4c; font-weight:700;">&#10005;</span>`
+                        : `<span style="color:#cca700; font-weight:700;">&#9888;</span>`;
+                    return `
+                        <button type="button" class="problem-row" data-line="${d.line}" data-col="${d.col}">
+                            ${badge}
+                            <div>
+                                <div style="color:#e4e4e7; font-size:12px;">${escapeHtml(d.message)}</div>
+                                <div style="color:#858585; font-family:var(--font-mono); font-size:11px; margin-top:2px;">
+                                    ${escapeHtml(activeFile)} [Ln ${d.line}, Col ${d.col}] &middot; <span style="color:#7dd3fc;">${escapeHtml(d.source)}</span>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join("");
+
+                el.problemsList.querySelectorAll(".problem-row").forEach((row) => {
+                    row.addEventListener("click", () => {
+                        jumpToEditorLine(parseInt(row.dataset.line, 10), parseInt(row.dataset.col, 10));
+                    });
+                });
+            }
+
+            function jumpToEditorLine(lineNumber, column = 1) {
+                const lines = el.codeTextarea.value.split("\n");
+                let offset = 0;
+                for (let i = 0; i < Math.min(lineNumber - 1, lines.length); i++) {
+                    offset += lines[i].length + 1;
+                }
+                offset += Math.max(0, Math.min(column - 1, (lines[lineNumber - 1] || "").length));
+                el.codeTextarea.focus();
+                el.codeTextarea.setSelectionRange(offset, offset);
+                el.codeScroller.scrollTop = Math.max(0, (lineNumber - 4) * 22);
+                updateCursorStatus();
+            }
+
+            // =================================================================
+            // 6. C++17 CODE FORMATTER
+            // =================================================================
+            function formatCode() {
+                const lines = el.codeTextarea.value.split("\n");
+                let indent = 0;
+                const out = [];
+
+                for (const raw of lines) {
+                    const t = raw.trim();
+                    if (!t) { out.push(""); continue; }
+                    if (t.startsWith("}")) indent = Math.max(0, indent - 1);
+                    out.push("    ".repeat(indent) + t);
+                    const opens = (t.match(/\{/g) || []).length;
+                    const closes = (t.match(/\}/g) || []).length;
+                    if (t.startsWith("}")) {
+                        indent = Math.max(0, indent + (opens - closes) + 1);
+                    } else {
+                        indent = Math.max(0, indent + (opens - closes));
+                    }
+                }
+
+                el.codeTextarea.value = out.join("\n");
+                handleCodeInput();
+                showToast("Formatted C++17 source code", "info");
+            }
+
+            // =================================================================
+            // 7. COMPILER TOOLCHAIN (real Clang/LLD in a Web Worker) & WATCHDOG
+            // =================================================================
+            const toolchain = {
+                worker: null,
+                state: "unloaded",   // unloaded | loading | ready | failed
+                loaded: 0,
+                loadStart: 0,
+                lastProgressAt: 0,
+                doneAt: 0,
+                attempt: 0,
+                fromCache: false,
+                loadPromise: null,
+                resolveLoad: null,
+                lastError: null,
+                gateAck: false,
+                stallShown: false,
+                initShown: false
+            };
+            const pendingReq = new Map();
+            let nextReqId = 1;
+
+            function makeWorker(srcId) {
+                const src = $(srcId).textContent;
+                const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+                const w = new Worker(url);
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                return w;
+            }
+
+            function flagSet(on) {
+                try { if (on) localStorage.setItem(LOAD_FLAG, String(Date.now())); else localStorage.removeItem(LOAD_FLAG); } catch (_) {}
+            }
+            function flagGet() {
+                try { return localStorage.getItem(LOAD_FLAG); } catch (_) { return null; }
+            }
+
+            function setToolchainUI() {
+                const s = toolchain.state;
+                el.toolchainDot.classList.toggle("ready", s === "ready");
+                el.toolchainDot.classList.toggle("pulse", s === "loading");
+                const ver = CLANG_VERSION.split("-")[0];
+                el.toolchainLabel.textContent =
+                    s === "ready" ? `Clang ${ver} ready` :
+                    s === "loading" ? (toolchain.loaded >= CLANG_TOTAL_BYTES - 1024 ? "Starting compiler..." : "Downloading compiler...") :
+                    s === "failed" ? "Compiler failed to load" : "Compiler not loaded";
+                el.sidebarEngineBadge.textContent = s === "ready" ? "Clang Wasm" : s === "loading" ? "Loading..." : s === "failed" ? "Failed" : "Not loaded";
+                el.preloadBtn.disabled = s === "loading" || s === "ready" || phase === "compiling" || phase === "running";
+                el.preloadBtn.textContent = s === "ready" ? "Loaded" : s === "failed" ? "Retry load" : "Load compiler";
+                setCheckStatus();
+            }
+
+            function describeLoadError(msg) {
+                if (/memory|allocation|RangeError|too large|Out of/i.test(msg)) {
+                    return "The device probably ran out of memory while starting the compiler (it is about 100 MB of WebAssembly). Close other tabs or apps and retry, or use a desktop browser. Phones and low-memory devices often cannot run it.";
+                }
+                if (/blocked|security|SecurityError|Content Security|refused|worker/i.test(msg)) {
+                    return "The browser or the page's security policy blocked the compiler worker or its download. Pages shown inside embedded previews or sandboxed viewers often forbid this. Open the file directly in a normal browser tab.";
+                }
+                return "The download from cdn.jsdelivr.net failed. Check your internet connection and retry. If this page is shown inside an app or preview that blocks outside network requests, open it directly in a normal browser tab.";
+            }
+
+            function finishLoad(ok) {
+                const resolve = toolchain.resolveLoad;
+                toolchain.resolveLoad = null;
+                toolchain.loadPromise = null;
+                flagSet(false);
+                clearNotice("stall");
+                clearNotice("init-slow");
+                setToolchainUI();
+                if (resolve) resolve(ok);
+            }
+
+            function rejectPending(reason) {
+                pendingReq.forEach((req) => req.resolve({ cancelled: true, reason }));
+                pendingReq.clear();
+            }
+
+            function killToolchainWorker() {
+                if (toolchain.worker) { try { toolchain.worker.terminate(); } catch (_) {} }
+                toolchain.worker = null;
+                rejectPending("worker stopped");
+                checkBusy = false;
+                pchBuilding = false;
+                clearTimeout(pchTimer);
+                checkState = "off";
+            }
+
+            function failLoad(message) {
+                killToolchainWorker();
+                toolchain.state = "failed";
+                toolchain.lastError = message;
+                updateProgressUI({ step: 1, percent: 100, text: "Could not load the compiler", state: "error" });
+                showNotice("load-failed", "error",
+                    `<strong>The compiler could not be loaded.</strong> ${escapeHtml(describeLoadError(message))}<br><span class="notice-detail">Technical detail: ${escapeHtml(message)}</span>`,
+                    [{ label: "Retry", fn: () => { clearNotice("load-failed"); preloadToolchain(); } }]);
+                finishLoad(false);
+                syncDiagnosticsUI();
+            }
+
+            function abortToolchain(reason) {
+                const wasLoading = toolchain.state === "loading";
+                killToolchainWorker();
+                toolchain.state = "unloaded";
+                toolchain.lastError = null;
+                toolchain.loaded = 0;
+                if (wasLoading) finishLoad(false);
+                setToolchainUI();
+                syncDiagnosticsUI();
+            }
+
+            function paintLoadProgress() {
+                const elapsed = Math.max(0.1, (performance.now() - toolchain.loadStart) / 1000);
+                const downloading = toolchain.loaded < CLANG_TOTAL_BYTES - 1024;
+                if (downloading) {
+                    updateProgressUI({
+                        step: 1,
+                        percent: Math.min(97, (toolchain.loaded / CLANG_TOTAL_BYTES) * 100),
+                        text: toolchain.fromCache
+                            ? "Stage 1/4: Loading compiler from the browser cache..."
+                            : "Stage 1/4: Downloading Clang/LLVM WebAssembly compiler (~99 MB, first time only)...",
+                        loadedMB: toolchain.loaded / 1048576,
+                        totalMB: CLANG_TOTAL_BYTES / 1048576,
+                        speedMBps: toolchain.loaded / 1048576 / elapsed
+                    });
+                } else {
+                    if (!toolchain.doneAt) toolchain.doneAt = performance.now();
+                    updateProgressUI({ step: 2, percent: 98, text: "Stage 2/4: Starting the compiler (compiling WebAssembly modules)..." });
+                }
+                setToolchainUI();
+            }
+
+            function onCompilerMessage(e) {
+                const m = e.data;
+                if (m.type === "progress") {
+                    if (toolchain.state !== "loading") return;
+                    toolchain.loaded = m.loaded;
+                    toolchain.fromCache = !!m.cached;
+                    toolchain.lastProgressAt = performance.now();
+                    if (toolchain.stallShown) { toolchain.stallShown = false; clearNotice("stall"); }
+                    paintLoadProgress();
+                } else if (m.type === "loaded") {
+                    toolchain.state = "ready";
+                    toolchain.lastError = null;
+                    clearNotice("load-failed");
+                    updateProgressUI({ step: 2, percent: 100, text: "Compiler loaded and ready", state: "done" });
+                    finishLoad(true);
+                    scheduleCheck(50);
+                } else if (m.type === "loadError") {
+                    failLoad(m.message);
+                } else if (m.type === "workerError") {
+                    showNotice("worker-error", "error", `<strong>Compiler worker error:</strong> ${escapeHtml(m.message)}`);
+                } else if (m.type === "pchReady") {
+                    pchBuilding = false;
+                    setCheckStatus();
+                } else if (m.type === "compiled") {
+                    const req = pendingReq.get(m.id);
+                    if (req) { pendingReq.delete(m.id); req.resolve(m); }
+                }
+            }
+
+            function startToolchainLoad() {
+                toolchain.loadPromise = new Promise((resolve) => {
+                    toolchain.resolveLoad = resolve;
+                    toolchain.state = "loading";
+                    toolchain.loaded = 0;
+                    toolchain.doneAt = 0;
+                    toolchain.fromCache = false;
+                    toolchain.stallShown = false;
+                    toolchain.initShown = false;
+                    toolchain.loadStart = toolchain.lastProgressAt = performance.now();
+                    clearNotice("load-failed");
+                    setPhase("loading");
+                    let w;
+                    try {
+                        w = makeWorker("compilerWorkerSrc");
+                    } catch (err) {
+                        failLoad("Web Worker could not be created: " + ((err && err.message) || err));
+                        return;
+                    }
+                    toolchain.worker = w;
+                    w.onmessage = onCompilerMessage;
+                    w.onerror = (ev) => {
+                        ev.preventDefault();
+                        failLoad("Compiler worker crashed or was blocked: " + (ev.message || "no details from the browser"));
+                    };
+                    w.onmessageerror = () => failLoad("Compiler worker sent an unreadable message");
+                    flagSet(true);
+                    paintLoadProgress();
+                    w.postMessage({ type: "load", base: CLANG_BASE, version: CLANG_VERSION, attempt: ++toolchain.attempt });
+                });
+                return toolchain.loadPromise;
+            }
+
+            // Resolves true when ready, false on failure/cancel, null when waiting for the user's OK (mobile data warning)
+            function ensureToolchain(resume) {
+                if (toolchain.state === "ready") return Promise.resolve(true);
+                if (toolchain.state === "loading") return toolchain.loadPromise;
+                if (IS_MOBILE && !toolchain.gateAck) {
+                    showNotice("mobile-gate", "warn",
+                        "<strong>Heads up (mobile device):</strong> the first run downloads about 99 MB and the compiler needs a lot of memory. Use Wi-Fi if you can. Some phones cannot run it and the browser may close the tab. If that happens, you will see a message here next time.",
+                        [{ label: "Download & continue", fn: () => { toolchain.gateAck = true; clearNotice("mobile-gate"); if (resume) resume(); } }]);
+                    return Promise.resolve(null);
+                }
+                return startToolchainLoad();
+            }
+
+            async function preloadToolchain() {
+                if (phase !== "idle" && phase !== "waiting") return;
+                const ok = await ensureToolchain(preloadToolchain);
+                if (ok === null) return;
+                if (phase === "loading") setPhase("idle");
+                if (ok) showToast("Compiler loaded. Errors are now checked as you type.", "success");
+            }
+
+            function compileRequest(mode, file, code, opts) {
+                return new Promise((resolve) => {
+                    if (!toolchain.worker || toolchain.state !== "ready") { resolve({ cancelled: true, reason: "not loaded" }); return; }
+                    const id = nextReqId++;
+                    pendingReq.set(id, { resolve, mode, file, startedAt: performance.now(), slowShown: false });
+                    toolchain.worker.postMessage({ type: "compile", id, mode, file, code, usePch: !IS_MOBILE, maxMemoryMb: (opts && opts.maxMemoryMb) || 0 });
+                });
+            }
+
+            // ---- live error checking (clang -fsyntax-only in the background) ----
+            let checkTimer = null;
+            let checkBusy = false;
+            let checkDirty = false;
+            let pchTimer = null;
+            let pchBuilding = false;
+
+            // After a check that had to parse the headers from scratch, build a precompiled header for this
+            // file's #include lines once the user pauses (one-time cost, then checks are several times faster).
+            function schedulePchBuild(prelude) {
+                clearTimeout(pchTimer);
+                pchTimer = setTimeout(() => {
+                    if (toolchain.state !== "ready" || !toolchain.worker || pchBuilding || checkBusy || (phase !== "idle" && phase !== "waiting")) return;
+                    pchBuilding = true;
+                    setCheckStatus();
+                    toolchain.worker.postMessage({ type: "buildPch", prelude });
+                }, 1500);
+            }
+
+            let recheckLeft = 0; // follow-up checks after the user stops typing (guards against a missed or stale check)
+            function scheduleCheck(delay = 700, fromEdit = false) {
+                if (fromEdit) recheckLeft = 5;
+                clearTimeout(checkTimer);
+                if (toolchain.state !== "ready") return;
+                checkTimer = setTimeout(runCheck, delay);
+            }
+
+            async function runCheck() {
+                if (toolchain.state !== "ready") return;
+                if (checkBusy || phase === "compiling") { checkDirty = true; return; }
+                checkBusy = true;
+                checkDirty = false;
+                checkState = "checking";
+                setCheckStatus();
+                const code = el.codeTextarea.value;
+                const file = activeFile;
+                const res = await compileRequest("check", file, code);
+                checkBusy = false;
+                if (res.cancelled) { setCheckStatus(); scheduleCheck(1000); return; }
+                if (res.internal) {
+                    checkState = "failed";
+                    showNotice("check-failed", "warn", `<strong>Live error checking failed:</strong> ${escapeHtml(res.stderr)}`);
+                    syncDiagnosticsUI();
+                } else if (file === activeFile && code === el.codeTextarea.value) {
+                    clearNotice("check-failed");
+                    setDiagnostics(parseClangDiagnostics(res.stderr, file), code);
+                    if (res.pch === "missing" && res.prelude) schedulePchBuild(res.prelude);
+                } else {
+                    checkDirty = true;
+                }
+                if (checkDirty) scheduleCheck(150);
+                else if (recheckLeft > 0 && file === activeFile) { recheckLeft--; scheduleCheck(1000); }
+            }
+
+            // ---- stuck detection ----
+            function tick() {
+                const now = performance.now();
+
+                if (toolchain.state === "loading") {
+                    const downloading = toolchain.loaded < CLANG_TOTAL_BYTES - 1024;
+                    if (downloading) {
+                        const quiet = (now - toolchain.lastProgressAt) / 1000;
+                        if (quiet > 20 && !toolchain.stallShown) {
+                            toolchain.stallShown = true;
+                            showNotice("stall", "error",
+                                `<strong>The download looks stuck:</strong> no data for ${Math.round(quiet)} seconds. Check your connection.`,
+                                [{ label: "Retry download", fn: () => { clearNotice("stall"); retryLoad(); } },
+                                 { label: "Cancel", fn: () => { clearNotice("stall"); stopCurrent(); } }]);
+                        }
+                    } else if (toolchain.doneAt) {
+                        const sec = Math.round((now - toolchain.doneAt) / 1000);
+                        el.hudStageText.textContent = `Stage 2/4: Starting the compiler... ${sec}s`;
+                        if (sec > 90 && !toolchain.initShown) {
+                            toolchain.initShown = true;
+                            showNotice("init-slow", "warn",
+                                "<strong>Starting the compiler is taking unusually long.</strong> The device may be low on memory or very slow. You can keep waiting, or cancel and retry.",
+                                [{ label: "Cancel", fn: () => { clearNotice("init-slow"); stopCurrent(); } }]);
+                        }
+                    }
+                }
+
+                pendingReq.forEach((req) => {
+                    if (req.mode !== "build") return;
+                    const sec = Math.round((now - req.startedAt) / 1000);
+                    if (phase === "compiling") el.hudStageText.textContent = `Stage 3/4: Compiling and linking ${req.file}... ${sec}s`;
+                    if (sec > 60 && !req.slowShown) {
+                        req.slowShown = true;
+                        showNotice("compile-slow", "warn",
+                            `<strong>Compilation has been running for ${sec} seconds.</strong> Big programs can be slow, but it may also be stuck (low memory). Stopping shuts the compiler down; it reloads on the next Run.`,
+                            [{ label: "Stop", fn: () => { clearNotice("compile-slow"); stopCurrent(); } }]);
+                    }
+                });
+
+                if (session && !session.finished && phase === "running") {
+                    const sec = Math.round((now - session.startedAt) / 1000);
+                    const quiet = (now - session.lastOutputAt) / 1000;
+                    el.hudStageText.textContent = `Stage 4/4: Running... ${sec}s`;
+                    if (quiet > 5 && !session.stuckShown) {
+                        session.stuckShown = true;
+                        showNotice("run-stuck", "warn",
+                            `<strong>The program has produced no output for ${Math.round(quiet)} seconds.</strong> It may be in an infinite loop or doing heavy work.`,
+                            [{ label: "Stop program", fn: () => { clearNotice("run-stuck"); stopCurrent(); } }]);
+                    }
+                }
+            }
+            setInterval(tick, 1000);
+
+            function retryLoad() {
+                abortToolchain("retry");
+                preloadToolchain();
+            }
+
+            // Stop button: cancels whatever is currently happening
+            function stopCurrent() {
+                if (typeof testRun !== "undefined" && testRun && !testRun.finished && phase === "running") { cancelTests(); return; }
+                if (phase === "loading") {
+                    abortToolchain("cancelled");
+                    setPhase("idle");
+                    updateProgressUI({ step: 0, percent: 0, text: "Download cancelled. Press Load compiler to retry." });
+                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Download cancelled. Nothing was compiled or run.</span>`;
+                    showToast("Download cancelled", "info");
+                } else if (phase === "compiling") {
+                    abortToolchain("stopped");
+                    clearNotice("compile-slow");
+                    setPhase("idle");
+                    updateProgressUI({ step: 0, percent: 0, text: "Compilation stopped" });
+                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Compilation stopped. The compiler was shut down and reloads on the next Run (from the browser cache if it was stored).</span>`;
+                    showToast("Compilation stopped", "info");
+                } else if (phase === "running") {
+                    endRun("Stopped by user", true);
+                }
+            }
+
+            // =================================================================
+            // 8. RUNNING THE PROGRAM (Web Worker + terminal-style input)
+            // =================================================================
+            let renderQueued = false;
+
+            function renderRunOutput() {
+                renderQueued = false;
+                if (!session) return;
+                const nearBottom = el.outputConsole.scrollHeight - el.outputConsole.scrollTop - el.outputConsole.clientHeight < 40;
+                let html = "";
+                const warn = ((session.build.compileStderr || "").trim() + (session.stderr.trim() ? "\n" + session.stderr.trim() : "")).trim();
+                if (warn) {
+                    html += `<div style="color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); padding:8px; border-radius:5px; margin-bottom:10px; font-size:12px;">${escapeHtml(warn)}</div>`;
+                }
+                html += escapeHtml(session.stdout);
+                if (session.note) html += `\n<span style="color:#fbbf24;">${escapeHtml(session.note)}</span>`;
+                el.outputConsole.innerHTML = html;
+                if (session.finished === false && phase === "waiting") attachTerminalInput();
+                if (nearBottom) el.outputConsole.scrollTop = el.outputConsole.scrollHeight;
+            }
+
+            function queueRender() {
+                if (renderQueued) return;
+                renderQueued = true;
+                requestAnimationFrame(renderRunOutput);
+            }
+
+            function attachTerminalInput() {
+                const row = document.createElement("span");
+                row.className = "term-input-row";
+                const caret = document.createElement("span");
+                caret.className = "term-caret";
+                caret.textContent = "›";
+                const input = document.createElement("input");
+                input.type = "text";
+                input.className = "term-input";
+                input.placeholder = IS_TOUCH ? "type input, tap Send" : "type input, Enter to send (Ctrl+D = EOF)";
+                input.autocomplete = "off";
+                input.autocapitalize = "off";
+                input.spellcheck = false;
+                row.appendChild(caret);
+                row.appendChild(input);
+                if (IS_TOUCH) {
+                    const send = document.createElement("button");
+                    send.type = "button";
+                    send.className = "btn btn-xs";
+                    send.textContent = "Send";
+                    send.addEventListener("click", () => submitInteractiveInput(input.value, false));
+                    const eof = document.createElement("button");
+                    eof.type = "button";
+                    eof.className = "btn btn-xs";
+                    eof.textContent = "End input";
+                    eof.addEventListener("click", () => submitInteractiveInput("", true));
+                    row.appendChild(document.createTextNode(" "));
+                    row.appendChild(send);
+                    row.appendChild(document.createTextNode(" "));
+                    row.appendChild(eof);
+                }
+                el.outputConsole.appendChild(row);
+                el.outputConsole.scrollTop = el.outputConsole.scrollHeight;
+                input.focus();
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+                        e.preventDefault();
+                        submitInteractiveInput(input.value, false);
+                    } else if (e.ctrlKey && (e.key === "d" || e.key === "D")) {
+                        e.preventDefault();
+                        submitInteractiveInput("", true);
+                    }
+                });
+            }
+
+            function submitInteractiveInput(text, isEof) {
+                if (phase !== "waiting" || !cachedBuild || !interactiveSession) return;
+                if (cachedBuild.code !== el.codeTextarea.value || cachedBuild.file !== activeFile) {
+                    showToast("The code changed since it was built. Press Run to restart.", "error");
+                    return;
+                }
+                if (isEof) interactiveSession.eof = true;
+                else interactiveSession.lines.push(text);
+                startRun(cachedBuild, el.stdinInput.value);
+            }
+
+            function setRunMeta(statusHtml, exitText, runMs) {
+                el.execMetaBar.classList.remove("hidden");
+                el.execStatusBadge.innerHTML = statusHtml;
+                el.execBackendBadge.textContent = "Clang/LLVM Wasm (wasm32-wasip1)";
+                el.execWasmSizeBadge.classList.remove("hidden");
+                el.execWasmSizeBadge.textContent = `main.wasm (${formatBytes(cachedBuild.wasm.byteLength)})`;
+                el.execCompileTime.textContent = `Compile: ${cachedBuild.compileMs}ms`;
+                el.execRunTime.textContent = `Run: ${runMs}ms`;
+                el.execExitCode.textContent = exitText;
+            }
+
+            // Ends the running program early (user stop / output limit). Keeps the output produced so far.
+            function endRun(note, userStopped) {
+                if (!session || session.finished) return;
+                session.finished = true;
+                try { session.worker.terminate(); } catch (_) {}
+                session.note = `[${note}]`;
+                clearNotice("run-stuck");
+                const runMs = Math.round(performance.now() - session.startedAt);
+                setPhase("idle");
+                updateProgressUI({ step: 4, percent: 100, text: note, state: userStopped ? "done" : "error" });
+                setRunMeta(`<span style="color:#fbbf24;">&#9632; ${escapeHtml(note)}</span>`, "Exit: -", runMs);
+                renderRunOutput();
+            }
+
+            function finishRun(m) {
+                if (!session || session.finished) return;
+                if (m.files && appMode === "problems" && currentProblem && currentProblem.io.type === "file" && !m.needInput) {
+                    const o = m.files["out.txt"];
+                    session.stdout += (session.stdout && !session.stdout.endsWith("\n") ? "\n" : "") + "[out.txt]\n" + (o === undefined ? "(out.txt was not created)" : o);
+                }
+                session.finished = true;
+                try { session.worker.terminate(); } catch (_) {}
+                clearNotice("run-stuck");
+                const runMs = Math.max(1, Math.round(performance.now() - session.startedAt));
+                let statusHtml;
+                let exitText;
+                if (m.needInput) {
+                    session.finished = false; // still alive from the user's point of view
+                    setPhase("waiting");
+                    updateProgressUI({ step: 4, percent: 95, text: "Waiting for input - type in the Output console" });
+                    setRunMeta(`<span style="color:#fbbf24;">&#9000; Waiting for input</span>`, "Exit: -", runMs);
+                    renderRunOutput();
+                    el.statusIndicator.textContent = "⌨ Waiting for input...";
+                    return;
+                }
+                if (m.trap) {
+                    session.note = "Program crashed: " + m.trap + " (for example abort(), an out-of-bounds access, or running out of memory)";
+                    statusHtml = `<span style="color:#f85149;">&#10005; Program crashed</span>`;
+                    exitText = "Exit: crash";
+                } else {
+                    statusHtml = m.exitCode === 0
+                        ? `<span style="color:#3fb950;">&#10003; Executed On-Device</span>`
+                        : `<span style="color:#fbbf24;">&#10003; Exited with code ${m.exitCode}</span>`;
+                    exitText = `Exit: ${m.exitCode}`;
+                    if (!session.stdout && !session.stderr.trim()) session.stdout = "(Program exited with no output)";
+                }
+                setPhase("idle");
+                updateProgressUI({ step: 4, percent: 100, text: `Build & Run Complete (Compile: ${cachedBuild.compileMs}ms • Run: ${runMs}ms)`, state: "done" });
+                setRunMeta(statusHtml, exitText, runMs);
+                renderRunOutput();
+            }
+
+            function startRun(build, stdinStr) {
+                const fileMode = appMode === "problems" && currentProblem && currentProblem.io.type === "file";
+                const useInteractive = !fileMode && stdinStr.trim().length === 0;
+                const interactive = useInteractive ? { lines: interactiveSession.lines.slice(), eof: interactiveSession.eof } : null;
+                let w;
+                try {
+                    w = makeWorker("runnerWorkerSrc");
+                } catch (err) {
+                    setPhase("idle");
+                    el.outputConsole.innerHTML = `<div style="color:#f85149;">Could not start the program runner (Web Worker blocked): ${escapeHtml((err && err.message) || String(err))}</div>`;
+                    return;
+                }
+                const now = performance.now();
+                session = { worker: w, startedAt: now, lastOutputAt: now, stdout: "", stderr: "", build, finished: false, stuckShown: false, note: "" };
+                const mySession = session;
+                setPhase("running");
+                updateProgressUI({ step: 4, percent: 90, text: "Stage 4/4: Running..." });
+                w.onmessage = (e) => {
+                    if (session !== mySession || mySession.finished) return;
+                    const m = e.data;
+                    if (m.type === "out") {
+                        mySession.lastOutputAt = performance.now();
+                        if (m.stream === "stdout") mySession.stdout += m.text; else mySession.stderr += m.text;
+                        if (mySession.stdout.length + mySession.stderr.length > OUTPUT_LIMIT_CHARS) {
+                            endRun("Output limit reached (2 million characters) - program stopped", false);
+                            return;
+                        }
+                        queueRender();
+                    } else if (m.type === "done") {
+                        finishRun(m);
+                    }
+                };
+                w.onerror = (ev) => {
+                    ev.preventDefault();
+                    if (session !== mySession || mySession.finished) return;
+                    finishRun({ trap: "runner error: " + (ev.message || "unknown") });
+                };
+                w.postMessage({ wasm: build.wasm, interactive, stdinText: fileMode ? "" : stdinStr, files: fileMode ? { "in.txt": stdinStr } : {} });
+            }
+
+            // =================================================================
+            // 9. COMPILE & RUN
+            // =================================================================
+            function showCompileFailure(text, compileMs, label) {
+                el.statusBar.classList.add("error-state");
+                updateProgressUI({ step: 3, percent: 100, text: `Compilation failed (${compileMs}ms)`, state: "error" });
+                el.execMetaBar.classList.remove("hidden");
+                el.execStatusBadge.innerHTML = `<span style="color:#f85149;">&#10005; Compilation Failed</span>`;
+                el.execBackendBadge.textContent = label;
+                el.execWasmSizeBadge.classList.add("hidden");
+                el.execCompileTime.textContent = `Compile: ${compileMs}ms`;
+                el.execRunTime.textContent = "Run: 0ms";
+                el.execExitCode.textContent = "Exit: 1";
+                el.outputConsole.innerHTML = `<div style="color:#f85149; font-weight:700; margin-bottom:6px;">[C++17 Compilation Error]</div><div style="color:#fca5a5; background:rgba(248,81,73,0.12); border:1px solid rgba(248,81,73,0.35); padding:10px; border-radius:5px;">${escapeHtml(text)}</div>`;
+            }
+
+            async function compileAndRun(compileOnly = false) {
+                if (phase === "loading" || phase === "compiling" || phase === "running") return;
+                if (session && !session.finished) { try { session.worker.terminate(); } catch (_) {} }
+                session = null;
+                interactiveSession = { lines: [], eof: false };
+                cachedBuild = null;
+                switchPanel("output");
+                el.execMetaBar.classList.add("hidden");
+                el.downloadWasmBtn.disabled = true;
+                el.statusBar.classList.remove("error-state");
+                clearNotice("run-stuck");
+                clearNotice("compile-slow");
+                setPhase("idle");
+
+                const code = el.codeTextarea.value;
+                const file = activeFile;
+                const stdinStr = el.stdinInput.value;
+
+                if (toolchain.state !== "ready") {
+                    el.outputConsole.innerHTML = `<span style="color:#38bdf8;">Loading the C++17 compiler (Clang/LLVM for WebAssembly)...</span>`;
+                    const ok = await ensureToolchain(() => compileAndRun(compileOnly));
+                    if (ok === null) {
+                        el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Waiting for your OK to download the compiler (see the message above).</span>`;
+                        return;
+                    }
+                    if (!ok) {
+                        if (phase === "loading") setPhase("idle");
+                        if (toolchain.lastError) {
+                            el.outputConsole.innerHTML = `<div style="color:#f85149;">The compiler could not be loaded, so nothing was compiled or run. See the message at the top of the page.</div>`;
+                        }
+                        return;
+                    }
+                    if (code !== el.codeTextarea.value || file !== activeFile) {
+                        setPhase("idle");
+                        showToast("The code changed while the compiler was loading. Press Run again.", "info");
+                        return;
+                    }
+                }
+
+                setPhase("compiling");
+                updateProgressUI({ step: 3, percent: 40, text: `Stage 3/4: Compiling and linking ${file}...` });
+                el.outputConsole.innerHTML = `<span style="color:#38bdf8;">Compiling ${escapeHtml(file)} with clang++ -std=c++17 -Wall -Wextra -O2...</span>`;
+                const t0 = performance.now();
+                const res = await compileRequest("build", file, code);
+                const compileMs = Math.round(performance.now() - t0);
+                clearNotice("compile-slow");
+                if (res.cancelled) {
+                    if (phase === "compiling") setPhase("idle");
+                    return;
+                }
+
+                if (!res.internal && file === activeFile && code === el.codeTextarea.value) {
+                    setDiagnostics(parseClangDiagnostics(res.stderr, file), code);
+                }
+                if (checkDirty) scheduleCheck(150);
+
+                if (!res.ok) {
+                    const text = res.internal
+                        ? "Internal compiler failure: " + res.stderr + (/memory|RangeError|allocation/i.test(res.stderr) ? "\n\nThe device ran out of memory while compiling. Close other tabs/apps or use a desktop browser." : "")
+                        : (res.stderr.trim() || "Compilation failed.");
+                    showCompileFailure(text, compileMs, "clang++ -std=c++17");
+                    setPhase("idle");
+                    return;
+                }
+
+                lastCompiledWasm = res.wasm;
+                el.downloadWasmBtn.disabled = false;
+                cachedBuild = { code, file, wasm: res.wasm, compileMs, compileStderr: res.stderr };
+
+                if (compileOnly) {
+                    updateProgressUI({ step: 3, percent: 100, text: `Compiled main.wasm (${formatBytes(res.wasm.byteLength)}) in ${compileMs}ms`, state: "done" });
+                    setRunMeta(`<span style="color:#38bdf8;">&#10003; Compiled</span>`, "Exit: 0", 0);
+                    el.execRunTime.textContent = "Run: 0ms";
+                    const warn = res.stderr.trim()
+                        ? `<div style="color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); padding:8px; border-radius:5px; margin:8px 0; font-size:12px;">${escapeHtml(res.stderr.trim())}</div>`
+                        : "";
+                    el.outputConsole.innerHTML = `<span style="color:#6ee7b7;">[Build Succeeded]</span> Generated <code style="color:#d8b4fe;">main.wasm</code> (${formatBytes(res.wasm.byteLength)}) in ${compileMs}ms.${warn}\nUse <strong style="color:#d8b4fe;">.wasm</strong> in the toolbar to download the binary.`;
+                    setPhase("idle");
+                    return;
+                }
+
+                startRun(cachedBuild, stdinStr);
+            }
+
+            // =================================================================
+            // 10. FILE SWITCHING, RESIZER & EVENT WIRING
+            // =================================================================
+            function switchFile(fileName) {
+                if (!Object.prototype.hasOwnProperty.call(projectBuffers, fileName)) return;
+                projectBuffers[activeFile] = el.codeTextarea.value;
+                activeFile = fileName;
+                diagnostics = [];
+                checkState = "off";
+
+                el.activeTabTitle.textContent = fileName;
+                el.modifiedDot.classList.add("hidden");
+                document.querySelectorAll(".file-item").forEach((btn) => {
+                    btn.classList.toggle("active", btn.dataset.file === fileName);
+                });
+
+                el.codeTextarea.value = projectBuffers[fileName];
+                syncDiagnosticsUI();
+                updateCursorStatus();
+                scheduleCheck(100);
+            }
+
+            function initEvents() {
+                el.codeTextarea.value = projectBuffers[activeFile];
+                syncDiagnosticsUI();
+                updateCursorStatus();
+                setPhase("idle");
+
+                el.codeScroller.addEventListener("scroll", () => {
+                    el.gutter.scrollTop = el.codeScroller.scrollTop;
+                    hideDiagTooltip();
+                });
+
+                // Hover (mouse) or tap (touch) on underlined code shows Clang's message
+                el.codeTextarea.addEventListener("mousemove", (e) => {
+                    const hits = diagnosticsAtPoint(e.clientX, e.clientY, 0);
+                    if (!hits.length) { hideDiagTooltip(); return; }
+                    const key = hits.map((d) => d.line + ":" + d.col + d.message).join("|");
+                    if (key === tipKey) return;
+                    hideDiagTooltip();
+                    tipKey = key;
+                    const x = e.clientX;
+                    const y = e.clientY;
+                    tipTimer = setTimeout(() => showDiagTooltip(hits, x, y), 250);
+                });
+                el.codeTextarea.addEventListener("mouseleave", hideDiagTooltip);
+                el.codeTextarea.addEventListener("pointerup", (e) => {
+                    if (e.pointerType === "mouse") return;
+                    const hits = diagnosticsAtPoint(e.clientX, e.clientY, 1);
+                    if (hits.length) { tipKey = "touch"; showDiagTooltip(hits, e.clientX, e.clientY); }
+                    else hideDiagTooltip();
+                });
+
+                el.codeTextarea.addEventListener("input", () => {
+                    handleCodeInput();
+                    openAutocomplete(false);
+                });
+
+                el.codeTextarea.addEventListener("click", () => {
+                    updateCursorStatus();
+                    el.intellisensePopup.classList.add("hidden");
+                });
+
+                el.codeTextarea.addEventListener("keyup", (e) => {
+                    if (!["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"].includes(e.key)) updateCursorStatus();
+                });
+
+                el.codeTextarea.addEventListener("keydown", (e) => {
+                    if (!el.intellisensePopup.classList.contains("hidden")) {
+                        if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            suggestIdx = (suggestIdx + 1) % suggestItems.length;
+                            renderAutocompleteList();
+                            return;
+                        }
+                        if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            suggestIdx = (suggestIdx - 1 + suggestItems.length) % suggestItems.length;
+                            renderAutocompleteList();
+                            return;
+                        }
+                        if (e.key === "Enter" || e.key === "Tab") {
+                            e.preventDefault();
+                            applyAutocomplete(suggestIdx);
+                            return;
+                        }
+                        if (e.key === "Escape") {
+                            e.preventDefault();
+                            el.intellisensePopup.classList.add("hidden");
+                            return;
+                        }
+                    }
+
+                    if ((e.ctrlKey || e.metaKey) && e.code === "Space") {
+                        e.preventDefault();
+                        openAutocomplete(true);
+                        return;
+                    }
+
+                    if (e.key === "Tab") {
+                        e.preventDefault();
+                        const s = el.codeTextarea.selectionStart;
+                        const end = el.codeTextarea.selectionEnd;
+                        el.codeTextarea.value = el.codeTextarea.value.slice(0, s) + "    " + el.codeTextarea.value.slice(end);
+                        el.codeTextarea.setSelectionRange(s + 4, s + 4);
+                        handleCodeInput();
+                        return;
+                    }
+
+                    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+                        e.preventDefault();
+                        const pos = el.codeTextarea.selectionStart;
+                        const currLine = el.codeTextarea.value.slice(0, pos).split("\n").pop() || "";
+                        const indentMatch = currLine.match(/^(\s*)/);
+                        let indent = indentMatch ? indentMatch[1] : "";
+                        if (currLine.trim().endsWith("{")) indent += "    ";
+                        el.codeTextarea.value = el.codeTextarea.value.slice(0, pos) + "\n" + indent + el.codeTextarea.value.slice(el.codeTextarea.selectionEnd);
+                        const nextPos = pos + 1 + indent.length;
+                        el.codeTextarea.setSelectionRange(nextPos, nextPos);
+                        handleCodeInput();
+                    }
+                });
+
+                window.addEventListener("keydown", (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                        e.preventDefault();
+                        compileAndRun(false);
+                    }
+                });
+
+                document.querySelectorAll(".file-item").forEach((btn) => {
+                    btn.addEventListener("click", () => switchFile(btn.dataset.file));
+                });
+
+                el.presetSelect.addEventListener("change", (e) => {
+                    const preset = PRESETS[e.target.value];
+                    if (!preset) return;
+                    switchFile(preset.file);
+                    el.codeTextarea.value = preset.code;
+                    projectBuffers[preset.file] = preset.code;
+                    handleCodeInput();
+                    showToast(`Loaded preset: ${e.target.options[e.target.selectedIndex].text}`, "info");
+                });
+
+                el.preloadBtn.addEventListener("click", () => { switchPanel("output"); preloadToolchain(); });
+                el.formatBtn.addEventListener("click", formatCode);
+                el.compileBtn.addEventListener("click", () => compileAndRun(true));
+                el.runBtn.addEventListener("click", () => compileAndRun(false));
+                el.stopBtn.addEventListener("click", stopCurrent);
+
+                el.downloadWasmBtn.addEventListener("click", () => {
+                    if (!lastCompiledWasm) return;
+                    const blob = new Blob([lastCompiledWasm], { type: "application/wasm" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = activeFile.replace(/\.cpp$/, "") + ".wasm";
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 10000);
+                    showToast("Downloaded compiled .wasm binary", "success");
+                });
+
+                el.copyBtn.addEventListener("click", async () => {
+                    const text = el.codeTextarea.value;
+                    try {
+                        await navigator.clipboard.writeText(text);
+                    } catch (_) {
+                        const tmp = document.createElement("textarea");
+                        tmp.value = text;
+                        tmp.style.position = "fixed";
+                        tmp.style.opacity = "0";
+                        document.body.appendChild(tmp);
+                        tmp.select();
+                        const ok = document.execCommand("copy");
+                        tmp.remove();
+                        if (!ok) { showToast("Copy failed - select the code and copy it manually", "error"); return; }
+                    }
+                    showToast("Copied code to clipboard", "success");
+                });
+
+                el.resetBtn.addEventListener("click", () => {
+                    el.codeTextarea.value = DEFAULT_FILES[activeFile];
+                    projectBuffers[activeFile] = DEFAULT_FILES[activeFile];
+                    el.modifiedDot.classList.add("hidden");
+                    diagnostics = [];
+                    checkState = "off";
+                    syncDiagnosticsUI();
+                    scheduleCheck(100);
+                    showToast(`Reset ${activeFile}`, "info");
+                });
+
+                document.querySelectorAll(".panel-tab").forEach((btn) => {
+                    btn.addEventListener("click", () => switchPanel(btn.dataset.panel));
+                });
+                $("statusProblemsBtn").addEventListener("click", () => switchPanel("problems"));
+
+                $("clearOutputBtn").addEventListener("click", () => {
+                    el.execMetaBar.classList.add("hidden");
+                    if (phase === "waiting") setPhase("idle");
+                    el.outputConsole.innerHTML = `<span style="color:#858585;">Console cleared.</span>`;
+                });
+
+                const syncStdinBadge = () => el.stdinBadge.classList.toggle("hidden", el.stdinInput.value.trim().length === 0);
+                el.stdinInput.addEventListener("input", syncStdinBadge);
+                syncStdinBadge();
+                $("clearStdinBtn").addEventListener("click", () => {
+                    el.stdinInput.value = "";
+                    syncStdinBadge();
+                });
+
+                // Resizable split pane (mouse, touch and pen)
+                const resizer = $("splitResizer");
+                const workspace = $("workspace");
+                const editorPane = $("editorPane");
+                let dragging = false;
+                resizer.addEventListener("pointerdown", (e) => {
+                    dragging = true;
+                    resizer.classList.add("active");
+                    try { resizer.setPointerCapture(e.pointerId); } catch (_) {}
+                });
+                resizer.addEventListener("pointermove", (e) => {
+                    if (!dragging) return;
+                    const rect = workspace.getBoundingClientRect();
+                    if (window.innerWidth > 768) {
+                        const pct = Math.min(76, Math.max(25, ((e.clientX - rect.left) / rect.width) * 100));
+                        editorPane.style.width = pct + "%";
+                    } else {
+                        const pct = Math.min(76, Math.max(25, ((e.clientY - rect.top) / rect.height) * 100));
+                        editorPane.style.height = pct + "%";
+                    }
+                });
+                const stopDrag = () => { dragging = false; resizer.classList.remove("active"); };
+                resizer.addEventListener("pointerup", stopDrag);
+                resizer.addEventListener("pointercancel", stopDrag);
+
+                // Anything unexpected must be visible, never silent
+                window.addEventListener("error", (e) => {
+                    showNotice("js-error", "error", `<strong>Unexpected error:</strong> ${escapeHtml(e.message || "unknown")}`);
+                });
+                window.addEventListener("unhandledrejection", (e) => {
+                    const r = e.reason;
+                    showNotice("js-error", "error", `<strong>Unexpected error:</strong> ${escapeHtml((r && r.message) || String(r))}`);
+                });
+
+                // Environment checks and first-visit notices
+                if (typeof WebAssembly === "undefined" || typeof Worker === "undefined") {
+                    showNotice("unsupported", "error", "<strong>This browser cannot run the compiler</strong> (it needs WebAssembly and Web Workers). The editor works, but nothing can be compiled or run. Try an up-to-date Chrome, Edge, Firefox or Safari.");
+                    el.preloadBtn.disabled = true;
+                    el.runBtn.disabled = true;
+                    el.compileBtn.disabled = true;
+                }
+                if (flagGet()) {
+                    flagSet(false);
+                    showNotice("crashed", "warn", "<strong>The last attempt to load the compiler did not finish.</strong> The page was probably closed or reloaded, or the browser ran out of memory and closed the tab (common on phones). If it happens again, use a desktop browser.");
+                }
+                // Desktop: start loading the compiler right away (skipped after a crashed attempt, and on phones, which are asked first)
+                if (!IS_MOBILE && !el.preloadBtn.disabled && !document.getElementById("notice-crashed")) {
+                    setTimeout(preloadToolchain, 300);
+                }
+                if (IS_MOBILE) {
+                    const mem = navigator.deviceMemory;
+                    const cell = navigator.connection && (navigator.connection.type === "cellular" || navigator.connection.saveData);
+                    showNotice("mobile-info", "info",
+                        "<strong>Mobile device.</strong> You can edit code here, but compiling needs a ~99 MB download and a lot of memory, which some phones cannot handle." +
+                        (mem && mem <= 4 ? ` This device reports about ${mem} GB of memory, so loading may fail.` : "") +
+                        (cell ? " You appear to be on mobile data." : "") +
+                        " You will be asked before anything is downloaded.");
+                }
+            }
+
+            // =================================================================
+            // 11. PROBLEMS MODE (problem map, statements, tests, in.txt/out.txt)
+            // Problem data lives in ./problems/ (see problems/README.md).
+            // =================================================================
+            const PROBLEMS_BASE = "problems/";
+            const SUPDIG = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+            let appMode = "studio";             // studio | problems
+            let problemsIndex = null;
+            let curLab = 1;
+            let currentProblem = null;
+            let studioState = null;             // {file, code, stdin} saved while in Problems mode
+            let testResults = [];
+            let openTest = -1;
+            let testRun = null;
+            let progress = {};
+
+            const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+            const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+            const codeKey = (lab, id) => "cppstudio.code." + lab + "/" + id;
+            const sup = (t) => String(t).replace(/\^(-?\d+)/g, (m, d) => d.split("").map((c) => SUPDIG[c] || c).join(""));
+            const normLines = (t) => String(t).replace(/\r\n/g, "\n").split("\n").map((l) => l.replace(/[ \t\r]+$/, "")).join("\n").replace(/\n+$/, "");
+
+            async function fetchText(url) {
+                let r;
+                try { r = await fetch(url, { cache: "no-cache" }); }
+                catch (err) {
+                    throw new Error(location.protocol === "file:"
+                        ? "Problems cannot be loaded when the page is opened as a file. Serve the folder with a web server (for example GitHub Pages, or: python -m http.server)."
+                        : "Network error while loading " + url);
+                }
+                if (!r.ok) throw new Error("Could not load " + url + " (HTTP " + r.status + ")");
+                return r.text();
+            }
+            const fetchJSON = async (url) => JSON.parse(await fetchText(url));
+
+            function starterFor(p) {
+                if (p.io.type === "file") {
+                    return '#include <fstream>\n\nint main() {\n    std::ifstream fin("in.txt");\n    std::ofstream fout("out.txt");\n\n    return 0;\n}\n';
+                }
+                return "#include <iostream>\n\nint main() {\n    \n    return 0;\n}\n";
+            }
+
+            function problemKey(lab, id) { return lab + "/" + id; }
+            function statusOf(lab, id) { return progress[problemKey(lab, id)] || "new"; }
+            function saveProgress() { lsSet("cppstudio.progress.v1", JSON.stringify(progress)); }
+            function saveProblemCode() {
+                if (currentProblem && appMode === "problems") lsSet(codeKey(currentProblem.lab, currentProblem.id), el.codeTextarea.value);
+            }
+
+            // ---------- navigation ----------
+            function renderNav() {
+                if (!problemsIndex) return;
+                const labs = problemsIndex.labs;
+                $("labTabs").innerHTML = labs.map((l) => {
+                    const solved = l.problems.filter((p) => statusOf(l.id, p.id) === "solved").length;
+                    return `<button class="lab-tab${l.id === curLab ? " active" : ""}" data-lab="${l.id}">${escapeHtml(l.title)} &middot; ${solved}/${l.problems.length}</button>`;
+                }).join("");
+                const lab = labs.find((l) => l.id === curLab);
+                $("problemGrid").innerHTML = lab.problems.map((p) => {
+                    const st = statusOf(lab.id, p.id);
+                    const cur = currentProblem && currentProblem.lab === lab.id && currentProblem.id === p.id;
+                    const extra = (p.tests === "generated" ? " - custom tests" : "") + (p.io === "file" ? " - in.txt/out.txt" : "");
+                    return `<button class="pcell ${st}${cur ? " current" : ""}" data-id="${escapeHtml(p.id)}" title="${escapeHtml(`Problem ${p.id} - ${st}${extra}`)}">${escapeHtml(p.id)}${p.tests === "generated" ? '<i class="mk-custom"></i>' : ""}${p.io === "file" ? '<i class="mk-file"></i>' : ""}</button>`;
+                }).join("");
+            }
+
+            function neighbours() {
+                const flat = [];
+                problemsIndex.labs.forEach((l) => l.problems.forEach((p) => flat.push({ lab: l.id, id: p.id })));
+                const i = flat.findIndex((x) => currentProblem && x.lab === currentProblem.lab && x.id === currentProblem.id);
+                return { prev: flat[i - 1] || null, next: flat[i + 1] || null, pos: i + 1, total: flat.length };
+            }
+
+            // ---------- statement ----------
+            function renderStatement() {
+                const p = currentProblem;
+                const nb = neighbours();
+                const isFile = p.io.type === "file";
+                const lblIn = isFile ? "in.txt:" : "standard input:";
+                const lblOut = isFile ? "out.txt:" : "standard output:";
+                const parts = p.statement.map((b) => {
+                    if (b.text !== undefined) return `<p>${escapeHtml(sup(b.text))}</p>`;
+                    if (b.heading !== undefined) return `<h3>${escapeHtml(b.heading)}</h3>`;
+                    if (b.picture !== undefined) return `<img class="pp-pic" src="${escapeHtml(p._base + b.picture)}" alt="Illustration for problem ${escapeHtml(p.id)}">`;
+                    const ex = p.examples[b.example - 1];
+                    if (!ex) return "";
+                    return `<div class="pp-ex"><div><div class="pp-lbl">${lblIn}</div><pre class="pp-pre">${escapeHtml(ex.input)}</pre></div><div><div class="pp-lbl">${lblOut}</div><pre class="pp-pre">${escapeHtml(ex.output)}</pre></div></div>`;
+                });
+                const custom = p.tests.origin === "generated";
+                const badge = custom
+                    ? `<span class="tests-badge custom" title="${escapeHtml(p.tests.note)}">&#9888; Custom tests: not the original acm.vgtu.lt tests</span>`
+                    : `<span class="tests-badge" title="These are the tests shown on the original acm.vgtu.lt site.">Original tests</span>`;
+                $("problemPane").innerHTML =
+                    `<div class="pp-top"><button id="ppPrev"${nb.prev ? "" : " disabled"}>&larr;</button><span>Lab ${p.lab} &middot; ${nb.pos} / ${nb.total}</span><button id="ppNext"${nb.next ? "" : " disabled"}>&rarr;</button></div>` +
+                    `<h1>${escapeHtml(p.title)}</h1>` +
+                    `<div class="pp-meta">Input file name: <b>${escapeHtml(p.io.input)}</b><br>Output file name: <b>${escapeHtml(p.io.output)}</b><br>Time limit: <b>${escapeHtml(p.limits.time)}</b> &nbsp; Memory limit: <b>${escapeHtml(p.limits.memory)}</b></div>` +
+                    badge + `<div style="height:1px;background:#3c3c3c;margin:14px 0"></div>` + parts.join("");
+                $("ppPrev").onclick = () => { if (nb.prev) openProblem(nb.prev.lab, nb.prev.id); };
+                $("ppNext").onclick = () => { if (nb.next) openProblem(nb.next.lab, nb.next.id); };
+                $("problemPane").scrollTop = 0;
+            }
+
+            // ---------- tests data ----------
+            async function getCase(i) {
+                const p = currentProblem;
+                const c = p.tests.cases[i];
+                if (!p._cache[i]) {
+                    const base = p._base;
+                    const [input, output] = await Promise.all([fetchText(base + c.in), fetchText(base + c.out)]);
+                    p._cache[i] = { input, output };
+                }
+                return p._cache[i];
+            }
+
+            function renderStdinPresets() {
+                const p = currentProblem;
+                const isFile = p.io.type === "file";
+                $("stdinTabLabel").textContent = isFile ? "in.txt Input" : "Stdin Input";
+                $("stdinLabel").innerHTML = isFile
+                    ? 'Contents of <code style="color:#9cdcfe;">in.txt</code> (your program reads this file; its <code style="color:#9cdcfe;">out.txt</code> is shown in Output):'
+                    : 'Standard Input (<code style="color:#9cdcfe;">std::cin</code>) passed directly to WASI <code style="color:#9cdcfe;">fd_read(0)</code>:';
+                const btns = p.examples.map((e, i) => `<button data-ex="${i}">Example ${i + 1}</button>`).join("") +
+                    p.tests.cases.filter((c) => c.source !== "example").slice(0, 12).map((c) => `<button data-case="${p.tests.cases.indexOf(c)}">${escapeHtml(c.name)}</button>`).join("");
+                $("stdinPresets").innerHTML = `<span>Insert default input:</span>${btns}`;
+            }
+
+            function setStdin(text) {
+                el.stdinInput.value = text;
+                el.stdinInput.dispatchEvent(new Event("input"));
+                switchPanel("stdin");
+            }
+
+            // ---------- tests panel ----------
+            const ST = {
+                idle: ["Not run", "#5a5a60"], running: ["Running...", "#38bdf8"], pass: ["Passed", "#4ec27a"],
+                wrong: ["Wrong answer", "#ff6b6b"], tle: ["Time limit exceeded", "#e5b43c"], crash: ["Runtime error", "#ff6b6b"], error: ["Error", "#ff6b6b"], cancelled: ["Not run", "#5a5a60"]
+            };
+            function diffBlock(text, otherLines) {
+                const lines = normLines(text).split("\n");
+                return lines.slice(0, 60).map((l, i) => `<span class="${otherLines && otherLines[i] === l ? "ok" : "bad"}">${escapeHtml(l) || " "}</span>`).join("") + (lines.length > 60 ? "..." : "");
+            }
+            function plainBlock(text) {
+                const lines = String(text).replace(/\r\n/g, "\n").replace(/\n+$/, "").split("\n");
+                return escapeHtml(lines.slice(0, 60).join("\n")) + (lines.length > 60 ? "\n..." : "");
+            }
+            function renderTests(summaryNote) {
+                const wrap = $("testsWrap");
+                if (!currentProblem) { wrap.innerHTML = ""; return; }
+                const p = currentProblem;
+                const total = p.tests.cases.length;
+                const passed = testResults.filter((r) => r.status === "pass").length;
+                const ran = testResults.filter((r) => r.status !== "idle" && r.status !== "cancelled" && r.status !== "running").length;
+                const firstBad = testResults.findIndex((r) => ["wrong", "tle", "crash", "error"].includes(r.status));
+                let verdict = "Not run yet", vcol = "#858585";
+                if (ran === total && passed === total) { verdict = `All ${total} tests passed`; vcol = "#4ec27a"; }
+                else if (firstBad >= 0) { const r = testResults[firstBad]; verdict = `${ST[r.status][0]} on test ${firstBad + 1}`; vcol = ST[r.status][1]; }
+                else if (ran > 0 || testResults.some((r) => r.status === "running")) { verdict = "Running..."; vcol = "#38bdf8"; }
+                $("testsBadge").textContent = `${passed}/${total}`;
+                const head = `<div class="tests-summary"><span class="tv" style="color:${vcol}">${escapeHtml(summaryNote || verdict)}</span><span style="color:#858585">${passed} / ${total} passed &middot; limit ${escapeHtml(p.limits.time)} &middot; ${escapeHtml(p.limits.memory)}</span>` +
+                    (p.tests.origin === "generated" ? `<span class="tests-badge custom" title="${escapeHtml(p.tests.note)}">&#9888; Custom tests</span>` : `<span class="tests-badge">Original tests</span>`) + `</div>`;
+                const rows = p.tests.cases.map((c, i) => {
+                    const r = testResults[i] || { status: "idle" };
+                    const st = ST[r.status] || ST.idle;
+                    let html = `<div class="test-row${openTest === i ? " open" : ""}" data-i="${i}"><span class="t-dot" style="background:${st[1]}"></span><b>${escapeHtml(c.name)}</b><span class="t-src">${escapeHtml(c.source)}</span><span class="t-sp"></span><span style="color:${st[1]}">${st[0]}</span><span class="t-time">${r.ms !== undefined ? r.ms + " ms" : ""}</span></div>`;
+                    if (openTest === i) {
+                        const cached = p._cache[i];
+                        if (!cached) { html += `<div class="test-detail"><span style="color:#858585">Loading...</span></div>`; getCase(i).then(() => renderTests(summaryNote)).catch((e) => { p._cache[i] = { input: "", output: "(could not load: " + e.message + ")" }; renderTests(summaryNote); }); }
+                        else {
+                            const expLines = normLines(cached.output).split("\n");
+                            const gotLines = r.got !== undefined ? normLines(r.got).split("\n") : null;
+                            const got = r.got === undefined ? "" : `<div><div class="pp-lbl">Your output</div><pre class="td-pre">${diffBlock(r.got, expLines) || " "}</pre></div>`;
+                            html += `<div class="test-detail"><div><div class="pp-lbl">Input${p.io.type === "file" ? " (in.txt)" : ""}</div><pre class="td-pre">${plainBlock(cached.input)}</pre></div><div><div class="pp-lbl">Expected answer</div><pre class="td-pre">${gotLines ? diffBlock(cached.output, gotLines) : plainBlock(cached.output)}</pre></div>${got}` +
+                                `<div class="td-actions"><button data-useinput="${i}">Use this input as STDIN</button>${r.msg ? `<span style="color:#ff6b6b">${escapeHtml(r.msg)}</span>` : ""}${r.note ? `<span>${escapeHtml(r.note)}</span>` : ""}</div></div>`;
+                        }
+                    }
+                    return html;
+                }).join("");
+                wrap.innerHTML = head + rows;
+            }
+
+            function cancelTests() {
+                if (!testRun || testRun.finished) return;
+                testRun.finished = true;
+                if (testRun.cancel) testRun.cancel();
+                testResults = testResults.map((r) => (r.status === "running" ? { status: "idle" } : r));
+                setPhase("idle");
+                updateProgressUI({ step: 4, percent: 100, text: "Tests stopped", state: "done" });
+                renderTests("Stopped");
+            }
+
+            function runOneTest(i, wasm) {
+                return new Promise(async (resolve) => {
+                    const p = currentProblem;
+                    let c;
+                    try { c = await getCase(i); } catch (err) { resolve({ status: "error", msg: err.message }); return; }
+                    const fileMode = p.io.type === "file";
+                    const limit = p.limits.time_ms || 1000;
+                    let w;
+                    try { w = makeWorker("runnerWorkerSrc"); } catch (err) { resolve({ status: "error", msg: "Could not start the program runner: " + ((err && err.message) || err) }); return; }
+                    let stdout = "";
+                    let started = 0;
+                    let done = false;
+                    let timer = null;
+                    const finish = (r) => {
+                        if (done) return;
+                        done = true;
+                        clearTimeout(timer); clearTimeout(guard);
+                        try { w.terminate(); } catch (_) {}
+                        resolve(r);
+                    };
+                    const guard = setTimeout(() => finish({ status: "error", msg: "The program runner did not start." }), 20000);
+                    testRun.cancel = () => finish({ status: "cancelled" });
+                    w.onmessage = (e) => {
+                        const m = e.data;
+                        if (m.type === "started") {
+                            started = performance.now();
+                            clearTimeout(guard);
+                            timer = setTimeout(() => finish({ status: "tle", ms: limit, got: stdout, msg: `Stopped after ${limit} ms` }), limit);
+                        } else if (m.type === "out") {
+                            if (m.stream === "stdout") stdout += m.text;
+                            if (stdout.length > OUTPUT_LIMIT_CHARS) finish({ status: "wrong", ms: Math.round(performance.now() - started), got: stdout.slice(0, 4000), msg: "Output too large" });
+                        } else if (m.type === "done") {
+                            const ms = Math.max(1, Math.round(performance.now() - started));
+                            const got = fileMode ? ((m.files && m.files["out.txt"]) || "") : stdout;
+                            if (m.trap) finish({ status: "crash", ms, got, msg: "Program crashed: " + m.trap });
+                            else if (m.exitCode !== 0) finish({ status: "crash", ms, got, msg: "Exit code " + m.exitCode });
+                            else if (ms > limit) finish({ status: "tle", ms, got, msg: "Took " + ms + " ms (limit " + limit + " ms)" });
+                            else if (normLines(got) === normLines(c.output)) finish({ status: "pass", ms, got });
+                            else finish({ status: "wrong", ms, got, note: fileMode && !m.files["out.txt"] ? "out.txt was not created" : "" });
+                        }
+                    };
+                    w.onerror = (ev) => { ev.preventDefault(); finish({ status: "crash", msg: "Runner error: " + (ev.message || "unknown") }); };
+                    w.postMessage({ wasm, interactive: null, stdinText: fileMode ? "" : c.input, files: fileMode ? { "in.txt": c.input } : {} });
+                });
+            }
+
+            async function runAllTests() {
+                if (appMode !== "problems" || !currentProblem) return;
+                if (phase === "loading" || phase === "compiling" || phase === "running" || (testRun && !testRun.finished)) return;
+                const p = currentProblem;
+                const code = el.codeTextarea.value;
+                const file = activeFile;
+                switchPanel("tests");
+                testResults = p.tests.cases.map(() => ({ status: "idle" }));
+                if (session && !session.finished) { try { session.worker.terminate(); } catch (_) {} }
+                session = null;
+                cachedBuild = null;
+                el.execMetaBar.classList.add("hidden");
+                el.statusBar.classList.remove("error-state");
+                clearNotice("run-stuck"); clearNotice("compile-slow");
+                renderTests("Preparing...");
+
+                if (toolchain.state !== "ready") {
+                    el.outputConsole.innerHTML = `<span style="color:#38bdf8;">Loading the C++17 compiler (Clang/LLVM for WebAssembly)...</span>`;
+                    renderTests("Loading the compiler...");
+                    const ok = await ensureToolchain(() => runAllTests());
+                    if (ok === null) { renderTests("Waiting for your OK to download the compiler"); return; }
+                    if (!ok) { if (phase === "loading") setPhase("idle"); renderTests("Compiler could not be loaded"); return; }
+                    if (code !== el.codeTextarea.value || file !== activeFile) { setPhase("idle"); renderTests(); showToast("The code changed while the compiler was loading. Run the tests again.", "info"); return; }
+                }
+                setPhase("compiling");
+                updateProgressUI({ step: 3, percent: 40, text: `Stage 3/4: Compiling and linking ${file}...` });
+                renderTests("Compiling...");
+                const t0 = performance.now();
+                const res = await compileRequest("build", file, code, { maxMemoryMb: p.limits.memory_mb });
+                const compileMs = Math.round(performance.now() - t0);
+                clearNotice("compile-slow");
+                if (res.cancelled) { if (phase === "compiling") setPhase("idle"); renderTests(); return; }
+                if (!res.internal && file === activeFile && code === el.codeTextarea.value) setDiagnostics(parseClangDiagnostics(res.stderr, file), code);
+                if (!res.ok) {
+                    showCompileFailure(res.internal ? "Internal compiler failure: " + res.stderr : (res.stderr.trim() || "Compilation failed."), compileMs, "clang++ -std=c++17");
+                    switchPanel("output");
+                    setPhase("idle");
+                    renderTests("Compilation failed");
+                    return;
+                }
+                lastCompiledWasm = res.wasm;
+                el.downloadWasmBtn.disabled = false;
+                cachedBuild = { code, file, wasm: res.wasm, compileMs, compileStderr: res.stderr };
+                testRun = { finished: false, cancel: null };
+                setPhase("running");
+                updateProgressUI({ step: 4, percent: 90, text: "Stage 4/4: Running tests..." });
+                const mine = testRun;
+                for (let i = 0; i < p.tests.cases.length; i++) {
+                    if (mine.finished) return;
+                    testResults[i] = { status: "running" };
+                    renderTests();
+                    const r = await runOneTest(i, res.wasm);
+                    if (mine.finished) return;
+                    testResults[i] = r;
+                    renderTests();
+                }
+                mine.finished = true;
+                setPhase("idle");
+                const passed = testResults.filter((r) => r.status === "pass").length;
+                const key = problemKey(p.lab, p.id);
+                if (passed === testResults.length) progress[key] = "solved";
+                else if (progress[key] !== "solved") progress[key] = "attempted";
+                saveProgress();
+                updateProgressUI({ step: 4, percent: 100, text: `Tests: ${passed}/${testResults.length} passed (Compile: ${compileMs}ms)`, state: passed === testResults.length ? "done" : "error" });
+                renderNav();
+                renderTests();
+            }
+
+            // ---------- open a problem / switch modes ----------
+            async function openProblem(lab, id) {
+                if (!problemsIndex) return;
+                if (testRun && !testRun.finished) { showToast("Stop the running tests first", "info"); return; }
+                if (phase === "running" || phase === "compiling" || phase === "loading") { showToast("Stop the current run first", "info"); return; }
+                const labEntry = problemsIndex.labs.find((l) => l.id === lab) || problemsIndex.labs[0];
+                const entry = labEntry.problems.find((q) => q.id === id) || labEntry.problems[0];
+                let p;
+                try { p = await fetchJSON(PROBLEMS_BASE + entry.path + "/problem.json"); }
+                catch (err) {
+                    showNotice("problems-load", "error", `<strong>Could not load the problem:</strong> ${escapeHtml(err.message)}`, [{ label: "Dismiss", fn: () => clearNotice("problems-load") }]);
+                    return;
+                }
+                clearNotice("problems-load");
+                saveProblemCode();
+                p._base = PROBLEMS_BASE + entry.path + "/";
+                p._cache = {};
+                currentProblem = p;
+                curLab = labEntry.id;
+                openTest = -1;
+                testResults = p.tests.cases.map(() => ({ status: "idle" }));
+                lsSet("cppstudio.last", labEntry.id + "/" + entry.id);
+                const saved = lsGet(codeKey(p.lab, p.id));
+                el.codeTextarea.value = saved !== null ? saved : starterFor(p);
+                el.stdinInput.value = p.examples.length ? p.examples[0].input : "";
+                el.stdinInput.dispatchEvent(new Event("input"));
+                el.execMetaBar.classList.add("hidden");
+                el.outputConsole.innerHTML = `<span style="color:#858585;">Problem ${escapeHtml(p.id)} loaded. <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> runs your code with the Stdin tab; <strong style="color:#3fb950;">Run all tests</strong> checks every test.</span>`;
+                diagnostics = [];
+                checkState = "off";
+                handleCodeInput();
+                el.modifiedDot.classList.add("hidden");
+                renderNav();
+                renderStatement();
+                renderStdinPresets();
+                renderTests();
+            }
+
+            async function setMode(mode) {
+                if (mode === appMode) return;
+                if (phase === "running" || phase === "compiling" || phase === "loading" || (testRun && !testRun.finished)) { showToast("Stop the current run first", "info"); return; }
+                if (mode === "problems") {
+                    if (!problemsIndex) {
+                        try { problemsIndex = await fetchJSON(PROBLEMS_BASE + "index.json"); }
+                        catch (err) {
+                            showNotice("problems-load", "error", `<strong>Problems mode is unavailable:</strong> ${escapeHtml(err.message)}`, [{ label: "Dismiss", fn: () => clearNotice("problems-load") }]);
+                            return;
+                        }
+                    }
+                    clearNotice("problems-load");
+                    studioState = { file: activeFile, code: el.codeTextarea.value, stdin: el.stdinInput.value, editorWidth: $("editorPane").style.width };
+                    if (!window.matchMedia("(max-width: 900px)").matches) $("editorPane").style.width = "44%";
+                    appMode = "problems";
+                    document.body.classList.add("mode-problems");
+                    $("modeProblems").classList.add("active"); $("modeStudio").classList.remove("active");
+                    const last = (lsGet("cppstudio.last") || "1/1.0").split("/");
+                    const lab = parseInt(last[0], 10) || 1;
+                    await openProblem(lab, last.slice(1).join("/"));
+                } else {
+                    saveProblemCode();
+                    appMode = "studio";
+                    document.body.classList.remove("mode-problems");
+                    $("modeStudio").classList.add("active"); $("modeProblems").classList.remove("active");
+                    $("editorPane").style.width = studioState.editorWidth;
+                    projectBuffers[studioState.file] = studioState.code;
+                    el.codeTextarea.value = studioState.code;
+                    el.stdinInput.value = studioState.stdin;
+                    el.stdinInput.dispatchEvent(new Event("input"));
+                    $("stdinTabLabel").textContent = "Stdin Input";
+                    $("stdinLabel").innerHTML = 'Standard Input (<code style="color:#9cdcfe;">std::cin</code>) passed directly to WASI <code style="color:#9cdcfe;">fd_read(0)</code>:';
+                    $("stdinPresets").innerHTML = "";
+                    const act = document.querySelector(".panel-tab.active");
+                    if (act && act.dataset.panel === "tests") switchPanel("output");
+                    el.outputConsole.innerHTML = `<span style="color:#858585;">[C++ Studio] Studio mode. Press <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> to compile and execute C++17 locally in your browser.</span>`;
+                    el.execMetaBar.classList.add("hidden");
+                    diagnostics = [];
+                    checkState = "off";
+                    handleCodeInput();
+                    el.modifiedDot.classList.add("hidden");
+                }
+                lsSet("cppstudio.mode", mode);
+            }
+
+            function initProblems() {
+                try { progress = JSON.parse(lsGet("cppstudio.progress.v1") || "{}") || {}; } catch (_) { progress = {}; }
+                $("modeStudio").addEventListener("click", () => setMode("studio"));
+                $("modeProblems").addEventListener("click", () => setMode("problems"));
+                $("runTestsBtn").addEventListener("click", runAllTests);
+                $("labTabs").addEventListener("click", (e) => {
+                    const b = e.target.closest("[data-lab]");
+                    if (!b) return;
+                    curLab = parseInt(b.dataset.lab, 10);
+                    renderNav();
+                });
+                $("problemGrid").addEventListener("click", (e) => {
+                    const b = e.target.closest("[data-id]");
+                    if (b) openProblem(curLab, b.dataset.id);
+                });
+                $("testsWrap").addEventListener("click", (e) => {
+                    const use = e.target.closest("[data-useinput]");
+                    if (use) {
+                        const i = parseInt(use.dataset.useinput, 10);
+                        getCase(i).then((c) => { setStdin(c.input); showToast("Test input copied to the Stdin tab", "info"); });
+                        return;
+                    }
+                    const row = e.target.closest(".test-row");
+                    if (row) { const i = parseInt(row.dataset.i, 10); openTest = openTest === i ? -1 : i; renderTests(); }
+                });
+                $("stdinPresets").addEventListener("click", (e) => {
+                    const b = e.target.closest("button");
+                    if (!b || !currentProblem) return;
+                    if (b.dataset.ex !== undefined) setStdin(currentProblem.examples[parseInt(b.dataset.ex, 10)].input);
+                    else if (b.dataset.case !== undefined) getCase(parseInt(b.dataset.case, 10)).then((c) => setStdin(c.input));
+                });
+                el.codeTextarea.addEventListener("input", () => { if (appMode === "problems") saveProblemCode(); });
+                // Reset restores the problem's starter code in Problems mode
+                document.querySelector(".tab-actions").addEventListener("click", (e) => {
+                    if (appMode !== "problems" || !e.target.closest("#resetBtn")) return;
+                    e.stopPropagation();
+                    if (!currentProblem) return;
+                    el.codeTextarea.value = starterFor(currentProblem);
+                    saveProblemCode();
+                    diagnostics = [];
+                    checkState = "off";
+                    handleCodeInput();
+                    el.modifiedDot.classList.add("hidden");
+                    showToast("Reset to the starter code", "info");
+                }, true);
+                if (lsGet("cppstudio.mode") === "problems") setMode("problems");
+            }
+
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", () => { initEvents(); initProblems(); });
+            } else {
+                initEvents();
+                initProblems();
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+ "id": "1.4",
+ "lab": 1,
+ "number": 4,
+ "title": "Lab 1 – Problem 1.4",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 4",
+    "in": "tests/04.in",
+    "out": "tests/04.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 5",
+    "in": "tests/05.in",
+    "out": "tests/05.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given side lengths of rectangle find its area."
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "(1 ≤ a, b ≤ 10^6)."
+  },
+  {
+   "heading": "Example"
+  },
+  {
+   "example": 1
+  }
+ ],
+ "examples": [
+  {
+   "input": "2 5",
+   "output": "10"
+  }
+ ]
+}

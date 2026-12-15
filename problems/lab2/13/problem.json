@@ -1,0 +1,161 @@
+{
+ "id": "13",
+ "lab": 2,
+ "number": 13,
+ "title": "Lab 2 – Problem 13",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 4",
+    "in": "tests/04.in",
+    "out": "tests/04.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 5",
+    "in": "tests/05.in",
+    "out": "tests/05.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 6",
+    "in": "tests/06.in",
+    "out": "tests/06.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 7",
+    "in": "tests/07.in",
+    "out": "tests/07.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 8",
+    "in": "tests/08.in",
+    "out": "tests/08.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 9",
+    "in": "tests/09.in",
+    "out": "tests/09.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 10",
+    "in": "tests/10.in",
+    "out": "tests/10.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 11",
+    "in": "tests/11.in",
+    "out": "tests/11.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 12",
+    "in": "tests/12.in",
+    "out": "tests/12.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 13",
+    "in": "tests/13.in",
+    "out": "tests/13.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 14",
+    "in": "tests/14.in",
+    "out": "tests/14.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 15",
+    "in": "tests/15.in",
+    "out": "tests/15.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 16",
+    "in": "tests/16.in",
+    "out": "tests/16.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 17",
+    "in": "tests/17.in",
+    "out": "tests/17.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 18",
+    "in": "tests/18.in",
+    "out": "tests/18.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given an array of n numbers find the sum of 2 largest elements in it"
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "array length n and array elements a_i (2 ≤ n ≤ 10,−10^6 ≤ a_i ≤ 10^6)."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "output the answer"
+  },
+  {
+   "heading": "Example"
+  },
+  {
+   "example": 1
+  }
+ ],
+ "examples": [
+  {
+   "input": "4\n8 5 2 3",
+   "output": "13"
+  }
+ ]
+}

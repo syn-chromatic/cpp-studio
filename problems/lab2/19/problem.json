@@ -1,0 +1,84 @@
+{
+ "id": "19",
+ "lab": 2,
+ "number": 19,
+ "title": "Lab 2 – Problem 19",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 4",
+    "in": "tests/04.in",
+    "out": "tests/04.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given a matrix of size n×n and row number k, find the sum of elements that belong to k-th row"
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "numbers n, k and matrix elements (1 ≤ N, K ≤ 10, − 10^6 ≤ A_ij ≤ 10^6)."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "output the answer"
+  },
+  {
+   "heading": "Example"
+  },
+  {
+   "example": 1
+  },
+  {
+   "example": 2
+  }
+ ],
+ "examples": [
+  {
+   "input": "3 2\n1 2 3\n5 5 2\n6 3 4",
+   "output": "12"
+  },
+  {
+   "input": "4 1\n9 2 3 4\n8 5 2 6\n3 5 8 4\n6 4 2 3",
+   "output": "18"
+  }
+ ]
+}

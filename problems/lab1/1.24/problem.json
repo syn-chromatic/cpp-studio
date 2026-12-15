@@ -1,0 +1,90 @@
+{
+ "id": "1.24",
+ "lab": 1,
+ "number": 24,
+ "title": "Lab 1 – Problem 1.24",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "You are given some statistics data about n basketball players current season scores. You gotta find hte accuracy (in percents) of a player that scored most points."
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "first line - n (1 ≤ n ≤ 100). All other lines will have 3 pairs of numbers:"
+  },
+  {
+   "text": "two_point_throw_attemps, two_point_throw_succeeded,"
+  },
+  {
+   "text": "three_point_throw_attemps, three_point_throw_succeeded,"
+  },
+  {
+   "text": "penalty_throw_attemps, penalty_throw_succeeded. (Penalty throws are worth 1 point)"
+  },
+  {
+   "text": "All numbers from interval [0;10^6]."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "Give answer rounded to 2 points after floating point, if theres more than one player with highest score, output accuracy of one thats earlier in the list."
+  },
+  {
+   "heading": "Example"
+  },
+  {
+   "example": 1
+  },
+  {
+   "example": 2
+  }
+ ],
+ "examples": [
+  {
+   "input": "3\n6 1 2 0 6 6\n7 1 6 3 9 4\n9 7 3 1 0 0",
+   "output": "66.67"
+  },
+  {
+   "input": "5\n2 2 7 6 7 6\n1 0 3 2 8 0\n2 2 2 1 2 0\n5 4 1 0 9 8\n6 6 0 0 5 3",
+   "output": "87.50"
+  }
+ ]
+}

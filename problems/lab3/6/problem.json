@@ -1,0 +1,120 @@
+{
+ "id": "6",
+ "lab": 3,
+ "number": 6,
+ "title": "Lab 3 – Problem 6",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 4",
+    "in": "tests/04.in",
+    "out": "tests/04.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 5",
+    "in": "tests/05.in",
+    "out": "tests/05.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 6",
+    "in": "tests/06.in",
+    "out": "tests/06.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 7",
+    "in": "tests/07.in",
+    "out": "tests/07.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 8",
+    "in": "tests/08.in",
+    "out": "tests/08.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 9",
+    "in": "tests/09.in",
+    "out": "tests/09.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 10",
+    "in": "tests/10.in",
+    "out": "tests/10.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given an integer determine if its a prime number. you must implement a function bool IsPrime(long long a)."
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "integer from range [0;10^10]."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "Output 1 if given integer is prime or 0 otherwise"
+  },
+  {
+   "heading": "Examples"
+  },
+  {
+   "example": 1
+  },
+  {
+   "example": 2
+  }
+ ],
+ "examples": [
+  {
+   "input": "8",
+   "output": "0"
+  },
+  {
+   "input": "7",
+   "output": "1"
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "id": "22",
+ "lab": 3,
+ "number": 22,
+ "title": "Lab 3 – Problem 22",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "generated",
+  "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
+  "cases": [
+   {
+    "name": "Example 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "example"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "generated"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "generated"
+   },
+   {
+    "name": "Test 4",
+    "in": "tests/04.in",
+    "out": "tests/04.out",
+    "source": "generated"
+   },
+   {
+    "name": "Test 5",
+    "in": "tests/05.in",
+    "out": "tests/05.out",
+    "source": "generated"
+   },
+   {
+    "name": "Test 6",
+    "in": "tests/06.in",
+    "out": "tests/06.out",
+    "source": "generated"
+   },
+   {
+    "name": "Test 7",
+    "in": "tests/07.in",
+    "out": "tests/07.out",
+    "source": "generated"
+   },
+   {
+    "name": "Test 8",
+    "in": "tests/08.in",
+    "out": "tests/08.out",
+    "source": "generated"
+   },
+   {
+    "name": "Test 9",
+    "in": "tests/09.in",
+    "out": "tests/09.out",
+    "source": "generated"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given a square matrix transpose it and print the transposed matrix. For transposing the matrix write a function Transpose(...), for printing function PrintMatrix(...)"
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "Matirx size n and elements a_ij (1 ≤ a_ij ≤ 100)."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "Output the matrix giving 4 positions for all elements and add plus before positive elements. Using if statements or ternary operator to output plus signs is forbidden"
+  },
+  {
+   "heading": "Examples"
+  },
+  {
+   "example": 1
+  }
+ ],
+ "examples": [
+  {
+   "input": "3\n2 52 -99\n65 1 -8\n88 44 -75",
+   "output": "  +2 +52 -99\n +65  +1  -8\n +88 +44 -75"
+  }
+ ]
+}

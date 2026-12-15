@@ -1,0 +1,77 @@
+{
+ "id": "14",
+ "lab": 3,
+ "number": 14,
+ "title": "Lab 3 – Problem 14",
+ "io": {
+  "type": "file",
+  "input": "in.txt",
+  "output": "out.txt"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given a matrix of size NxM. Change all elements that are smaller than average of all elements to value of element in last row and first column multiplied by 2."
+  },
+  {
+   "text": "In the main() function you are only allowed to declare variables and call functions"
+  },
+  {
+   "text": "All variables to functions must be passed as pointers"
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "Matrix size n, m and elements a_ij (1 ≤ n, m ≤ 10, − 10^6 ≤ a_ij ≤ 10^6)."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "Output the changed matrix, separate all elements by spaces and do not leave unnecessary spaces at the end of lines"
+  },
+  {
+   "heading": "Example"
+  },
+  {
+   "example": 1
+  }
+ ],
+ "examples": [
+  {
+   "input": "3 4\n4 5 -8 3\n1 -5 1 0\n-2 -2 8 3",
+   "output": "4 5 -4 3\n1 -4 1 -4\n-4 -4 8 3"
+  }
+ ]
+}

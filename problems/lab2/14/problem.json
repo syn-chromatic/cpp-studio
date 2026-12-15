@@ -1,0 +1,126 @@
+{
+ "id": "14",
+ "lab": 2,
+ "number": 14,
+ "title": "Lab 2 – Problem 14",
+ "io": {
+  "type": "stdio",
+  "input": "standard input",
+  "output": "standard output"
+ },
+ "limits": {
+  "time": "1 s",
+  "time_ms": 1000,
+  "memory": "1024 MB",
+  "memory_mb": 1024
+ },
+ "compare": "lines",
+ "tests": {
+  "origin": "original",
+  "note": "",
+  "cases": [
+   {
+    "name": "Test 1",
+    "in": "tests/01.in",
+    "out": "tests/01.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 2",
+    "in": "tests/02.in",
+    "out": "tests/02.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 3",
+    "in": "tests/03.in",
+    "out": "tests/03.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 4",
+    "in": "tests/04.in",
+    "out": "tests/04.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 5",
+    "in": "tests/05.in",
+    "out": "tests/05.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 6",
+    "in": "tests/06.in",
+    "out": "tests/06.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 7",
+    "in": "tests/07.in",
+    "out": "tests/07.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 8",
+    "in": "tests/08.in",
+    "out": "tests/08.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 9",
+    "in": "tests/09.in",
+    "out": "tests/09.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 10",
+    "in": "tests/10.in",
+    "out": "tests/10.out",
+    "source": "original"
+   },
+   {
+    "name": "Test 11",
+    "in": "tests/11.in",
+    "out": "tests/11.out",
+    "source": "original"
+   }
+  ]
+ },
+ "statement": [
+  {
+   "text": "Given an array of n numbers choose 2 different elements from it in such a way that their product is maximized"
+  },
+  {
+   "heading": "Input"
+  },
+  {
+   "text": "array length n and array elements a_i (2 ≤ n ≤ 10). [ − 10^6 ≤ a_i ≤ 10^6]."
+  },
+  {
+   "heading": "Output"
+  },
+  {
+   "text": "output the maximum product with 2 digits after floating point"
+  },
+  {
+   "heading": "Example"
+  },
+  {
+   "example": 1
+  },
+  {
+   "example": 2
+  }
+ ],
+ "examples": [
+  {
+   "input": "3\n4 8 5",
+   "output": "40.00"
+  },
+  {
+   "input": "5\n-5.1 2.2 1 7 -3",
+   "output": "15.40"
+  }
+ ]
+}
