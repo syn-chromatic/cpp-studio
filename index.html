@@ -1316,7 +1316,7 @@
                     </button>
                     <button class="panel-tab" data-panel="stdin">
                         <span id="stdinTabLabel">Stdin Input</span>
-                        <span id="stdinBadge" class="count-pill hidden" style="background:#007acc; color:#fff;">Active</span>
+                        <span id="stdinBadge" class="count-pill hidden" style="background:#f59e0b; color:#111; font-weight:700;">In use</span>
                     </button>
                 </div>
                 <button id="clearOutputBtn" class="icon-btn" title="Clear Output Console">Clear</button>
@@ -1390,8 +1390,7 @@ Once it is loaded, errors are underlined as you type and programs are compiled a
                         <button id="clearStdinBtn" class="icon-btn">Clear Input</button>
                     </div>
                     <div id="stdinPresets" class="stdin-presets"></div>
-                    <textarea id="stdinInput" class="stdin-textarea" placeholder="Leave this empty to type input interactively in the Output console, like a terminal (Ctrl+D = end of input).">4
-15 25 35 45</textarea>
+                    <textarea id="stdinInput" class="stdin-textarea" placeholder="Leave this empty to type input interactively in the Output console, like a terminal (Ctrl+D = end of input)."></textarea>
                 </div>
             </div>
         </section>
@@ -2972,6 +2971,10 @@ int main() {
                 if (!session) return;
                 const nearBottom = el.outputConsole.scrollHeight - el.outputConsole.scrollTop - el.outputConsole.clientHeight < 40;
                 let html = "";
+                if (session.usesStdin) {
+                    const lbl = (document.getElementById("stdinTabLabel") || {}).textContent || "Stdin Input";
+                    html += `<div style="color:#111; background:#f59e0b; padding:5px 10px; border-radius:5px; margin-bottom:10px; font-size:12px; font-weight:600; font-family:sans-serif;">Using ${escapeHtml(lbl)} (${session.stdinLines} line${session.stdinLines === 1 ? "" : "s"}) &middot; <a href="#" data-goto-stdin style="color:#111; text-decoration:underline;">Open it</a></div>`;
+                }
                 const warn = ((session.build.compileStderr || "").trim() + (session.stderr.trim() ? "\n" + session.stderr.trim() : "")).trim();
                 if (warn) {
                     html += `<div style="color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); padding:8px; border-radius:5px; margin-bottom:10px; font-size:12px;">${escapeHtml(warn)}</div>`;
@@ -3121,7 +3124,7 @@ int main() {
                     return;
                 }
                 const now = performance.now();
-                session = { worker: w, startedAt: now, lastOutputAt: now, stdout: "", stderr: "", build, finished: false, stuckShown: false, note: "" };
+                session = { usesStdin: stdinStr.trim().length > 0, stdinLines: stdinStr.replace(/\n+$/, "").split("\n").length, worker: w, startedAt: now, lastOutputAt: now, stdout: "", stderr: "", build, finished: false, stuckShown: false, note: "" };
                 const mySession = session;
                 setPhase("running");
                 updateProgressUI({ step: 4, percent: 90, text: "Stage 4/4: Running..." });
@@ -3455,6 +3458,9 @@ int main() {
                 const syncStdinBadge = () => el.stdinBadge.classList.toggle("hidden", el.stdinInput.value.trim().length === 0);
                 el.stdinInput.addEventListener("input", syncStdinBadge);
                 syncStdinBadge();
+                el.outputConsole.addEventListener("click", (e) => {
+                    if (e.target.closest && e.target.closest("[data-goto-stdin]")) { e.preventDefault(); switchPanel("stdin"); }
+                });
                 $("clearStdinBtn").addEventListener("click", () => {
                     el.stdinInput.value = "";
                     syncStdinBadge();
@@ -3848,7 +3854,7 @@ int main() {
                 lsSet("cppstudio.last", labEntry.id + "/" + entry.id);
                 const saved = lsGet(codeKey(p.lab, p.id));
                 el.codeTextarea.value = saved !== null ? saved : starterFor(p);
-                el.stdinInput.value = p.examples.length ? p.examples[0].input : "";
+                el.stdinInput.value = "";
                 el.stdinInput.dispatchEvent(new Event("input"));
                 el.execMetaBar.classList.add("hidden");
                 el.outputConsole.innerHTML = `<span style="color:#858585;">Problem ${escapeHtml(p.id)} loaded. <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> runs your code with the Stdin tab; <strong style="color:#3fb950;">Run all tests</strong> checks every test.</span>`;
