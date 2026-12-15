@@ -2228,6 +2228,7 @@ int main() {
                     waiting: "⌨ Waiting for input..."
                 };
                 el.statusIndicator.textContent = labels[next];
+                if (next !== "compiling" && typeof ensureChecked === "function") setTimeout(ensureChecked, 0);
                 const actTab = document.querySelector(".panel-tab.active");
                 const ap = actTab ? actTab.dataset.panel : "output";
                 if ((next === "loading" || next === "compiling") && ap === "output") switchPanel("build");
@@ -2511,7 +2512,7 @@ int main() {
                     renderEditor();
                 }
                 updateCursorStatus();
-                scheduleCheck(700, true);
+                scheduleCheck(700);
             }
 
             // =================================================================
@@ -2614,7 +2615,14 @@ int main() {
                 tip.style.top = top + "px";
             }
 
+            const diagSig = (list) => JSON.stringify(list.map((d) => [d.line, d.col, d.len, d.severity, d.message]));
             function setDiagnostics(list, code) {
+                checkedKey = activeFile + "\u0000" + code;
+                // Same result as before: leave the screen alone (keeps an open error popup open)
+                if (checkState === "done" && diagSig(list) === diagSig(diagnostics) && diagnosticsLineCount === code.split("\n").length) {
+                    setCheckStatus();
+                    return;
+                }
                 diagnostics = list;
                 diagnosticsLineCount = code.split("\n").length;
                 checkState = "done";
@@ -2959,9 +2967,15 @@ int main() {
                 }, 1500);
             }
 
-            let recheckLeft = 0; // follow-up checks after the user stops typing (guards against a missed or stale check)
-            function scheduleCheck(delay = 700, fromEdit = false) {
-                if (fromEdit) recheckLeft = 5;
+            let checkedKey = ""; // file + code that the current diagnostics were computed for
+            function checkKeyNow() { return activeFile + "\u0000" + el.codeTextarea.value; }
+            // Makes sure the code on screen has been checked: if the last applied check was for a different
+            // version (edited while a build/check was busy, a check was dropped, ...), check again.
+            function ensureChecked() {
+                if (toolchain.state !== "ready" || checkBusy || phase === "compiling" || checkState === "failed") return;
+                if (checkKeyNow() !== checkedKey) scheduleCheck(150);
+            }
+            function scheduleCheck(delay = 700) {
                 clearTimeout(checkTimer);
                 if (toolchain.state !== "ready") return;
                 checkTimer = setTimeout(runCheck, delay);
@@ -2991,7 +3005,7 @@ int main() {
                     checkDirty = true;
                 }
                 if (checkDirty) scheduleCheck(150);
-                else if (recheckLeft > 0 && file === activeFile) { recheckLeft--; scheduleCheck(1000); }
+                else ensureChecked();
             }
 
             // ---- stuck detection ----
