@@ -386,10 +386,11 @@
         }
 
         .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .file-del { opacity: 0; padding: 0 4px; border-radius: 3px; color: #9da5b4; font-size: 15px; line-height: 16px; }
+        .new-file-btn { display: flex; align-items: center; gap: 8px; margin: 8px 8px 0; padding: 8px 10px; border: 0; border-radius: 6px; background: rgba(63,185,80,0.14); color: #4ade80; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .new-file-btn:hover { background: rgba(63,185,80,0.28); color: #86efac; }
+        .file-del { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: -4px -6px -4px 0; border-radius: 5px; color: #f87171; background: rgba(248,81,73,0.12); opacity: 0.75; }
         .file-item:hover .file-del, .file-item.active .file-del { opacity: 1; }
-        .file-del:hover { background: rgba(248,81,73,0.25); color: #f85149; }
-        @media (hover: none) { .file-del { opacity: 1; } }
+        .file-del:hover { background: #f85149; color: #fff; }
         .new-file-input { margin: 2px 0 0 18px; width: calc(100% - 18px); background: #3c3c3c; color: #fff; border: 1px solid #007acc; border-radius: 3px; padding: 4px 6px; font-family: var(--font-mono); font-size: 12px; outline: none; }
 
         .file-badge {
@@ -1113,9 +1114,16 @@
         }
 
         /* ===== Problems mode ===== */
-        .mode-switch { display: inline-flex; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; margin-left: 14px; }
-        .mode-btn { background: transparent; border: 0; color: var(--text-muted); font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 28px; cursor: pointer; }
-        .mode-btn.active { background: #3794ff; color: #06101c; }
+        .mode-switch { position: relative; display: inline-flex; gap: 3px; padding: 3px; background: #2a2118; border: 1.5px solid #ff9f1c; border-radius: 9px; margin-left: 16px; box-shadow: 0 0 0 3px rgba(255,159,28,0.14); }
+        .mode-btn { background: transparent; border: 0; border-radius: 6px; color: #ffcf8a; font-size: 13px; font-weight: 700; padding: 0 16px; min-height: 30px; cursor: pointer; }
+        .mode-btn:hover { background: rgba(255,159,28,0.18); color: #fff; }
+        .mode-btn.active { background: #ff9f1c; color: #1a1205; cursor: default; }
+        .mode-hint { position: absolute; top: calc(100% + 10px); right: -6px; z-index: 60; width: 215px; background: #ff9f1c; color: #1a1205; font-size: 12px; font-weight: 600; line-height: 1.35; padding: 8px 26px 8px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.5); animation: hintBob 1.6s ease-in-out infinite; cursor: pointer; }
+        .mode-hint::before { content: ""; position: absolute; top: -6px; right: 40px; border: 6px solid transparent; border-top: 0; border-bottom-color: #ff9f1c; }
+        .mode-hint b { font-weight: 800; }
+        .mode-hint .x { position: absolute; top: 4px; right: 8px; font-size: 15px; line-height: 1; opacity: 0.7; }
+        @keyframes hintBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+        .mode-hint.hidden { display: none; }
         .problem-pane, .problem-nav, .mode-only-problems, #runTestsBtn { display: none; }
         body.mode-problems .explorer, body.mode-problems #presetSelect { display: none; }
         body.mode-problems .problem-pane { display: block; }
@@ -1189,7 +1197,7 @@
                 <div class="brand-badge">C++</div>
                 <span class="brand-title">C++ Studio</span>
             </div>
-            <div class="mode-switch" role="tablist" aria-label="Mode"><button id="modeStudio" class="mode-btn active" role="tab">Studio</button><button id="modeProblems" class="mode-btn" role="tab">Problems</button></div>
+            <div class="mode-switch" role="tablist" aria-label="Mode"><button id="modeStudio" class="mode-btn active" role="tab">Studio</button><button id="modeProblems" class="mode-btn" role="tab">Problems</button><div id="modeHint" class="mode-hint hidden"><b>New:</b> solve the university problems with automatic tests <span class="x" title="Dismiss">&times;</span></div></div>
 
             <div class="toolchain-pill" title="Real Clang/LLVM compiler running as WebAssembly in your browser">
                 <span id="toolchainDot" class="status-dot"></span>
@@ -1235,8 +1243,9 @@
         <aside class="explorer">
             <div class="explorer-header">
                 <span>Explorer</span>
-                <span style="display:flex; align-items:center; gap:8px;"><span style="color: #569cd6; font-family: var(--font-mono);">C++17</span><button id="newFileBtn" class="icon-btn" title="New file" style="padding:0 8px; font-size:15px; line-height:20px;">+</button></span>
+                <span style="display:flex; align-items:center; gap:8px;"><span style="color: #569cd6; font-family: var(--font-mono);">C++17</span></span>
             </div>
+            <button id="newFileBtn" class="new-file-btn" title="Create a new file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15h6"/></svg><span>New file</span></button>
             <div class="explorer-body">
                 <div class="folder-label">&#9662; WASM-WORKSPACE</div>
             </div>
@@ -3311,7 +3320,7 @@ int main() {
                 if (!body) return;
                 body.innerHTML = '<div class="folder-label">&#9662; WASM-WORKSPACE</div>' + Object.keys(projectBuffers).map((n) => {
                     const e = escapeHtml(n);
-                    return `<div class="file-item${n === activeFile ? " active" : ""}" data-file="${e}"><span class="file-badge">C++</span><span class="file-name">${e}</span><span class="file-del" data-del="${e}" title="Delete ${e}">&times;</span></div>`;
+                    return `<div class="file-item${n === activeFile ? " active" : ""}" data-file="${e}"><span class="file-badge">C++</span><span class="file-name">${e}</span><span class="file-del" data-del="${e}" title="Delete ${e}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></span></div>`;
                 }).join("");
             }
 
@@ -4069,6 +4078,11 @@ int main() {
                     showToast("Reset to the starter code", "info");
                 }, true);
                 if (lsGet("cppstudio.mode") === "problems") setMode("problems");
+                const hint = $("modeHint");
+                const dismissHint = () => { hint.classList.add("hidden"); lsSet("cppstudio.hint", "1"); };
+                if (!lsGet("cppstudio.hint") && appMode === "studio" && lsGet("cppstudio.mode") !== "problems") hint.classList.remove("hidden");
+                hint.addEventListener("click", (e) => { dismissHint(); if (!e.target.closest(".x")) setMode("problems"); });
+                $("modeProblems").addEventListener("click", dismissHint);
             }
 
 
