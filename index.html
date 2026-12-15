@@ -385,6 +385,13 @@
             color: #ffffff;
         }
 
+        .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-del { opacity: 0; padding: 0 4px; border-radius: 3px; color: #9da5b4; font-size: 15px; line-height: 16px; }
+        .file-item:hover .file-del, .file-item.active .file-del { opacity: 1; }
+        .file-del:hover { background: rgba(248,81,73,0.25); color: #f85149; }
+        @media (hover: none) { .file-del { opacity: 1; } }
+        .new-file-input { margin: 2px 0 0 18px; width: calc(100% - 18px); background: #3c3c3c; color: #fff; border: 1px solid #007acc; border-radius: 3px; padding: 4px 6px; font-family: var(--font-mono); font-size: 12px; outline: none; }
+
         .file-badge {
             font-size: 10px;
             font-weight: 700;
@@ -1195,12 +1202,6 @@
         </div>
 
         <div class="topbar-right">
-            <select id="presetSelect" class="preset-select" title="Load C++17 Example Preset">
-                <option value="showcase">C++17 Showcase</option>
-                <option value="algorithms">STL Algorithms</option>
-                <option value="stdin">Interactive Stdin</option>
-                <option value="error_demo">Compiler Error Demo</option>
-            </select>
 
             <button id="formatBtn" class="btn" title="Auto-Format C++17 Code">Format</button>
             <button id="downloadWasmBtn" class="btn btn-wasm" disabled title="Download compiled .wasm binary">.wasm</button>
@@ -1234,22 +1235,10 @@
         <aside class="explorer">
             <div class="explorer-header">
                 <span>Explorer</span>
-                <span style="color: #569cd6; font-family: var(--font-mono);">C++17</span>
+                <span style="display:flex; align-items:center; gap:8px;"><span style="color: #569cd6; font-family: var(--font-mono);">C++17</span><button id="newFileBtn" class="icon-btn" title="New file" style="padding:0 8px; font-size:15px; line-height:20px;">+</button></span>
             </div>
             <div class="explorer-body">
                 <div class="folder-label">&#9662; WASM-WORKSPACE</div>
-                <button class="file-item active" data-file="main.cpp">
-                    <span class="file-badge">C++</span>
-                    <span>main.cpp</span>
-                </button>
-                <button class="file-item" data-file="algorithms.cpp">
-                    <span class="file-badge">C++</span>
-                    <span>algorithms.cpp</span>
-                </button>
-                <button class="file-item" data-file="stdin_demo.cpp">
-                    <span class="file-badge">C++</span>
-                    <span>stdin_demo.cpp</span>
-                </button>
             </div>
             <div class="explorer-footer">
                 <div class="meta-row">
@@ -1971,11 +1960,9 @@ int main() {
                 }
             };
 
-            const projectBuffers = {
-                "main.cpp": DEFAULT_FILES["main.cpp"],
-                "algorithms.cpp": DEFAULT_FILES["algorithms.cpp"],
-                "stdin_demo.cpp": DEFAULT_FILES["stdin_demo.cpp"]
-            };
+            const HELLO = '#include <iostream>\n\nint main() {\n    std::cout << "Hello, World!\\n";\n    return 0;\n}\n';
+            const STUDIO_KEY = "cppstudio.studio.v1";
+            const projectBuffers = { "main.cpp": HELLO };
 
             // =================================================================
             // 2. STATE & DOM REFERENCES
@@ -1993,6 +1980,18 @@ int main() {
                 (IS_TOUCH && Math.min(screen.width, screen.height) < 700);
 
             let activeFile = "main.cpp";
+            try {
+                const st = JSON.parse(localStorage.getItem(STUDIO_KEY) || "null");
+                if (st && st.files && typeof st.files === "object") {
+                    const names = Object.keys(st.files).filter((k) => typeof st.files[k] === "string");
+                    if (names.length) {
+                        delete projectBuffers["main.cpp"];
+                        names.forEach((k) => { projectBuffers[k] = st.files[k]; });
+                        activeFile = projectBuffers[st.active] !== undefined ? st.active : names[0];
+                    }
+                }
+            } catch (_) {}
+            let codeHist = null, stdinHist = null;
             let diagnostics = [];            // real Clang diagnostics for the current code
             let diagnosticsLineCount = 0;
             let checkState = "off";          // off | checking | done | failed
@@ -2008,7 +2007,7 @@ int main() {
             const el = {};
             [
                 "codeTextarea", "highlightLayer", "diagLayer", "gutter", "codeScroller", "intellisensePopup",
-                "activeTabTitle", "modifiedDot", "cursorPos", "presetSelect", "preloadBtn", "formatBtn",
+                "activeTabTitle", "modifiedDot", "cursorPos", "preloadBtn", "formatBtn",
                 "downloadWasmBtn", "compileBtn", "stopBtn", "runBtn", "copyBtn", "resetBtn", "toolchainDot",
                 "toolchainLabel", "headerPctBadge", "topProgressTrack", "topProgressFill", "hudStageText",
                 "hudBytesText", "hudSpeedText", "hudPctText", "hudBarFill", "execMetaBar", "execStatusBadge",
@@ -2390,7 +2389,19 @@ int main() {
                 handleCodeInput();
             }
 
+            let saveTimer = 0;
+            function saveStudio() {
+                if (document.body.classList.contains("mode-problems")) return;
+                try {
+                    projectBuffers[activeFile] = el.codeTextarea.value;
+                    localStorage.setItem(STUDIO_KEY, JSON.stringify({ files: projectBuffers, active: activeFile }));
+                } catch (_) {}
+            }
+            window.addEventListener("beforeunload", saveStudio);
+
             function handleCodeInput() {
+                if (codeHist) codeHist.check();
+                clearTimeout(saveTimer); saveTimer = setTimeout(saveStudio, 300);
                 projectBuffers[activeFile] = el.codeTextarea.value;
                 el.modifiedDot.classList.remove("hidden");
                 if (diagnostics.length && diagnosticsLineCount !== el.codeTextarea.value.split("\n").length) {
@@ -3254,9 +3265,101 @@ int main() {
             // =================================================================
             // 10. FILE SWITCHING, RESIZER & EVENT WIRING
             // =================================================================
-            function switchFile(fileName) {
-                if (!Object.prototype.hasOwnProperty.call(projectBuffers, fileName)) return;
+            // Undo/redo history (20 steps) for a textarea. Keyed so each file/problem has its own.
+            function makeHistory(ta, onApply) {
+                const MAX = 20, maps = new Map();
+                let cur = null;
+                const snap = () => ({ v: ta.value, s: ta.selectionStart, e: ta.selectionEnd });
+                const trim = (h) => { while (h.st.length > MAX + 1) { h.st.shift(); h.i--; } };
+                function use(key) {
+                    let h = maps.get(key);
+                    if (!h) { h = { st: [snap()], i: 0, t: 0 }; maps.set(key, h); }
+                    cur = h;
+                    if (h.st[h.i].v !== ta.value) { h.st.length = h.i + 1; h.st.push(snap()); h.i++; trim(h); }
+                }
+                function check() {
+                    if (!cur) use("default");
+                    const h = cur, top = h.st[h.i];
+                    if (ta.value === top.v) return;
+                    const now = Date.now();
+                    h.st.length = h.i + 1;
+                    if (h.i > 0 && now - h.t < 700) h.st[h.i] = snap();
+                    else { h.st.push(snap()); h.i++; trim(h); }
+                    h.t = now;
+                }
+                function apply(st) { ta.value = st.v; ta.setSelectionRange(st.s, st.e); onApply(); }
+                function undo() { check(); if (!cur || cur.i <= 0) return; cur.i--; cur.t = 0; apply(cur.st[cur.i]); }
+                function redo() { check(); if (!cur || cur.i >= cur.st.length - 1) return; cur.i++; cur.t = 0; apply(cur.st[cur.i]); }
+                function reset() { if (!cur) use("default"); cur.st = [snap()]; cur.i = 0; cur.t = 0; }
+                function drop(key) { maps.delete(key); }
+                ta.addEventListener("input", check);
+                ta.addEventListener("beforeinput", (e) => {
+                    if (e.inputType === "historyUndo") { e.preventDefault(); undo(); }
+                    else if (e.inputType === "historyRedo") { e.preventDefault(); redo(); }
+                });
+                ta.addEventListener("keydown", (e) => {
+                    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+                    const k = e.key.toLowerCase();
+                    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+                    else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+                });
+                return { use, check, undo, redo, reset, drop };
+            }
+
+            function renderExplorer() {
+                const body = document.querySelector(".explorer-body");
+                if (!body) return;
+                body.innerHTML = '<div class="folder-label">&#9662; WASM-WORKSPACE</div>' + Object.keys(projectBuffers).map((n) => {
+                    const e = escapeHtml(n);
+                    return `<div class="file-item${n === activeFile ? " active" : ""}" data-file="${e}"><span class="file-badge">C++</span><span class="file-name">${e}</span><span class="file-del" data-del="${e}" title="Delete ${e}">&times;</span></div>`;
+                }).join("");
+            }
+
+            function createFile(raw) {
+                let name = raw.trim();
+                if (!/\.cpp$/i.test(name)) name += ".cpp";
+                if (!/^[A-Za-z0-9_.\-]{1,40}$/.test(name)) { showToast("File names can only use letters, digits, _ . -", "error"); return; }
+                if (Object.prototype.hasOwnProperty.call(projectBuffers, name)) { showToast(`${name} already exists`, "error"); switchFile(name); return; }
                 projectBuffers[activeFile] = el.codeTextarea.value;
+                projectBuffers[name] = HELLO;
+                renderExplorer();
+                switchFile(name);
+                saveStudio();
+                showToast(`Created ${name}`, "success");
+            }
+
+            function startNewFile() {
+                const body = document.querySelector(".explorer-body");
+                if (body.querySelector(".new-file-input")) return;
+                const inp = document.createElement("input");
+                inp.className = "new-file-input"; inp.placeholder = "name.cpp"; inp.maxLength = 40; inp.spellcheck = false;
+                body.appendChild(inp);
+                inp.focus();
+                let done = false;
+                const finish = (ok) => { if (done) return; done = true; const raw = inp.value; inp.remove(); if (ok && raw.trim()) createFile(raw); };
+                inp.addEventListener("keydown", (e) => {
+                    e.stopPropagation();
+                    if (e.key === "Enter") { e.preventDefault(); finish(true); }
+                    else if (e.key === "Escape") finish(false);
+                });
+                inp.addEventListener("blur", () => finish(true));
+            }
+
+            function deleteFile(name) {
+                const names = Object.keys(projectBuffers);
+                if (names.length <= 1) { showToast("You can't delete the last file", "error"); return; }
+                if (!confirm(`Delete ${name}? This can't be undone.`)) return;
+                delete projectBuffers[name];
+                if (codeHist) codeHist.drop(name);
+                if (name === activeFile) switchFile(Object.keys(projectBuffers)[0], true);
+                renderExplorer();
+                saveStudio();
+                showToast(`Deleted ${name}`, "info");
+            }
+
+            function switchFile(fileName, skipSave) {
+                if (!Object.prototype.hasOwnProperty.call(projectBuffers, fileName)) return;
+                if (!skipSave) projectBuffers[activeFile] = el.codeTextarea.value;
                 activeFile = fileName;
                 diagnostics = [];
                 checkState = "off";
@@ -3268,6 +3371,8 @@ int main() {
                 });
 
                 el.codeTextarea.value = projectBuffers[fileName];
+                if (codeHist) codeHist.use(fileName);
+                saveStudio();
                 syncDiagnosticsUI();
                 updateCursorStatus();
                 scheduleCheck(100);
@@ -3275,6 +3380,12 @@ int main() {
 
             function initEvents() {
                 el.codeTextarea.value = projectBuffers[activeFile];
+                el.activeTabTitle.textContent = activeFile;
+                renderExplorer();
+                codeHist = makeHistory(el.codeTextarea, () => handleCodeInput());
+                codeHist.use(activeFile);
+                stdinHist = makeHistory(el.stdinInput, () => el.stdinInput.dispatchEvent(new Event("input")));
+                stdinHist.use("stdin");
                 syncDiagnosticsUI();
                 updateCursorStatus();
                 setPhase("idle");
@@ -3381,19 +3492,13 @@ int main() {
                     }
                 });
 
-                document.querySelectorAll(".file-item").forEach((btn) => {
-                    btn.addEventListener("click", () => switchFile(btn.dataset.file));
+                document.querySelector(".explorer-body").addEventListener("click", (e) => {
+                    const del = e.target.closest("[data-del]");
+                    if (del) { e.stopPropagation(); deleteFile(del.dataset.del); return; }
+                    const item = e.target.closest(".file-item");
+                    if (item) switchFile(item.dataset.file);
                 });
-
-                el.presetSelect.addEventListener("change", (e) => {
-                    const preset = PRESETS[e.target.value];
-                    if (!preset) return;
-                    switchFile(preset.file);
-                    el.codeTextarea.value = preset.code;
-                    projectBuffers[preset.file] = preset.code;
-                    handleCodeInput();
-                    showToast(`Loaded preset: ${e.target.options[e.target.selectedIndex].text}`, "info");
-                });
+                $("newFileBtn").addEventListener("click", startNewFile);
 
                 el.preloadBtn.addEventListener("click", () => { switchPanel("output"); preloadToolchain(); });
                 el.formatBtn.addEventListener("click", formatCode);
@@ -3434,8 +3539,9 @@ int main() {
                 });
 
                 el.resetBtn.addEventListener("click", () => {
-                    el.codeTextarea.value = DEFAULT_FILES[activeFile];
-                    projectBuffers[activeFile] = DEFAULT_FILES[activeFile];
+                    el.codeTextarea.value = HELLO;
+                    projectBuffers[activeFile] = HELLO;
+                    if (codeHist) codeHist.check();
                     el.modifiedDot.classList.add("hidden");
                     diagnostics = [];
                     checkState = "off";
@@ -3854,8 +3960,10 @@ int main() {
                 lsSet("cppstudio.last", labEntry.id + "/" + entry.id);
                 const saved = lsGet(codeKey(p.lab, p.id));
                 el.codeTextarea.value = saved !== null ? saved : starterFor(p);
+                codeHist.use("p:" + labEntry.id + "/" + entry.id);
                 el.stdinInput.value = "";
                 el.stdinInput.dispatchEvent(new Event("input"));
+                stdinHist.reset();
                 el.execMetaBar.classList.add("hidden");
                 el.outputConsole.innerHTML = `<span style="color:#858585;">Problem ${escapeHtml(p.id)} loaded. <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> runs your code with the Stdin tab; <strong style="color:#3fb950;">Run all tests</strong> checks every test.</span>`;
                 diagnostics = [];
@@ -3896,8 +4004,10 @@ int main() {
                     $("editorPane").style.width = studioState.editorWidth;
                     projectBuffers[studioState.file] = studioState.code;
                     el.codeTextarea.value = studioState.code;
+                    codeHist.use(studioState.file);
                     el.stdinInput.value = studioState.stdin;
                     el.stdinInput.dispatchEvent(new Event("input"));
+                    stdinHist.reset();
                     $("stdinTabLabel").textContent = "Stdin Input";
                     $("stdinLabel").innerHTML = 'STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:';
                     $("stdinPresets").innerHTML = "";
