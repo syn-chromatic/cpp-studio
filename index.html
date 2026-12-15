@@ -1136,16 +1136,31 @@
         .lab-tab { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #b4b8c0; border: 0; border-radius: 7px; padding: 5px 8px 5px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
         .lab-tab:hover { background: #2a2c30; color: #fff; }
         .lab-tab .lab-count { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: #2c2e33; color: #9aa0aa; }
-        .lab-tab.active { background: #3794ff; color: #fff; }
+        .lab-tab.active { background: #2f5d9a; color: #fff; }
         .lab-tab.active .lab-count { background: rgba(0,0,0,0.28); color: #fff; }
         .lab-tab .lab-count.full { background: #1f5d3a; color: #7ee2a3; }
         .pn-legend { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-muted); }
-        .problem-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .problem-grid { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+        .grid-wrap { display: flex; align-items: center; gap: 6px; }
+        .grid-arrow { display: none; flex: 0 0 auto; width: 34px; height: 32px; align-items: center; justify-content: center; border: 1px solid #3a3c41; border-radius: 8px; background: rgba(106,155,214,0.14); color: #8fb8ee; border-color: rgba(106,155,214,0.4); font-size: 20px; line-height: 1; cursor: pointer; }
+        .grid-arrow:active { background: rgba(106,155,214,0.3); }
+        .grid-arrow:disabled { opacity: 0.3; }
+        .brand, .brand-badge, #downloadWasmBtn, #compileBtn { display: none !important; }
+        .topbar-left .mode-switch { margin-left: 0; }
+        .act-btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 6px; border: 1px solid; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .12s; }
+        .act-format { color: #c9a8ff; background: rgba(168,120,255,0.14); border-color: rgba(168,120,255,0.4); }
+        .act-format:hover { background: rgba(168,120,255,0.28); }
+        .act-copy { color: #6fe0c2; background: rgba(60,200,170,0.13); border-color: rgba(60,200,170,0.4); }
+        .act-copy:hover { background: rgba(60,200,170,0.27); }
+        .act-reset { color: #ffb36b; background: rgba(255,159,60,0.13); border-color: rgba(255,159,60,0.4); }
+        .act-reset:hover { background: rgba(255,159,60,0.27); }
+        .tab-actions { gap: 8px; }
+        body.mode-problems .tab-actions > span { display: none; }
         .pcell { position: relative; min-width: 42px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid #3a3c41; background: #26272b; color: #d4d7dd; font: 600 12px var(--font-sans); cursor: pointer; transition: background .12s, border-color .12s, transform .12s; }
         .pcell:hover { background: #33353a; border-color: #5a5d65; transform: translateY(-1px); }
         .pcell.solved { background: rgba(78,194,122,0.16); border-color: #2f8f58; color: #8ff0b4; }
         .pcell.attempted { background: rgba(229,180,60,0.14); border-color: #a07e22; color: #f0c860; }
-        .pcell.current { background: #3794ff; border-color: #6db3ff; color: #fff; box-shadow: 0 0 0 2px rgba(55,148,255,0.3); }
+        .pcell.current { background: #2f5d9a; border-color: #6a9bd6; color: #fff; box-shadow: 0 0 0 2px rgba(106,155,214,0.25); }
         .pcell .mk-custom { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #e5b43c; }
         .pcell .mk-file { position: absolute; top: 3px; left: 3px; width: 5px; height: 5px; background: #3794ff; }
         .pcell.current .mk-file { background: #fff; }
@@ -1187,12 +1202,36 @@
         .td-actions button { background: transparent; border: 1px solid var(--border-color); color: #e4e4e7; border-radius: 5px; min-height: 26px; padding: 0 10px; font-size: 12px; cursor: pointer; }
         .test-row b, .t-time, .t-src { white-space: nowrap; }
         body.mode-problems .panel-tab { padding: 0 8px; }
+        .toolchain-pill { position: relative; width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 8px; cursor: pointer; background: #1b1c1e; }
+        .toolchain-pill .toolchain-label, .toolchain-pill .pct-badge, .toolchain-pill #preloadBtn { display: none; }
+        .toolchain-pill .status-dot { width: 14px; height: 14px; border-radius: 4px; background: #e5b43c; box-shadow: 0 0 8px rgba(229,180,60,0.5); }
+        .toolchain-pill .status-dot.ready { background: #3fb950; box-shadow: 0 0 9px rgba(63,185,80,0.6); }
+        .toolchain-pill .status-dot.failed { background: #f85149; box-shadow: 0 0 9px rgba(248,81,73,0.6); }
+        .toolchain-pill .status-dot.pulse { background: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.7); animation: sqSpin 1.2s ease-in-out infinite; }
+        @keyframes sqSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(0.75); } 100% { transform: rotate(360deg) scale(1); } }
+        .status-pop { position: fixed; z-index: 80; max-width: 240px; background: #26272b; color: #e4e4e7; border: 1px solid #4a4d55; border-radius: 8px; padding: 9px 12px; font-size: 12px; line-height: 1.4; box-shadow: 0 8px 22px rgba(0,0,0,0.55); }
+        .status-pop button { margin-top: 7px; display: block; width: 100%; border: 0; border-radius: 6px; padding: 6px; background: #ff9f1c; color: #1a1205; font-weight: 700; font-size: 12px; cursor: pointer; }
+        .status-pop.hidden { display: none; }
+        #runTestsBtn .short { display: none; }
+        @media (max-width: 768px) {
+            .topbar { gap: 6px; flex-wrap: nowrap; padding: 6px 8px; }
+            .topbar-left { flex: 0 0 auto; gap: 8px; }
+            .topbar-left .mode-switch { margin-left: 0; padding: 2px; gap: 2px; }
+            .mode-btn { padding: 0 10px; font-size: 12px; min-height: 26px; }
+            .toolchain-pill { width: 30px; height: 30px; }
+            .topbar-right { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; min-width: 0; }
+            .topbar-right .btn { height: 30px; padding: 0 9px; font-size: 12px; }
+            .kbd-hint { display: none; }
+            #runTestsBtn .long { display: none; }
+            #runTestsBtn .short { display: inline; }
+        }
         @media (max-width: 900px) {
             .problem-nav { gap: 5px; padding: 5px 8px 6px; }
             .pn-legend { display: none; }
             .pn-row { flex-wrap: nowrap; }
             .lab-tab { padding: 4px 6px 4px 9px; font-size: 12px; gap: 5px; }
             .lab-tab .lab-count { font-size: 10px; padding: 1px 5px; }
+            .grid-arrow { display: flex; }
             .problem-grid { flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding-bottom: 2px; scrollbar-width: none; }
             .problem-grid::-webkit-scrollbar { display: none; }
             .pcell { flex: 0 0 auto; min-width: 38px; height: 30px; padding: 0 6px; }
@@ -1226,11 +1265,10 @@
 
         <div class="topbar-right">
 
-            <button id="formatBtn" class="btn" title="Auto-Format C++17 Code">Format</button>
             <button id="downloadWasmBtn" class="btn btn-wasm" disabled title="Download compiled .wasm binary">.wasm</button>
             <button id="compileBtn" class="btn btn-compile" title="Compile C++17 to .wasm without running">Compile</button>
             <button id="stopBtn" class="btn btn-stop hidden" title="Stop the current download, compile or program">Stop</button>
-            <button id="runTestsBtn" class="btn btn-run" title="Compile once and run every test of this problem">&#9654; Run all tests</button>
+            <button id="runTestsBtn" class="btn btn-run" title="Compile once and run every test of this problem">&#9654; <span class="long">Run all tests</span><span class="short">Tests</span></button>
             <button id="runBtn" class="btn btn-run" title="Compile & run on this device (Ctrl+Enter)">&#9654; Run <span class="kbd-hint">(Ctrl+Enter)</span></button>
         </div>
 
@@ -1247,7 +1285,7 @@
     <div id="problemNav" class="problem-nav">
         <div class="pn-row"><div id="labTabs" class="pn-row"></div>
             <div class="pn-legend"><span><b style="color:#4ec27a">&#9632;</b> solved</span><span><b style="color:#e5b43c">&#9632;</b> attempted</span><span><b style="color:#5a5a60">&#9632;</b> new</span><span><b style="color:#e5b43c">&#9679;</b> custom tests</span><span><b style="color:#3794ff">&#9632;</b> in.txt / out.txt</span></div></div>
-        <div id="problemGrid" class="problem-grid"></div>
+        <div class="grid-wrap"><button id="gridPrev" class="grid-arrow" aria-label="Scroll problems left">&#8249;</button><div id="problemGrid" class="problem-grid"></div><button id="gridNext" class="grid-arrow" aria-label="Scroll problems right">&#8250;</button></div>
     </div>
 
     <!-- =====================================================================
@@ -1292,8 +1330,9 @@
                 </div>
                 <div class="tab-actions">
                     <span>Ctrl+Space IntelliSense</span>
-                    <button id="copyBtn" class="icon-btn" title="Copy Code">Copy</button>
-                    <button id="resetBtn" class="icon-btn" title="Reset File">Reset</button>
+                    <button id="formatBtn" class="act-btn act-format" title="Auto-format the code"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 6h18M3 12h12M3 18h18"/></svg>Format</button>
+                    <button id="copyBtn" class="act-btn act-copy" title="Copy the code"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button>
+                    <button id="resetBtn" class="act-btn act-reset" title="Reset this file"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
                 </div>
             </div>
 
@@ -2680,6 +2719,7 @@ int main() {
                 const s = toolchain.state;
                 el.toolchainDot.classList.toggle("ready", s === "ready");
                 el.toolchainDot.classList.toggle("pulse", s === "loading");
+                el.toolchainDot.classList.toggle("failed", s === "failed");
                 const ver = CLANG_VERSION.split("-")[0];
                 el.toolchainLabel.textContent =
                     s === "ready" ? `Clang ${ver} ready` :
@@ -4095,6 +4135,40 @@ int main() {
                     showToast("Reset to the starter code", "info");
                 }, true);
                 if (lsGet("cppstudio.mode") === "problems") setMode("problems");
+                const pill = document.querySelector(".toolchain-pill");
+                const pop = document.createElement("div"); pop.className = "status-pop hidden"; document.body.appendChild(pop);
+                let popTimer = 0;
+                const fillPop = () => {
+                    const st = toolchain.state;
+                    const pct = el.headerPctBadge.textContent;
+                    pop.textContent = el.toolchainLabel.textContent + (st === "loading" ? " (" + pct + ")" : "");
+                    if (st === "idle" || st === "failed" || (st !== "ready" && st !== "loading")) {
+                        const b = document.createElement("button");
+                        b.textContent = st === "failed" ? "Retry load" : "Load compiler";
+                        b.addEventListener("click", (e) => { e.stopPropagation(); closePop(); el.preloadBtn.click(); });
+                        pop.appendChild(b);
+                    }
+                };
+                const closePop = () => { pop.classList.add("hidden"); clearInterval(popTimer); };
+                pill.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (!pop.classList.contains("hidden")) { closePop(); return; }
+                    fillPop();
+                    const r = pill.getBoundingClientRect();
+                    pop.classList.remove("hidden");
+                    pop.style.top = (r.bottom + 8) + "px";
+                    pop.style.left = Math.max(6, Math.min(r.left, window.innerWidth - pop.offsetWidth - 6)) + "px";
+                    clearInterval(popTimer);
+                    popTimer = setInterval(() => { if (toolchain.state === "loading" || toolchain.state === "ready") fillPop(); }, 400);
+                });
+                document.addEventListener("click", closePop);
+                const gridEl = $("problemGrid"), gp = $("gridPrev"), gn = $("gridNext");
+                const syncArrows = () => { gp.disabled = gridEl.scrollLeft <= 2; gn.disabled = gridEl.scrollLeft + gridEl.clientWidth >= gridEl.scrollWidth - 2; };
+                gp.addEventListener("click", () => gridEl.scrollBy({ left: -gridEl.clientWidth * 0.75, behavior: "smooth" }));
+                gn.addEventListener("click", () => gridEl.scrollBy({ left: gridEl.clientWidth * 0.75, behavior: "smooth" }));
+                gridEl.addEventListener("scroll", syncArrows);
+                window.addEventListener("resize", syncArrows);
+                new MutationObserver(() => setTimeout(syncArrows, 50)).observe(gridEl, { childList: true });
                 const hint = $("modeHint");
                 const dismissHint = () => { hint.classList.add("hidden"); lsSet("cppstudio.hint", "1"); };
                 if (!lsGet("cppstudio.hint") && appMode === "studio" && lsGet("cppstudio.mode") !== "problems") hint.classList.remove("hidden");
