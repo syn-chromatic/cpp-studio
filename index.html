@@ -1222,6 +1222,10 @@
             body.explorer-open .explorer-handle svg { transform: rotate(180deg); }
         }
         .pp-bar { display: none; }
+        #panelOutput { position: relative; }
+        #panelOutput .output-console { padding-top: 34px; }
+        .out-clear { position: absolute; top: 5px; right: 12px; z-index: 5; padding: 3px 10px; border-radius: 6px; border: 1px solid #4a4d55; background: rgba(38,39,43,0.92); color: #b4b8c0; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .out-clear:hover { color: #fff; background: #33353a; }
         @media (max-width: 768px) {
             .topbar { gap: 6px; flex-wrap: nowrap; padding: 6px 8px; }
             .topbar-left { flex: 0 0 auto; gap: 8px; }
@@ -1409,11 +1413,11 @@
                         <span id="stdinBadge" class="count-pill hidden" style="background:#f59e0b; color:#111; font-weight:700;">In use</span>
                     </button>
                 </div>
-                <button id="clearOutputBtn" class="icon-btn" title="Clear Output Console">Clear</button>
             </div>
 
             <!-- OUTPUT TAB -->
             <div id="panelOutput" class="panel-view">
+                <button id="clearOutputBtn" class="out-clear" title="Clear the output">Clear</button>
                 <!-- Console Output -->
                 <div id="outputConsole" class="output-console"><span style="color: #858585;">The compiler is not loaded yet.
 Press <strong style="color: #7dd3fc;">Load compiler</strong> (or <strong style="color: #3fb950;">Run</strong>) to download the real Clang/LLVM C++17 compiler (about 99 MB, kept in the browser cache afterwards).
