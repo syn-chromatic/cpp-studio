@@ -2942,7 +2942,7 @@ int main() {
                 if (toolchain.state === "loading") return toolchain.loadPromise;
                 if (IS_MOBILE && !toolchain.gateAck && !mobileOk()) {
                     showNotice("mobile-gate", "warn",
-                        "<strong>Heads up (mobile device):</strong> the first run downloads about 99 MB and the compiler needs a lot of memory. Use Wi-Fi if you can. Some phones cannot run it and the browser may close the tab. If that happens, you will see a message here next time.",
+                        "<strong>Download:</strong> ~99 MB (Wi-Fi recommended)<br><strong>Memory while compiling:</strong> ~0.5 GB",
                         [{ label: "Download & continue", fn: () => { toolchain.gateAck = true; clearNotice("mobile-gate"); if (resume) resume(); } }]);
                     return Promise.resolve(null);
                 }
@@ -3768,7 +3768,7 @@ int main() {
                 }
                 if (IS_MOBILE && !mobileOk()) {
                     showNotice("mobile-gate", "warn",
-                        "<strong>Compiler download:</strong> about 99 MB, and it needs a lot of memory. Use Wi-Fi if you can.",
+                        "<strong>Download:</strong> ~99 MB (Wi-Fi recommended)<br><strong>Memory while compiling:</strong> ~0.5 GB",
                         [{ label: "Download", fn: () => { toolchain.gateAck = true; clearNotice("mobile-gate"); preloadToolchain(); } }]);
                 }
             }
