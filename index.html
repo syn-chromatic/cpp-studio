@@ -1292,7 +1292,7 @@
                 <div class="brand-badge">C++</div>
                 <span class="brand-title">C++ Studio</span>
             </div>
-            <div class="mode-switch" role="tablist" aria-label="Mode"><button id="modeStudio" class="mode-btn active" role="tab">Studio</button><button id="modeProblems" class="mode-btn" role="tab">Problems</button><div id="modeHint" class="mode-hint hidden"><b>New:</b> solve the university problems with automatic tests <span class="x" title="Dismiss">&times;</span></div></div>
+            <div class="mode-switch" role="tablist" aria-label="Mode"><button id="modeStudio" class="mode-btn active" role="tab">Studio</button><button id="modeProblems" class="mode-btn" role="tab">Problems</button><div id="modeHint" class="mode-hint hidden"><b>Solve</b> the university problems with automatic tests <span class="x" title="Dismiss">&times;</span></div></div>
 
             <div class="toolchain-pill" title="Real Clang/LLVM compiler running as WebAssembly in your browser">
                 <span id="toolchainDot" class="status-dot"></span>
@@ -1419,9 +1419,7 @@
             <div id="panelOutput" class="panel-view">
                 <button id="clearOutputBtn" class="out-clear" title="Clear the output">Clear</button>
                 <!-- Console Output -->
-                <div id="outputConsole" class="output-console"><span style="color: #858585;">The compiler is not loaded yet.
-Press <strong style="color: #7dd3fc;">Load compiler</strong> (or <strong style="color: #3fb950;">Run</strong>) to download the real Clang/LLVM C++17 compiler (about 99 MB, kept in the browser cache afterwards).
-Once it is loaded, errors are underlined as you type and programs are compiled and run for real, inside your browser.</span></div>
+                <div id="outputConsole" class="output-console"><div style="color:#d4d4d4; font-weight:700; font-size:14px; margin-bottom:10px;">Compiler not loaded yet</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> to download it (about 99 MB, only once).<br>After that, code runs right here in your browser and errors are underlined as you type.</div></div>
             </div>
 
             <!-- BUILD TAB -->
