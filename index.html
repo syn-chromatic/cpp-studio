@@ -3509,12 +3509,23 @@ int main() {
                     tipTimer = setTimeout(() => showDiagTooltip(hits, x, y), 250);
                 });
                 el.codeTextarea.addEventListener("mouseleave", hideDiagTooltip);
-                el.codeTextarea.addEventListener("pointerup", (e) => {
-                    if (e.pointerType === "mouse") return;
-                    const hits = diagnosticsAtPoint(e.clientX, e.clientY, 1);
-                    if (hits.length) { tipKey = "touch"; showDiagTooltip(hits, e.clientX, e.clientY); }
+                // Touch: tapping an underlined word shows only the message (the cursor stays where it is,
+                // so iOS does not also pop up its copy/paste menu). Tapping anywhere else moves the cursor as usual.
+                let touchStart = null;
+                el.codeTextarea.addEventListener("touchstart", (e) => {
+                    const t = e.touches[0];
+                    touchStart = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+                }, { passive: true });
+                el.codeTextarea.addEventListener("touchend", (e) => {
+                    if (!touchStart) return;
+                    const t = e.changedTouches[0];
+                    const tap = Math.hypot(t.clientX - touchStart.x, t.clientY - touchStart.y) <= 10 && Date.now() - touchStart.at <= 450;
+                    touchStart = null;
+                    if (!tap) return;
+                    const hits = diagnosticsAtPoint(t.clientX, t.clientY, 0);
+                    if (hits.length) { e.preventDefault(); tipKey = "touch"; showDiagTooltip(hits, t.clientX, t.clientY); }
                     else hideDiagTooltip();
-                });
+                }, { passive: false });
 
                 el.codeTextarea.addEventListener("input", () => {
                     handleCodeInput();
