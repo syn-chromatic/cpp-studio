@@ -1235,6 +1235,13 @@
             body.kb-open { height: var(--vvh, 100dvh); }
             body.kb-open .terminal-pane, body.kb-open #splitResizer { display: none; }
             body.kb-open.mode-problems .problem-pane { height: calc(var(--vvh, 100dvh) * 0.22); }
+            .panel-tab-list { overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+            .panel-tab-list::-webkit-scrollbar { display: none; }
+            .panel-tab { white-space: nowrap; flex: 0 0 auto; padding: 0 9px !important; font-size: 11px !important; letter-spacing: 0 !important; }
+            .panel-tabs .icon-btn { flex: 0 0 auto; padding: 0 7px; font-size: 11px; }
+            .panel-tab { gap: 4px !important; padding: 0 6px !important; }
+            .panel-tab .count-pill { font-size: 9px; padding: 1px 5px; }
+            .lbl-in { display: none; }
             .code-layer, .gutter { font-size: 13px !important; }
             .gutter { width: 38px; padding-right: 8px; }
             .stdin-textarea, .term-input { font-size: 14px !important; }
@@ -2071,6 +2078,10 @@ int main() {
             const CLANG_TOTAL_BYTES = 104146055; // llvm.core*.wasm + sysroot tar for this pinned version
             const OUTPUT_LIMIT_CHARS = 2000000;
             const LOAD_FLAG = "cpp17studio.loadInProgress";
+            // Phones: once the compiler has loaded successfully after the warning, stop asking and load it automatically
+            const MOBILE_OK = "cppstudio.mobileLoadOk";
+            const mobileOk = () => { try { return localStorage.getItem(MOBILE_OK) === "1"; } catch (_) { return false; } };
+            const mobileOkSet = (on) => { try { if (on) localStorage.setItem(MOBILE_OK, "1"); else localStorage.removeItem(MOBILE_OK); } catch (_) {} };
 
             const IS_TOUCH = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
             const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
@@ -2155,6 +2166,7 @@ int main() {
                 document.getElementById("panelProblems").classList.toggle("hidden", panelName !== "problems");
                 document.getElementById("panelStdin").classList.toggle("hidden", panelName !== "stdin");
                 const pt = document.getElementById("panelTests"); if (pt) pt.classList.toggle("hidden", panelName !== "tests");
+                const tl = document.querySelector(".panel-tab-list"), at = document.querySelector(".panel-tab.active"); if (tl && at && tl.scrollWidth > tl.clientWidth) tl.scrollLeft = at.offsetLeft - (tl.clientWidth - at.offsetWidth) / 2;
             }
 
             function updateProgressUI({ step = 0, percent = 0, text = "", loadedMB = null, totalMB = null, speedMBps = null, state = "active" }) {
@@ -2871,6 +2883,7 @@ int main() {
                 } else if (m.type === "loaded") {
                     toolchain.state = "ready";
                     toolchain.lastError = null;
+                    if (IS_MOBILE) mobileOkSet(true);
                     clearNotice("load-failed");
                     updateProgressUI({ step: 2, percent: 100, text: "Compiler loaded and ready", state: "done" });
                     finishLoad(true);
@@ -2925,7 +2938,7 @@ int main() {
             function ensureToolchain(resume) {
                 if (toolchain.state === "ready") return Promise.resolve(true);
                 if (toolchain.state === "loading") return toolchain.loadPromise;
-                if (IS_MOBILE && !toolchain.gateAck) {
+                if (IS_MOBILE && !toolchain.gateAck && !mobileOk()) {
                     showNotice("mobile-gate", "warn",
                         "<strong>Heads up (mobile device):</strong> the first run downloads about 99 MB and the compiler needs a lot of memory. Use Wi-Fi if you can. Some phones cannot run it and the browser may close the tab. If that happens, you will see a message here next time.",
                         [{ label: "Download & continue", fn: () => { toolchain.gateAck = true; clearNotice("mobile-gate"); if (resume) resume(); } }]);
@@ -3744,20 +3757,17 @@ int main() {
                 }
                 if (flagGet()) {
                     flagSet(false);
+                    mobileOkSet(false); // the last load did not finish: ask again before the next download
                     showNotice("crashed", "warn", "<strong>The last attempt to load the compiler did not finish.</strong> The page was probably closed or reloaded, or the browser ran out of memory and closed the tab (common on phones). If it happens again, use a desktop browser.");
                 }
                 // Desktop: start loading the compiler right away (skipped after a crashed attempt, and on phones, which are asked first)
-                if (!IS_MOBILE && !el.preloadBtn.disabled && !document.getElementById("notice-crashed")) {
+                if ((!IS_MOBILE || mobileOk()) && !el.preloadBtn.disabled && !document.getElementById("notice-crashed")) {
                     setTimeout(preloadToolchain, 300);
                 }
-                if (IS_MOBILE) {
-                    const mem = navigator.deviceMemory;
-                    const cell = navigator.connection && (navigator.connection.type === "cellular" || navigator.connection.saveData);
-                    showNotice("mobile-info", "info",
-                        "<strong>Mobile device.</strong> You can edit code here, but compiling needs a ~99 MB download and a lot of memory, which some phones cannot handle." +
-                        (mem && mem <= 4 ? ` This device reports about ${mem} GB of memory, so loading may fail.` : "") +
-                        (cell ? " You appear to be on mobile data." : "") +
-                        " You will be asked before anything is downloaded.");
+                if (IS_MOBILE && !mobileOk()) {
+                    showNotice("mobile-gate", "warn",
+                        "<strong>Compiler download:</strong> about 99 MB, and it needs a lot of memory. Use Wi-Fi if you can.",
+                        [{ label: "Download", fn: () => { toolchain.gateAck = true; clearNotice("mobile-gate"); preloadToolchain(); } }]);
                 }
             }
 
@@ -3881,7 +3891,7 @@ int main() {
             function renderStdinPresets() {
                 const p = currentProblem;
                 const isFile = p.io.type === "file";
-                $("stdinTabLabel").textContent = isFile ? "in.txt Input" : "Stdin Input";
+                $("stdinTabLabel").innerHTML = isFile ? 'in.txt<span class="lbl-in"> Input</span>' : 'Stdin<span class="lbl-in"> Input</span>';
                 $("stdinLabel").innerHTML = isFile
                     ? 'Contents of <code style="color:#9cdcfe;">in.txt</code> (your program reads this file; its <code style="color:#9cdcfe;">out.txt</code> is shown in Output):'
                     : 'STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:';
@@ -4140,7 +4150,7 @@ int main() {
                     el.stdinInput.value = studioState.stdin;
                     el.stdinInput.dispatchEvent(new Event("input"));
                     stdinHist.reset();
-                    $("stdinTabLabel").textContent = "Stdin Input";
+                    $("stdinTabLabel").innerHTML = 'Stdin<span class="lbl-in"> Input</span>';
                     $("stdinLabel").innerHTML = 'STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:';
                     $("stdinPresets").innerHTML = "";
                     const act = document.querySelector(".panel-tab.active");
