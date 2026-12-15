@@ -1130,18 +1130,25 @@
         body.mode-problems .problem-nav { display: flex; }
         body.mode-problems .panel-tab.mode-only-problems { display: flex; }
         body.mode-problems #runTestsBtn { display: inline-flex; }
-        .problem-nav { flex-direction: column; gap: 8px; padding: 8px 14px; background: #1e1e1e; border-bottom: 1px solid var(--border-color); }
-        .pn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-        .lab-tab { background: transparent; color: #e4e4e7; border: 1px solid var(--border-color); border-radius: 5px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
-        .lab-tab.active { background: #3794ff; border-color: #3794ff; color: #06101c; font-weight: 700; }
+        .problem-nav { flex-direction: column; gap: 9px; padding: 9px 14px 11px; background: linear-gradient(#202124, #1b1c1e); border-bottom: 1px solid var(--border-color); }
+        .pn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+        #labTabs { display: inline-flex; gap: 3px; padding: 3px; background: #141516; border: 1px solid #2f3033; border-radius: 10px; }
+        .lab-tab { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #b4b8c0; border: 0; border-radius: 7px; padding: 5px 8px 5px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .lab-tab:hover { background: #2a2c30; color: #fff; }
+        .lab-tab .lab-count { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: #2c2e33; color: #9aa0aa; }
+        .lab-tab.active { background: #3794ff; color: #fff; }
+        .lab-tab.active .lab-count { background: rgba(0,0,0,0.28); color: #fff; }
+        .lab-tab .lab-count.full { background: #1f5d3a; color: #7ee2a3; }
         .pn-legend { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-muted); }
-        .problem-grid { display: flex; flex-wrap: wrap; gap: 5px; }
-        .pcell { position: relative; min-width: 42px; height: 32px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--border-color); background: #252526; color: #e4e4e7; font: 500 11px var(--font-sans); box-shadow: inset 0 -3px 0 #5a5a60; cursor: pointer; }
-        .pcell.solved { box-shadow: inset 0 -3px 0 #4ec27a; }
-        .pcell.attempted { box-shadow: inset 0 -3px 0 #e5b43c; }
-        .pcell.current { border-color: #3794ff; background: #1f3a5a; }
+        .problem-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pcell { position: relative; min-width: 42px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid #3a3c41; background: #26272b; color: #d4d7dd; font: 600 12px var(--font-sans); cursor: pointer; transition: background .12s, border-color .12s, transform .12s; }
+        .pcell:hover { background: #33353a; border-color: #5a5d65; transform: translateY(-1px); }
+        .pcell.solved { background: rgba(78,194,122,0.16); border-color: #2f8f58; color: #8ff0b4; }
+        .pcell.attempted { background: rgba(229,180,60,0.14); border-color: #a07e22; color: #f0c860; }
+        .pcell.current { background: #3794ff; border-color: #6db3ff; color: #fff; box-shadow: 0 0 0 2px rgba(55,148,255,0.3); }
         .pcell .mk-custom { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #e5b43c; }
         .pcell .mk-file { position: absolute; top: 3px; left: 3px; width: 5px; height: 5px; background: #3794ff; }
+        .pcell.current .mk-file { background: #fff; }
         .problem-pane { flex: 0 0 380px; width: 380px; overflow: auto; background: var(--bg-sidebar); border-right: 1px solid var(--border-color); padding: 16px 20px 28px; font-size: 14px; line-height: 1.6; color: #e4e4e7; }
         .pp-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--text-muted); }
         .pp-top button { background: transparent; border: 1px solid var(--border-color); color: #e4e4e7; border-radius: 5px; min-height: 28px; padding: 0 10px; cursor: pointer; }
@@ -1181,6 +1188,14 @@
         .test-row b, .t-time, .t-src { white-space: nowrap; }
         body.mode-problems .panel-tab { padding: 0 8px; }
         @media (max-width: 900px) {
+            .problem-nav { gap: 5px; padding: 5px 8px 6px; }
+            .pn-legend { display: none; }
+            .pn-row { flex-wrap: nowrap; }
+            .lab-tab { padding: 4px 6px 4px 9px; font-size: 12px; gap: 5px; }
+            .lab-tab .lab-count { font-size: 10px; padding: 1px 5px; }
+            .problem-grid { flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding-bottom: 2px; scrollbar-width: none; }
+            .problem-grid::-webkit-scrollbar { display: none; }
+            .pcell { flex: 0 0 auto; min-width: 38px; height: 30px; padding: 0 6px; }
             .problem-pane { flex: 0 0 auto; width: 100%; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--border-color); }
             .pn-legend { margin-left: 0; }
         }
@@ -3696,7 +3711,7 @@ int main() {
                 const labs = problemsIndex.labs;
                 $("labTabs").innerHTML = labs.map((l) => {
                     const solved = l.problems.filter((p) => statusOf(l.id, p.id) === "solved").length;
-                    return `<button class="lab-tab${l.id === curLab ? " active" : ""}" data-lab="${l.id}">${escapeHtml(l.title)} &middot; ${solved}/${l.problems.length}</button>`;
+                    return `<button class="lab-tab${l.id === curLab ? " active" : ""}" data-lab="${l.id}">${escapeHtml(l.title)}<span class="lab-count${solved === l.problems.length ? " full" : ""}">${solved}/${l.problems.length}</span></button>`;
                 }).join("");
                 const lab = labs.find((l) => l.id === curLab);
                 $("problemGrid").innerHTML = lab.problems.map((p) => {
@@ -3705,6 +3720,8 @@ int main() {
                     const extra = (p.tests === "generated" ? " - custom tests" : "") + (p.io === "file" ? " - in.txt/out.txt" : "");
                     return `<button class="pcell ${st}${cur ? " current" : ""}" data-id="${escapeHtml(p.id)}" title="${escapeHtml(`Problem ${p.id} - ${st}${extra}`)}">${escapeHtml(p.id)}${p.tests === "generated" ? '<i class="mk-custom"></i>' : ""}${p.io === "file" ? '<i class="mk-file"></i>' : ""}</button>`;
                 }).join("");
+                const g = $("problemGrid"), c = g.querySelector(".current");
+                if (c && g.scrollWidth > g.clientWidth) g.scrollLeft = c.offsetLeft - (g.clientWidth - c.offsetWidth) / 2;
             }
 
             function neighbours() {
