@@ -441,6 +441,15 @@
         #activeTabTitle { overflow: hidden; text-overflow: ellipsis; }
         .tab-actions { flex: 0 0 auto; }
         .tab-bar.nohint .tab-actions > span { display: none; }
+        .confirm-pop { position: fixed; z-index: 90; width: 250px; background: #26272b; border: 1px solid #4a4d55; border-radius: 9px; padding: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.55); font-size: 13px; color: #e4e4e7; }
+        .confirm-pop .cp-msg { line-height: 1.45; margin-bottom: 10px; }
+        .confirm-pop .cp-msg b { color: #fff; }
+        .confirm-pop .cp-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .confirm-pop button { border-radius: 6px; padding: 6px 13px; font: 600 12px var(--font-sans); cursor: pointer; }
+        .confirm-pop .cp-cancel { background: transparent; color: #c4c7ce; border: 1px solid #4a4d55; }
+        .confirm-pop .cp-cancel:hover { background: #33353a; }
+        .confirm-pop .cp-ok { background: rgba(255,159,60,0.18); color: #ffb36b; border: 1px solid rgba(255,159,60,0.55); }
+        .confirm-pop .cp-ok:hover { background: rgba(255,159,60,0.32); }
         .tab-bar.compact .act-lbl { display: none; }
         .tab-bar.compact .act-btn { padding: 0 8px; }
         .active-tab {
@@ -1103,7 +1112,7 @@
             .code-layer, .gutter { font-size: 16px; }
             .stdin-textarea, .term-input { font-size: 16px; }
             .status-right span:not(:last-child) { display: none; }
-            .tab-actions span { display: none; }
+            .tab-actions > span { display: none; }
             .workspace {
                 flex-direction: column;
             }
@@ -3754,6 +3763,25 @@ int main() {
                 return { use, check, undo, redo, reset, drop };
             }
 
+            // Small confirmation popover anchored under a button
+            function confirmPop(anchor, html, okLabel, onOk) {
+                document.querySelectorAll(".confirm-pop").forEach((x) => x.remove());
+                const pop = document.createElement("div");
+                pop.className = "confirm-pop";
+                pop.innerHTML = `<div class="cp-msg">${html}</div><div class="cp-actions"><button class="cp-cancel">Cancel</button><button class="cp-ok">${escapeHtml(okLabel)}</button></div>`;
+                document.body.appendChild(pop);
+                const r = anchor.getBoundingClientRect();
+                pop.style.top = (r.bottom + 8) + "px";
+                pop.style.left = Math.max(8, Math.min(r.right - pop.offsetWidth, window.innerWidth - pop.offsetWidth - 8)) + "px";
+                const close = () => { pop.remove(); document.removeEventListener("pointerdown", outside, true); document.removeEventListener("keydown", onKey, true); };
+                const outside = (e) => { if (!pop.contains(e.target)) close(); };
+                const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } else if (e.key === "Enter") { e.preventDefault(); close(); onOk(); } };
+                pop.querySelector(".cp-cancel").addEventListener("click", close);
+                pop.querySelector(".cp-ok").addEventListener("click", () => { close(); onOk(); });
+                setTimeout(() => { document.addEventListener("pointerdown", outside, true); document.addEventListener("keydown", onKey, true); pop.querySelector(".cp-ok").focus(); }, 0);
+            }
+            window.confirmPop = confirmPop;
+
             function renderExplorer() {
                 const body = document.querySelector(".explorer-body");
                 if (!body) return;
@@ -3998,6 +4026,10 @@ int main() {
                 });
 
                 el.resetBtn.addEventListener("click", () => {
+                    if (document.body.classList.contains("mode-problems")) return; // Problems mode has its own reset
+                    confirmPop(el.resetBtn, `Reset <b>${escapeHtml(activeFile)}</b> to Hello World?`, "Reset", doStudioReset);
+                });
+                function doStudioReset() {
                     el.codeTextarea.value = HELLO;
                     projectBuffers[activeFile] = HELLO;
                     if (codeHist) codeHist.check();
@@ -4006,8 +4038,8 @@ int main() {
                     checkState = "off";
                     syncDiagnosticsUI();
                     scheduleCheck(100);
-                    showToast(`Reset ${activeFile}`, "info");
-                });
+                    showToast(`Reset ${activeFile} (Ctrl+Z to undo)`, "info");
+                }
 
                 document.querySelectorAll(".panel-tab").forEach((btn) => {
                     btn.addEventListener("click", () => switchPanel(btn.dataset.panel));
@@ -4522,14 +4554,17 @@ int main() {
                     if (appMode !== "problems" || !e.target.closest("#resetBtn")) return;
                     e.stopPropagation();
                     if (!currentProblem) return;
+                    confirmPop($("resetBtn"), `Reset <b>${escapeHtml(currentProblem.title)}</b> to the starter code? Your code for this problem will be replaced.`, "Reset", doProblemReset);
+                }, true);
+                function doProblemReset() {
                     el.codeTextarea.value = starterFor(currentProblem);
                     saveProblemCode();
                     diagnostics = [];
                     checkState = "off";
                     handleCodeInput();
                     el.modifiedDot.classList.add("hidden");
-                    showToast("Reset to the starter code", "info");
-                }, true);
+                    showToast("Reset to the starter code (Ctrl+Z to undo)", "info");
+                }
                 if (lsGet("cppstudio.mode") === "problems") setMode("problems");
                 // ---- mobile: draggable / collapsible panes ----
                 const mob = () => window.matchMedia("(max-width: 768px)").matches;
@@ -4603,7 +4638,7 @@ int main() {
                 const hBar = document.querySelector(".tab-bar"), hActs = hBar.querySelector(".tab-actions"), hTab = hBar.querySelector(".active-tab");
                 const fitHeader = () => {
                     hBar.classList.remove("nohint", "compact");
-                    const avail = hBar.clientWidth - 18, tabW = hTab.scrollWidth;
+                    const avail = hBar.clientWidth - parseFloat(getComputedStyle(hBar).paddingRight) - 2, tabW = Math.ceil(hTab.scrollWidth);
                     const full = hActs.scrollWidth;
                     hBar.classList.add("nohint");
                     const noHint = hActs.scrollWidth;
