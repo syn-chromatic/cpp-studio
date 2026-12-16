@@ -437,21 +437,12 @@
             user-select: none;
         }
 
-        .editor-pane { container-type: inline-size; }
         .active-tab { white-space: nowrap; min-width: 0; flex: 0 1 auto; overflow: hidden; }
         #activeTabTitle { overflow: hidden; text-overflow: ellipsis; }
         .tab-actions { flex: 0 0 auto; }
-        @container (max-width: 470px) {
-            .tab-actions > span { display: none; }
-            .act-btn { padding: 0 8px; }
-            .act-btn .act-lbl { display: none; }
-        }
-        @container (max-width: 300px) {
-            .active-tab > span:first-child { display: none; }
-            .active-tab { padding: 0 8px; }
-            .tab-actions { gap: 4px; }
-            .act-btn { padding: 0 6px; }
-        }
+        .tab-bar.nohint .tab-actions > span { display: none; }
+        .tab-bar.compact .act-lbl { display: none; }
+        .tab-bar.compact .act-btn { padding: 0 8px; }
         .active-tab {
             height: 100%;
             background-color: var(--bg-tab-active);
@@ -1251,14 +1242,11 @@
         @media (min-width: 769px) {
             .panel-tabs { height: auto; min-height: 34px; }
             .panel-tab-list { flex-wrap: wrap; height: auto; row-gap: 0; min-width: 0; flex: 1 1 auto; }
-            .panel-tab { height: 32px; }
-            .panel-tabs.wrapped .panel-tab { height: 30px; padding: 0 6px !important; gap: 4px !important; letter-spacing: 0.2px; }
-            .panel-tabs.wrapped { padding: 0 6px; }
+            .panel-tab { height: 30px; padding: 0 7px !important; gap: 4px !important; }
+            .panel-tabs { padding: 0 6px; }
             .terminal-pane { min-width: 262px; }
         }
         @media (min-width: 769px) and (max-width: 1280px) {
-            .panel-tab { padding: 0 6px !important; gap: 4px !important; }
-            .panel-tabs { padding: 0 6px; }
             #clearStdinBtn { white-space: nowrap; }
             .tab-actions > span, .kbd-hint { display: none; }
             .statusbar, .statusbar * { white-space: nowrap; }
@@ -4610,6 +4598,21 @@ int main() {
                 window.addEventListener("resize", syncTabRows);
                 new MutationObserver(syncTabRows).observe(document.body, { attributes: true, attributeFilter: ["class"] });
                 syncTabRows();
+                // editor header: drop the shortcut hint, then the button labels, only when they really do not fit.
+                // Decided from natural widths (measured with everything shown), so the result can't flip back and forth.
+                const hBar = document.querySelector(".tab-bar"), hActs = hBar.querySelector(".tab-actions"), hTab = hBar.querySelector(".active-tab");
+                const fitHeader = () => {
+                    hBar.classList.remove("nohint", "compact");
+                    const avail = hBar.clientWidth - 18, tabW = hTab.scrollWidth;
+                    const full = hActs.scrollWidth;
+                    hBar.classList.add("nohint");
+                    const noHint = hActs.scrollWidth;
+                    if (tabW + full <= avail) hBar.classList.remove("nohint");
+                    else if (tabW + noHint > avail) hBar.classList.add("compact");
+                };
+                if (window.ResizeObserver) new ResizeObserver(fitHeader).observe(hBar);
+                new MutationObserver(fitHeader).observe($("activeTabTitle"), { childList: true, characterData: true, subtree: true });
+                fitHeader();
                 const pill = document.querySelector(".toolchain-pill");
                 const pop = document.createElement("div"); pop.className = "status-pop hidden"; document.body.appendChild(pop);
                 let popTimer = 0;
