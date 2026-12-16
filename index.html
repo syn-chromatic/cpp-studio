@@ -453,6 +453,8 @@
         .tab-bar.compact .act-lbl { display: none; }
         .act-undo { color: #c7cbd3; background: rgba(200,205,215,0.10); border-color: rgba(200,205,215,0.35); }
         .act-undo:hover { background: rgba(200,205,215,0.22); }
+        .act-btn.is-off { opacity: 0.35; cursor: default; }
+        .act-btn.is-off:hover { background: rgba(200,205,215,0.10); }
         .tab-bar.compact .act-btn { padding: 0 8px; }
         .active-tab {
             height: 100%;
@@ -3772,6 +3774,7 @@ int main() {
                     if (!h) { h = { st: [snap()], i: 0, t: 0 }; maps.set(key, h); }
                     cur = h;
                     if (h.st[h.i].v !== ta.value) { h.st.length = h.i + 1; h.st.push(snap()); h.i++; trim(h); }
+                    notify();
                 }
                 function check() {
                     if (!cur) use("default");
@@ -3782,12 +3785,17 @@ int main() {
                     if (h.i > 0 && now - h.t < 700) h.st[h.i] = snap();
                     else { h.st.push(snap()); h.i++; trim(h); }
                     h.t = now;
+                    notify();
                 }
-                function apply(st) { ta.value = st.v; ta.setSelectionRange(st.s, st.e); onApply(); }
+                function apply(st) { ta.value = st.v; ta.setSelectionRange(st.s, st.e); onApply(); notify(); }
                 function undo() { check(); if (!cur || cur.i <= 0) return; cur.i--; cur.t = 0; apply(cur.st[cur.i]); }
                 function redo() { check(); if (!cur || cur.i >= cur.st.length - 1) return; cur.i++; cur.t = 0; apply(cur.st[cur.i]); }
-                function reset() { if (!cur) use("default"); cur.st = [snap()]; cur.i = 0; cur.t = 0; }
+                function reset() { if (!cur) use("default"); cur.st = [snap()]; cur.i = 0; cur.t = 0; notify(); }
                 function drop(key) { maps.delete(key); }
+                const api = { onState: null };
+                function canUndo() { return !!cur && (cur.i > 0 || ta.value !== cur.st[cur.i].v); }
+                function canRedo() { return !!cur && cur.i < cur.st.length - 1 && ta.value === cur.st[cur.i].v; }
+                function notify() { if (api.onState) api.onState(canUndo(), canRedo()); }
                 ta.addEventListener("input", check);
                 ta.addEventListener("beforeinput", (e) => {
                     if (e.inputType === "historyUndo") { e.preventDefault(); undo(); }
@@ -3799,7 +3807,7 @@ int main() {
                     if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
                     else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
                 });
-                return { use, check, undo, redo, reset, drop };
+                return Object.assign(api, { use, check, undo, redo, reset, drop, canUndo, canRedo, notify });
             }
 
             // Small confirmation popover anchored under a button
@@ -3901,6 +3909,11 @@ int main() {
                 codeHist.use(activeFile);
                 stdinHist = makeHistory(el.stdinInput, () => el.stdinInput.dispatchEvent(new Event("input")));
                 // undo/redo buttons: keep the editor focused (on phones the keyboard stays open)
+                codeHist.onState = (u, r) => {
+                    $("undoBtn").classList.toggle("is-off", !u); $("undoBtn").setAttribute("aria-disabled", String(!u));
+                    $("redoBtn").classList.toggle("is-off", !r); $("redoBtn").setAttribute("aria-disabled", String(!r));
+                };
+                codeHist.notify();
                 [["undoBtn", () => codeHist.undo()], ["redoBtn", () => codeHist.redo()]].forEach(([id, fn]) => {
                     const b = $(id);
                     b.addEventListener("pointerdown", (e) => e.preventDefault());
