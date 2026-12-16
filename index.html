@@ -451,6 +451,33 @@
         .confirm-pop .cp-ok { background: rgba(255,159,60,0.18); color: #ffb36b; border: 1px solid rgba(255,159,60,0.55); }
         .confirm-pop .cp-ok:hover { background: rgba(255,159,60,0.32); }
         .tab-bar.compact .act-lbl { display: none; }
+        #panelBuild .progress-hud, #panelBuild .exec-meta-bar { display: none !important; }
+        .bld { padding: 14px 16px 16px; }
+        .bld-head { display: flex; align-items: center; gap: 10px; }
+        .bld-icon { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+        .bld-icon.idle { background: #2b2d33; }
+        .bld-icon.idle::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #6b7080; }
+        .bld-icon.ok { background: #1f5d3a; color: #7ee2a3; }
+        .bld-icon.ok::after { content: "\2713"; }
+        .bld-icon.bad { background: #5a1f22; color: #ff9b94; }
+        .bld-icon.bad::after { content: "\2715"; }
+        .bld-icon.busy { border: 2.5px solid #2c3e57; border-top-color: #38bdf8; animation: bldSpin 0.9s linear infinite; }
+        @keyframes bldSpin { to { transform: rotate(360deg); } }
+        .bld-txt { min-width: 0; }
+        .bld-title { font-size: 14px; font-weight: 600; color: #e8e8ea; }
+        .bld-sub { font-family: var(--font-mono); font-size: 12px; color: #9a9a9a; margin-top: 2px; }
+        .bld-sub:empty { display: none; }
+        .bld-bar { height: 4px; border-radius: 2px; background: #2b2d33; margin-top: 12px; overflow: hidden; }
+        .bld-bar.hidden { display: none; }
+        #bldBarFill { height: 100%; width: 0; background: #38bdf8; transition: width .25s; }
+        .bld-toggle { display: block; margin-top: 14px; background: none; border: 0; padding: 0; color: #6f9ee8; font: 12px var(--font-sans); cursor: pointer; }
+        .bld-toggle:hover { color: #9cc0ff; }
+        .bld-details.hidden { display: none; }
+        .bld-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 11.5px; color: #aaa; }
+        .bld-steps span b { font-weight: 400; margin-right: 5px; }
+        .bld-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+        .bld-tags:empty { display: none; }
+        .bld-tag { font-family: var(--font-mono); font-size: 11.5px; border: 1px solid #3a3c42; background: #161617; border-radius: 6px; padding: 4px 9px; white-space: nowrap; }
         .oc-gap { display: block; height: 0.55em; }
         .act-undo { color: #c7cbd3; background: rgba(200,205,215,0.10); border-color: rgba(200,205,215,0.35); }
         .act-undo:hover { background: rgba(200,205,215,0.22); }
@@ -1515,6 +1542,19 @@
 
             <!-- BUILD TAB -->
             <div id="panelBuild" class="panel-view hidden">
+                <!-- Compact build summary (drawn from the progress state below, which stays hidden) -->
+                <div class="bld">
+                    <div class="bld-head">
+                        <div id="bldIcon" class="bld-icon idle"></div>
+                        <div class="bld-txt"><div id="bldTitle" class="bld-title"></div><div id="bldSub" class="bld-sub"></div></div>
+                    </div>
+                    <div id="bldBar" class="bld-bar hidden"><div id="bldBarFill"></div></div>
+                    <button id="bldToggle" class="bld-toggle" type="button">&#9656; Details</button>
+                    <div id="bldDetails" class="bld-details hidden">
+                        <div id="bldSteps" class="bld-steps"></div>
+                        <div id="bldTags" class="bld-tags"></div>
+                    </div>
+                </div>
                 <!-- Real-Time Multi-Stage Progress HUD -->
                 <div class="progress-hud">
                     <div class="hud-header">
@@ -2287,6 +2327,54 @@ int main() {
                     else if (i < step || (i === step && pct === 100 && state === "done")) pill.classList.add("done");
                     else if (i === step) pill.classList.add("active");
                 }
+                syncBuild();
+            }
+
+            // ---- compact Build tab: reads the (hidden) progress HUD + exec meta and draws the summary ----
+            const BLD_STEPS = ["Download", "Start compiler", "Compile and link", "Run"];
+            function syncBuild() {
+                const T = $("bldTitle");
+                if (!T) return;
+                const pills = [1, 2, 3, 4].map((i) => $("step" + i));
+                const st = (p) => p.classList.contains("error") ? "error" : p.classList.contains("done") ? "done" : p.classList.contains("active") ? "active" : "";
+                const states = pills.map(st);
+                let raw = (el.hudStageText.textContent || "").trim();
+                const pct = parseInt(el.hudPctText.textContent, 10) || 0;
+                const metaOn = !el.execMetaBar.classList.contains("hidden");
+                let mode = states.includes("error") ? "bad" : states.includes("active") ? "busy" : states.some((x) => x === "done") ? "ok" : "idle";
+                if (mode === "busy" && /^Waiting for input/i.test(raw)) mode = "busy";
+                const icon = $("bldIcon");
+                icon.className = "bld-icon " + mode;
+                // title: drop "Stage n/4:" and a trailing "(...)" (the times are shown on the line below)
+                let paren = "";
+                let title = raw.replace(/^Stage \d\/4:\s*/i, "").replace(/\s*\(([^()]*)\)\s*$/, (m, x) => { paren = x; return ""; });
+                if (/^Build & Run Complete/i.test(title)) title = "Ran successfully";
+                if (/^Compile only/i.test(title)) title = "Compiled";
+                if (/^Compilation failed/i.test(title)) title = "Compile error";
+                T.textContent = title;
+                const num = (n) => (n.textContent.match(/-?\d+/) || [""])[0];
+                let sub = "";
+                if (mode === "busy") {
+                    const bytes = el.hudBytesText.textContent, speed = el.hudSpeedText.textContent;
+                    const step = states.indexOf("active") + 1;
+                    sub = bytes ? [bytes, speed, pct + "%"].filter(Boolean).join(" · ") : (step ? `Step ${step} of 4 · ${pct}%` : pct + "%");
+                } else if (metaOn) {
+                    const c = num(el.execCompileTime), r = num(el.execRunTime), x = num(el.execExitCode);
+                    sub = mode === "bad" && states[2] === "error" ? `Compile ${c} ms` : `Compile ${c} ms | Run ${r} ms | Exit ${x}`;
+                } else if (paren) {
+                    sub = paren.replace(/Compile:\s*(\d+)\s*ms/i, "Compile $1 ms").replace(/Run:\s*(\d+)\s*ms/i, "Run $1 ms").replace(/\s*[•·]\s*/g, " | ");
+                }
+                $("bldSub").textContent = sub;
+                $("bldBar").classList.toggle("hidden", mode !== "busy");
+                $("bldBarFill").style.width = pct + "%";
+                // details: steps + tags
+                const mark = { done: '<b style="color:#4ec27a">&#10003;</b>', error: '<b style="color:#ff7b72">&#10005;</b>', active: '<b style="color:#38bdf8">&#9679;</b>', "": '<b style="color:#55585f">&#9675;</b>' };
+                $("bldSteps").innerHTML = BLD_STEPS.map((n, i) => `<span>${mark[states[i]]}${n}</span>`).join("");
+                const tags = [];
+                if (metaOn && !el.execWasmSizeBadge.classList.contains("hidden")) tags.push(`<span class="bld-tag" style="color:#9cdcfe">${escapeHtml(el.execWasmSizeBadge.textContent)}</span>`);
+                if (states[1] === "done" || metaOn) tags.push(`<span class="bld-tag" style="color:#c3a6ff">Clang/LLVM Wasm (wasm32-wasip1)</span>`);
+                if (metaOn || states[2] !== "") tags.push(`<span class="bld-tag" style="color:#9a9a9a">-std=c++17 -O2</span>`);
+                $("bldTags").innerHTML = tags.join("");
             }
 
             // Banner messages (warnings, stuck detection, errors) with optional action buttons
@@ -3930,6 +4018,12 @@ int main() {
                 el.activeTabTitle.textContent = activeFile;
                 renderExplorer();
                 codeHist = makeHistory(el.codeTextarea, () => handleCodeInput());
+                // compact Build tab: follow every change of the exec meta strip, remember Details open/closed
+                new MutationObserver(() => syncBuild()).observe(el.execMetaBar, { subtree: true, childList: true, characterData: true, attributes: true });
+                const bldOpen = (on) => { $("bldDetails").classList.toggle("hidden", !on); $("bldToggle").innerHTML = (on ? "&#9662;" : "&#9656;") + " Details"; try { localStorage.setItem("cppstudio.buildDetails", on ? "1" : "0"); } catch (_) {} };
+                $("bldToggle").addEventListener("click", () => bldOpen($("bldDetails").classList.contains("hidden")));
+                bldOpen((() => { try { return localStorage.getItem("cppstudio.buildDetails") === "1"; } catch (_) { return false; } })());
+                syncBuild();
                 codeHist.use(activeFile);
                 stdinHist = makeHistory(el.stdinInput, () => el.stdinInput.dispatchEvent(new Event("input")));
                 // undo/redo buttons: keep the editor focused (on phones the keyboard stays open)
