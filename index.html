@@ -3479,14 +3479,14 @@ int main() {
                     abortToolchain("cancelled");
                     setPhase("idle");
                     updateProgressUI({ step: 0, percent: 0, text: "Download cancelled. Press Load compiler to retry." });
-                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Download cancelled. Nothing was compiled or run.</span>`;
+                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Download cancelled.<br>Nothing was compiled or run.</span>`;
                     showToast("Download cancelled", "info");
                 } else if (phase === "compiling") {
                     abortToolchain("stopped");
                     clearNotice("compile-slow");
                     setPhase("idle");
                     updateProgressUI({ step: 0, percent: 0, text: "Compilation stopped" });
-                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Compilation stopped. The compiler was shut down and reloads on the next Run (from the browser cache if it was stored).</span>`;
+                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Compilation stopped.<br>The compiler was shut down and reloads on the next Run (from the browser cache if it was stored).</span>`;
                     showToast("Compilation stopped", "info");
                 } else if (phase === "running") {
                     endRun("Stopped by user", true);
@@ -3727,7 +3727,7 @@ int main() {
                     if (!ok) {
                         if (phase === "loading") setPhase("idle");
                         if (toolchain.lastError) {
-                            el.outputConsole.innerHTML = `<div style="color:#f85149;">The compiler could not be loaded, so nothing was compiled or run. See the message at the top of the page.</div>`;
+                            el.outputConsole.innerHTML = `<div style="color:#f85149;">The compiler could not be loaded, so nothing was compiled or run.<br>See the message at the top of the page.</div>`;
                         }
                         return;
                     }
@@ -4557,7 +4557,7 @@ int main() {
                 el.stdinInput.dispatchEvent(new Event("input"));
                 stdinHist.reset();
                 el.execMetaBar.classList.add("hidden");
-                el.outputConsole.innerHTML = `<span style="color:#858585;">Problem ${escapeHtml(p.id)} loaded. <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> runs your code with the Stdin tab; <strong style="color:#3fb950;">Run all tests</strong> checks every test.</span>`;
+                el.outputConsole.innerHTML = `<span style="color:#858585;">Problem ${escapeHtml(p.id)} loaded.<br><strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> runs your code with the Stdin tab.<br><strong style="color:#3fb950;">Run all tests</strong> checks every test.</span>`;
                 diagnostics = [];
                 checkState = "off";
                 handleCodeInput();
@@ -4605,7 +4605,7 @@ int main() {
                     $("stdinPresets").innerHTML = "";
                     const act = document.querySelector(".panel-tab.active");
                     if (act && act.dataset.panel === "tests") switchPanel("output");
-                    el.outputConsole.innerHTML = `<span style="color:#858585;">[C++ Studio] Studio mode. Press <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> to compile and execute C++17 locally in your browser.</span>`;
+                    el.outputConsole.innerHTML = `<span style="color:#858585;">[C++ Studio] Studio mode.<br>Press <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> to compile and execute C++17 locally in your browser.</span>`;
                     el.execMetaBar.classList.add("hidden");
                     diagnostics = [];
                     checkState = "off";
