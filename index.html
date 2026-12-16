@@ -451,6 +451,7 @@
         .confirm-pop .cp-ok { background: rgba(255,159,60,0.18); color: #ffb36b; border: 1px solid rgba(255,159,60,0.55); }
         .confirm-pop .cp-ok:hover { background: rgba(255,159,60,0.32); }
         .tab-bar.compact .act-lbl { display: none; }
+        .oc-gap { display: block; height: 0.55em; }
         .act-undo { color: #c7cbd3; background: rgba(200,205,215,0.10); border-color: rgba(200,205,215,0.35); }
         .act-undo:hover { background: rgba(200,205,215,0.22); }
         .act-btn.is-off { opacity: 0.35; cursor: default; }
@@ -1509,7 +1510,7 @@
             <div id="panelOutput" class="panel-view">
                 <button id="clearOutputBtn" class="out-clear" title="Clear the output">Clear</button>
                 <!-- Console Output -->
-                <div id="outputConsole" class="output-console"><div id="outputIntro"><div id="introHead" style="color:#d4d4d4; font-weight:700; font-size:14px; margin-bottom:10px;">Compiler not loaded yet</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> to download it (about 99 MB, only once).<br>After that, code runs right here in your browser and errors are underlined as you type.</div></div></div>
+                <div id="outputConsole" class="output-console"><div id="outputIntro"><div id="introHead" style="color:#d4d4d4; font-weight:700; font-size:14px; margin-bottom:10px;">Compiler not loaded yet</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> to download it (about 99 MB, only once).<span class="oc-gap"></span>After that, code runs right here in your browser and errors are underlined as you type.</div></div></div>
             </div>
 
             <!-- BUILD TAB -->
@@ -3285,7 +3286,7 @@ int main() {
             function setIntro(state) {
                 const intro = document.getElementById("outputIntro");
                 if (!intro) return;
-                if (state === "ready") intro.innerHTML = `<div style="color:#4ec27a; font-weight:700; font-size:14px; margin-bottom:10px;">&#10003; Compiler ready</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> (Ctrl+Enter) to compile and run your code right here in your browser.<br>Errors are underlined as you type.</div>`;
+                if (state === "ready") intro.innerHTML = `<div style="color:#4ec27a; font-weight:700; font-size:14px; margin-bottom:10px;">&#10003; Compiler ready</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> (Ctrl+Enter) to compile and run your code right here in your browser.<span class="oc-gap"></span>Errors are underlined as you type.</div>`;
                 else if (state === "loading") { const h = document.getElementById("introHead"); if (h) h.textContent = "Loading compiler…"; }
                 else if (state === "failed") { const h = document.getElementById("introHead"); if (h) h.textContent = "Compiler failed to load"; }
             }
@@ -3479,14 +3480,14 @@ int main() {
                     abortToolchain("cancelled");
                     setPhase("idle");
                     updateProgressUI({ step: 0, percent: 0, text: "Download cancelled. Press Load compiler to retry." });
-                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Download cancelled.<br>Nothing was compiled or run.</span>`;
+                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Download cancelled.<span class="oc-gap"></span>Nothing was compiled or run.</span>`;
                     showToast("Download cancelled", "info");
                 } else if (phase === "compiling") {
                     abortToolchain("stopped");
                     clearNotice("compile-slow");
                     setPhase("idle");
                     updateProgressUI({ step: 0, percent: 0, text: "Compilation stopped" });
-                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Compilation stopped.<br>The compiler was shut down and reloads on the next Run (from the browser cache if it was stored).</span>`;
+                    el.outputConsole.innerHTML = `<span style="color:#fbbf24;">Compilation stopped.<span class="oc-gap"></span>The compiler was shut down and reloads on the next Run (from the browser cache if it was stored).</span>`;
                     showToast("Compilation stopped", "info");
                 } else if (phase === "running") {
                     endRun("Stopped by user", true);
@@ -3727,7 +3728,7 @@ int main() {
                     if (!ok) {
                         if (phase === "loading") setPhase("idle");
                         if (toolchain.lastError) {
-                            el.outputConsole.innerHTML = `<div style="color:#f85149;">The compiler could not be loaded, so nothing was compiled or run.<br>See the message at the top of the page.</div>`;
+                            el.outputConsole.innerHTML = `<div style="color:#f85149;">The compiler could not be loaded, so nothing was compiled or run.<span class="oc-gap"></span>See the message at the top of the page.</div>`;
                         }
                         return;
                     }
@@ -4557,7 +4558,7 @@ int main() {
                 el.stdinInput.dispatchEvent(new Event("input"));
                 stdinHist.reset();
                 el.execMetaBar.classList.add("hidden");
-                el.outputConsole.innerHTML = `<span style="color:#858585;">Problem ${escapeHtml(p.id)} loaded.<br><strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> runs your code with the Stdin tab.<br><strong style="color:#3fb950;">Run all tests</strong> checks every test.</span>`;
+                el.outputConsole.innerHTML = `<span style="color:#858585;">Problem ${escapeHtml(p.id)} loaded.<span class="oc-gap"></span><strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> runs your code with the Stdin tab.<span class="oc-gap"></span><strong style="color:#3fb950;">Run all tests</strong> checks every test.</span>`;
                 diagnostics = [];
                 checkState = "off";
                 handleCodeInput();
@@ -4605,7 +4606,7 @@ int main() {
                     $("stdinPresets").innerHTML = "";
                     const act = document.querySelector(".panel-tab.active");
                     if (act && act.dataset.panel === "tests") switchPanel("output");
-                    el.outputConsole.innerHTML = `<span style="color:#858585;">[C++ Studio] Studio mode.<br>Press <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> to compile and execute C++17 locally in your browser.</span>`;
+                    el.outputConsole.innerHTML = `<span style="color:#858585;">[C++ Studio] Studio mode.<span class="oc-gap"></span>Press <strong style="color:#3fb950;">Run (Ctrl+Enter)</strong> to compile and execute C++17 locally in your browser.</span>`;
                     el.execMetaBar.classList.add("hidden");
                     diagnostics = [];
                     checkState = "off";
