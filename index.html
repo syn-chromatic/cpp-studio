@@ -1246,6 +1246,9 @@
             body.explorer-open .explorer-handle svg { transform: rotate(180deg); }
         }
         .pp-bar { display: none; }
+        .topbar { border-bottom-color: transparent; }
+        .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; z-index: 2; pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(255,159,28,0.55) 20%, rgba(160,170,255,0.55) 80%, transparent); }
         .btn-backup { display: inline-flex; align-items: center; gap: 6px; background: rgba(160,170,255,0.12); border: 1px solid rgba(160,170,255,0.45); color: #c3c9ff; }
         .btn-backup:hover { background: rgba(160,170,255,0.24); color: #e0e3ff; }
         .bk-overlay { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
