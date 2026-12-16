@@ -1267,6 +1267,9 @@
         .bk-pv-name { font-size: 12.5px; font-weight: 600; color: #fff; word-break: break-all; }
         .bk-pv-name span { font-weight: 400; color: #a7abb3; }
         .bk-warn { margin: 10px 0 8px; padding-left: 18px; font-size: 12.5px; color: #f0c860; line-height: 1.5; }
+        .bk-overlay2 { z-index: 96; background: rgba(0,0,0,0.35); }
+        .bk-card2 { max-width: 400px; }
+        .bk-row-end { justify-content: flex-end; }
         .bk-err { margin: 10px 0 0; font-size: 12.5px; color: #ff7b72; }
         @media (max-width: 768px) { .btn-backup .lbl { display: none; } .topbar-right .btn-backup { flex: 0 0 auto; padding: 0 9px; } }
         .panel-tab { position: relative; }
@@ -4625,7 +4628,6 @@ int main() {
             function openBackup() {
                 const m = $("backupModal");
                 m.classList.remove("hidden");
-                $("bkPreview").innerHTML = "";
                 bkPending = null;
                 $("bkName").textContent = bkFileName();
                 const fill = () => { $("bkChips").innerHTML = bkSummary(collectBackup()).map((t) => `<span class="bk-chip">${escapeHtml(t)}</span>`).join(""); };
@@ -4642,12 +4644,27 @@ int main() {
                 setTimeout(() => URL.revokeObjectURL(url), 4000);
                 showToast("Backup downloaded", "success");
             }
+            function confirmImportPopup() {
+                let o = $("bkConfirm");
+                if (!o) {
+                    o = document.createElement("div");
+                    o.id = "bkConfirm"; o.className = "bk-overlay bk-overlay2 hidden";
+                    o.innerHTML = `<div class="bk-card bk-card2" role="alertdialog" aria-modal="true" aria-labelledby="bkcTitle"><div class="bk-head"><span id="bkcTitle">Import this backup?</span><button class="bk-x" title="Cancel" aria-label="Cancel">&times;</button></div><div id="bkcBody"></div></div>`;
+                    document.body.appendChild(o);
+                    o.addEventListener("click", (e) => { if (e.target === o || e.target.closest(".bk-x")) closeImportPopup(); });
+                }
+                o.classList.remove("hidden");
+                return $("bkcBody");
+            }
+            function closeImportPopup() { const o = $("bkConfirm"); if (o) o.classList.add("hidden"); bkPending = null; }
             async function previewImport(file) {
-                const pv = $("bkPreview");
+                const pv = confirmImportPopup();
+                pv.innerHTML = `<p class="bk-m">Reading ${escapeHtml(file.name)}&hellip;</p>`;
                 let b;
                 try { b = JSON.parse(await file.text()); } catch (_) { b = null; }
                 if (!b || b.app !== "cpp-studio" || typeof b.problems !== "object" || typeof b.studio !== "object") {
-                    pv.innerHTML = `<p class="bk-err">That file isn't a C++ Studio backup.</p>`;
+                    pv.innerHTML = `<p class="bk-err">That file isn't a C++ Studio backup.</p><div class="bk-row"><button id="bkCancelImport" class="bk-btn">OK</button></div>`;
+                    $("bkCancelImport").addEventListener("click", closeImportPopup);
                     return;
                 }
                 try { await ensureIndex(); } catch (_) {}
@@ -4674,13 +4691,14 @@ int main() {
                 if (unknown) lines.push(`${unknown} problem${unknown === 1 ? " is" : "s are"} no longer on the site (kept, but not shown)`);
                 const when = b.exportedAt ? new Date(b.exportedAt).toLocaleString() : "unknown date";
                 bkPending = b;
-                pv.innerHTML = `<div class="bk-pv"><div class="bk-pv-name">${escapeHtml(file.name)} <span>&middot; ${escapeHtml(when)}</span></div>
+                pv.innerHTML = `<div><div class="bk-pv-name">${escapeHtml(file.name)} <span>&middot; ${escapeHtml(when)}</span></div>
                     <div class="bk-chips">${bkSummary(b).map((t) => `<span class="bk-chip">${escapeHtml(t)}</span>`).join("")}</div>
                     ${lines.length ? `<ul class="bk-warn">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>` : `<p class="bk-m">Nothing here will be overwritten.</p>`}
                     <p class="bk-m">Items in the backup replace the ones here with the same name. Everything else stays.</p>
-                    <div class="bk-row"><button id="bkDoImport" class="bk-btn bk-warnbtn">Import</button><button id="bkCancelImport" class="bk-btn">Cancel</button></div></div>`;
+                    <div class="bk-row bk-row-end"><button id="bkCancelImport" class="bk-btn">Cancel</button><button id="bkDoImport" class="bk-btn bk-warnbtn">Import</button></div></div>`;
                 $("bkDoImport").addEventListener("click", applyImport);
-                $("bkCancelImport").addEventListener("click", () => { pv.innerHTML = ""; bkPending = null; });
+                $("bkCancelImport").addEventListener("click", closeImportPopup);
+                $("bkDoImport").focus();
             }
             function applyImport() {
                 const b = bkPending;
@@ -4716,6 +4734,7 @@ int main() {
                     if (v && v.code !== el.codeTextarea.value) { el.codeTextarea.value = v.code; codeHist.check(); handleCodeInput(); }
                     renderNav();
                 }
+                closeImportPopup();
                 closeBackup();
                 showToast(`Imported ${files.length} Studio file${files.length === 1 ? "" : "s"} and ${nCode} problem${nCode === 1 ? "" : "s"}`, "success");
             }
@@ -4732,11 +4751,16 @@ int main() {
                     <div class="bk-sec"><div class="bk-h">&#8679; Import</div>
                         <p class="bk-m">Choose a backup file. You'll see what's inside before anything changes.</p>
                         <div class="bk-row"><button id="bkChoose" class="bk-btn">Choose file&hellip;</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-                        <div id="bkPreview"></div></div>
+                        </div>
                 </div>`;
                 document.body.appendChild(m);
                 m.addEventListener("click", (e) => { if (e.target === m || e.target.closest(".bk-x")) closeBackup(); });
-                document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.classList.contains("hidden")) closeBackup(); });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key !== "Escape") return;
+                    const c = $("bkConfirm");
+                    if (c && !c.classList.contains("hidden")) closeImportPopup();
+                    else if (!m.classList.contains("hidden")) closeBackup();
+                });
                 $("bkExport").addEventListener("click", exportBackup);
                 $("bkChoose").addEventListener("click", () => $("bkFile").click());
                 $("bkFile").addEventListener("change", () => { const f = $("bkFile").files[0]; $("bkFile").value = ""; if (f) previewImport(f); });
