@@ -38,3 +38,5 @@ problems/
 
 1. Create `problems/labN/<id>/problem.json` and a `tests/` folder with `NN.in` / `NN.out` files.
 2. Add `{ "id": "<id>", "path": "labN/<id>", "io": "stdio", "tests": "original" }` to the lab in `index.json` (`io` and `tests` there only drive the markers on the problem map).
+
+- `hide_preset` (optional, on a test case): `true` hides it from the "Insert default input" buttons, used when its input is empty or identical to an example.

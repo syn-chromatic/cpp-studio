@@ -1,96 +1,98 @@
 {
- "id": "12",
- "lab": 2,
- "number": 12,
- "title": "Lab 2 – Problem 12",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 6",
-    "in": "tests/06.in",
-    "out": "tests/06.out",
-    "source": "original"
-   }
+  "id": "12",
+  "lab": 2,
+  "number": 12,
+  "title": "Lab 2 – Problem 12",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 6",
+        "in": "tests/06.in",
+        "out": "tests/06.out",
+        "source": "original"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given an array of n numbers check if all numbers are distinct"
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "array length n and array elements a_i (1 ≤ n ≤ 10, − 10^6 ≤ a_i ≤ 10^6)."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "output YES or NO"
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    }
+  ],
+  "examples": [
+    {
+      "input": "3\n-1 -2 6",
+      "output": "YES"
+    },
+    {
+      "input": "5\n5 3 1 5 3",
+      "output": "NO"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given an array of n numbers check if all numbers are distinct"
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "array length n and array elements a_i (1 ≤ n ≤ 10, − 10^6 ≤ a_i ≤ 10^6)."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "output YES or NO"
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  }
- ],
- "examples": [
-  {
-   "input": "3\n-1 -2 6",
-   "output": "YES"
-  },
-  {
-   "input": "5\n5 3 1 5 3",
-   "output": "NO"
-  }
- ]
 }

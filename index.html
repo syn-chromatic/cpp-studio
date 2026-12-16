@@ -1227,6 +1227,26 @@
             body.explorer-open .explorer-handle svg { transform: rotate(180deg); }
         }
         .pp-bar { display: none; }
+        @media (min-width: 769px) {
+            .panel-tab { position: relative; }
+            .panel-tab + .panel-tab:not(.row-start)::before { content: ""; position: absolute; left: 0; top: 18%; height: 64%; width: 1px; background: linear-gradient(transparent, rgba(255,255,255,0.13), transparent); pointer-events: none; }
+            .panel-tabs.wrapped { background: linear-gradient(var(--bg-sidebar) 0 30px, rgba(255,255,255,0.05) 30px 31px, #2a2a2c 31px); }
+        }
+        @media (min-width: 769px) and (max-width: 1280px) {
+            .panel-tabs { height: auto; min-height: 34px; }
+            .panel-tab-list { flex-wrap: wrap; height: auto; row-gap: 0; }
+            .panel-tab { height: 30px; padding: 0 6px !important; gap: 4px !important; letter-spacing: 0.2px; }
+            .panel-tabs { padding: 0 6px; }
+            .panel-tab-list { column-gap: 0; }
+            #clearStdinBtn { white-space: nowrap; }
+            .tab-actions > span, .kbd-hint { display: none; }
+            .statusbar, .statusbar * { white-space: nowrap; }
+            .statusbar { overflow: hidden; }
+        }
+        @media (min-width: 769px) and (max-width: 1100px) {
+            #runTestsBtn .long { display: none; }
+            #runTestsBtn .short { display: inline; }
+        }
         #panelOutput { position: relative; }
         #panelOutput .output-console { padding-top: 34px; }
         .out-clear { position: absolute; top: 5px; right: 12px; z-index: 5; padding: 3px 10px; border-radius: 6px; border: 1px solid #4a4d55; background: rgba(38,39,43,0.92); color: #b4b8c0; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -1414,7 +1434,7 @@
                         <span id="testsBadge" class="count-pill">0/0</span>
                     </button>
                     <button class="panel-tab" data-panel="stdin">
-                        <span id="stdinTabLabel">Stdin Input</span>
+                        <span id="stdinTabLabel">Stdin</span>
                         <span id="stdinBadge" class="count-pill hidden" style="background:#f59e0b; color:#111; font-weight:700;">In use</span>
                     </button>
                 </div>
@@ -1487,7 +1507,7 @@
             <div id="panelStdin" class="panel-view hidden">
                 <div class="stdin-wrapper">
                     <div style="display:flex; justify-content:space-between; align-items:center; color:#94a3b8; font-size:12px;">
-                        <span id="stdinLabel">STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:</span>
+                        <span id="stdinLabel">STDIN is passed to <code style="color:#9cdcfe;">std::cin</code>:</span>
                         <button id="clearStdinBtn" class="icon-btn">Clear Input</button>
                     </div>
                     <div id="stdinPresets" class="stdin-presets"></div>
@@ -2030,10 +2050,10 @@ int main() {
 #include <vector>
 
 int main() {
-    // Reads count followed by N integers from the 'Stdin Input' tab
+    // Reads count followed by N integers from the 'Stdin' tab
     int count = 0;
     if (!(std::cin >> count) || count <= 0) {
-        std::cout << "Provide count and numbers in the Stdin Input tab.\\n";
+        std::cout << "Provide count and numbers in the Stdin tab.\\n";
         return 0;
     }
 
@@ -3399,7 +3419,7 @@ int main() {
                 const nearBottom = el.outputConsole.scrollHeight - el.outputConsole.scrollTop - el.outputConsole.clientHeight < 40;
                 let html = "";
                 if (session.usesStdin) {
-                    const lbl = (document.getElementById("stdinTabLabel") || {}).textContent || "Stdin Input";
+                    const lbl = (document.getElementById("stdinTabLabel") || {}).textContent || "Stdin";
                     html += `<div style="color:#111; background:#f59e0b; padding:5px 10px; border-radius:5px; margin-bottom:10px; font-size:12px; font-weight:600; font-family:sans-serif;">Using ${escapeHtml(lbl)} (${session.stdinLines} line${session.stdinLines === 1 ? "" : "s"}) &middot; <a href="#" data-goto-stdin style="color:#111; text-decoration:underline;">Open it</a></div>`;
                 }
                 const warn = ((session.build.compileStderr || "").trim() + (session.stderr.trim() ? "\n" + session.stderr.trim() : "")).trim();
@@ -4176,13 +4196,13 @@ int main() {
             function renderStdinPresets() {
                 const p = currentProblem;
                 const isFile = p.io.type === "file";
-                $("stdinTabLabel").innerHTML = isFile ? 'in.txt<span class="lbl-in"> Input</span>' : 'Stdin<span class="lbl-in"> Input</span>';
+                $("stdinTabLabel").textContent = isFile ? "in.txt" : "Stdin";
                 $("stdinLabel").innerHTML = isFile
                     ? 'Contents of <code style="color:#9cdcfe;">in.txt</code> (your program reads this file; its <code style="color:#9cdcfe;">out.txt</code> is shown in Output):'
-                    : 'STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:';
-                const btns = p.examples.map((e, i) => `<button data-ex="${i}">Example ${i + 1}</button>`).join("") +
-                    p.tests.cases.filter((c) => c.source !== "example").slice(0, 12).map((c) => `<button data-case="${p.tests.cases.indexOf(c)}">${escapeHtml(c.name)}</button>`).join("");
-                $("stdinPresets").innerHTML = `<span>Insert default input:</span>${btns}`;
+                    : 'STDIN is passed to <code style="color:#9cdcfe;">std::cin</code>:';
+                const btns = p.examples.map((e, i) => (e.input || "").trim() ? `<button data-ex="${i}">Example ${i + 1}</button>` : "").join("") +
+                    p.tests.cases.filter((c) => c.source !== "example" && !c.hide_preset).slice(0, 12).map((c) => `<button data-case="${p.tests.cases.indexOf(c)}">${escapeHtml(c.name)}</button>`).join("");
+                $("stdinPresets").innerHTML = btns ? `<span>Insert default input:</span>${btns}` : `<span>This problem reads no input.</span>`;
             }
 
             function setStdin(text) {
@@ -4435,8 +4455,8 @@ int main() {
                     el.stdinInput.value = studioState.stdin;
                     el.stdinInput.dispatchEvent(new Event("input"));
                     stdinHist.reset();
-                    $("stdinTabLabel").innerHTML = 'Stdin<span class="lbl-in"> Input</span>';
-                    $("stdinLabel").innerHTML = 'STDIN INPUT is passed to <code style="color:#9cdcfe;">std::cin</code>:';
+                    $("stdinTabLabel").textContent = "Stdin";
+                    $("stdinLabel").innerHTML = 'STDIN is passed to <code style="color:#9cdcfe;">std::cin</code>:';
                     $("stdinPresets").innerHTML = "";
                     const act = document.querySelector(".panel-tab.active");
                     if (act && act.dataset.panel === "tests") switchPanel("output");
@@ -4551,6 +4571,18 @@ int main() {
                 explorer.querySelector(".explorer-body").addEventListener("click", (e) => {
                     if (e.target.closest(".file-item") && !e.target.closest("[data-del]")) document.body.classList.remove("explorer-open");
                 });
+                // panel tabs: mark the first tab of each row and whether the strip wrapped onto two rows
+                const tabList = document.querySelector(".panel-tab-list"), tabBar = document.querySelector(".panel-tabs");
+                const syncTabRows = () => {
+                    const tabs = [...tabList.querySelectorAll(".panel-tab")].filter((t) => t.offsetParent);
+                    let lastTop = null, rows = 0;
+                    tabs.forEach((t) => { const top = t.offsetTop; const start = lastTop === null || top > lastTop + 4; t.classList.toggle("row-start", start); if (start) rows++; lastTop = top; });
+                    tabBar.classList.toggle("wrapped", rows > 1);
+                };
+                if (window.ResizeObserver) new ResizeObserver(syncTabRows).observe(tabList);
+                window.addEventListener("resize", syncTabRows);
+                new MutationObserver(syncTabRows).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+                syncTabRows();
                 const pill = document.querySelector(".toolchain-pill");
                 const pop = document.createElement("div"); pop.className = "status-pop hidden"; document.body.appendChild(pop);
                 let popTimer = 0;

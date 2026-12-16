@@ -1,108 +1,110 @@
 {
- "id": "1.23",
- "lab": 1,
- "number": 23,
- "title": "Lab 1 – Problem 1.23",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 6",
-    "in": "tests/06.in",
-    "out": "tests/06.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 7",
-    "in": "tests/07.in",
-    "out": "tests/07.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 8",
-    "in": "tests/08.in",
-    "out": "tests/08.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 9",
-    "in": "tests/09.in",
-    "out": "tests/09.out",
-    "source": "original"
-   }
+  "id": "1.23",
+  "lab": 1,
+  "number": 23,
+  "title": "Lab 1 – Problem 1.23",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 6",
+        "in": "tests/06.in",
+        "out": "tests/06.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 7",
+        "in": "tests/07.in",
+        "out": "tests/07.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 8",
+        "in": "tests/08.in",
+        "out": "tests/08.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 9",
+        "in": "tests/09.in",
+        "out": "tests/09.out",
+        "source": "original"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given a number n check if its a prime."
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "(0 ≤ n ≤ 10^6)."
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    }
+  ],
+  "examples": [
+    {
+      "input": "17",
+      "output": "YES"
+    },
+    {
+      "input": "28",
+      "output": "NO"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given a number n check if its a prime."
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "(0 ≤ n ≤ 10^6)."
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  }
- ],
- "examples": [
-  {
-   "input": "17",
-   "output": "YES"
-  },
-  {
-   "input": "28",
-   "output": "NO"
-  }
- ]
 }

@@ -1,120 +1,122 @@
 {
- "id": "27",
- "lab": 2,
- "number": 27,
- "title": "Lab 2 – Problem 27",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 6",
-    "in": "tests/06.in",
-    "out": "tests/06.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 7",
-    "in": "tests/07.in",
-    "out": "tests/07.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 8",
-    "in": "tests/08.in",
-    "out": "tests/08.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 9",
-    "in": "tests/09.in",
-    "out": "tests/09.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 10",
-    "in": "tests/10.in",
-    "out": "tests/10.out",
-    "source": "original"
-   }
+  "id": "27",
+  "lab": 2,
+  "number": 27,
+  "title": "Lab 2 – Problem 27",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 6",
+        "in": "tests/06.in",
+        "out": "tests/06.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 7",
+        "in": "tests/07.in",
+        "out": "tests/07.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 8",
+        "in": "tests/08.in",
+        "out": "tests/08.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 9",
+        "in": "tests/09.in",
+        "out": "tests/09.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 10",
+        "in": "tests/10.in",
+        "out": "tests/10.out",
+        "source": "original"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Using a matrix you need to draw a diamond, for contour of the diamond use symbol \"O\", the rest of space should be filled with symbol \"-\""
+    },
+    {
+      "heading": "Формат входного файла"
+    },
+    {
+      "text": "Matrix size n (always odd)(1 ≤ n ≤ 101)."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "Print the diamond."
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    }
+  ],
+  "examples": [
+    {
+      "input": "3",
+      "output": "-O-\nO-O\n-O-"
+    },
+    {
+      "input": "11",
+      "output": "-----O-----\n----O-O----\n---O---O---\n--O-----O--\n-O-------O-\nO---------O\n-O-------O-\n--O-----O--\n---O---O---\n----O-O----\n-----O-----"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Using a matrix you need to draw a diamond, for contour of the diamond use symbol \"O\", the rest of space should be filled with symbol \"-\""
-  },
-  {
-   "heading": "Формат входного файла"
-  },
-  {
-   "text": "Matrix size n (always odd)(1 ≤ n ≤ 101)."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "Print the diamond."
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  }
- ],
- "examples": [
-  {
-   "input": "3",
-   "output": "-O-\nO-O\n-O-"
-  },
-  {
-   "input": "11",
-   "output": "-----O-----\n----O-O----\n---O---O---\n--O-----O--\n-O-------O-\nO---------O\n-O-------O-\n--O-----O--\n---O---O---\n----O-O----\n-----O-----"
-  }
- ]
 }

@@ -1,90 +1,92 @@
 {
- "id": "23",
- "lab": 2,
- "number": 23,
- "title": "Lab 2 – Problem 23",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "original"
-   }
+  "id": "23",
+  "lab": 2,
+  "number": 23,
+  "title": "Lab 2 – Problem 23",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "original"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given a matrix of size n×m find the average of the column which contains the smallest matrix element"
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "number of rows and columns in matrix n, m and matrix elements A_ij (1 ≤ N, M ≤ 10, − 10^6 ≤ A_ij ≤ 10^6)."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "output the answer with 2 digits after floating point"
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    }
+  ],
+  "examples": [
+    {
+      "input": "3 3\n1 2 3\n4 5 6\n7 8 9",
+      "output": "4.00"
+    },
+    {
+      "input": "3 4\n44 22 37 45\n74 51 71 16\n31 27 47 81",
+      "output": "47.33"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given a matrix of size n×m find the average of the column which contains the smallest matrix element"
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "number of rows and columns in matrix n, m and matrix elements A_ij (1 ≤ N, M ≤ 10, − 10^6 ≤ A_ij ≤ 10^6)."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "output the answer with 2 digits after floating point"
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  }
- ],
- "examples": [
-  {
-   "input": "3 3\n1 2 3\n4 5 6\n7 8 9",
-   "output": "4.00"
-  },
-  {
-   "input": "3 4\n44 22 37 45\n74 51 71 16\n31 27 47 81",
-   "output": "47.33"
-  }
- ]
 }

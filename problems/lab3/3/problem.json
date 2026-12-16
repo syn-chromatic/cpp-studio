@@ -1,75 +1,77 @@
 {
- "id": "3",
- "lab": 3,
- "number": 3,
- "title": "Lab 3 – Problem 3",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   }
+  "id": "3",
+  "lab": 3,
+  "number": 3,
+  "title": "Lab 3 – Problem 3",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original",
+        "hide_preset": true
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given the length of square diagonal L."
+    },
+    {
+      "text": "Write a function that finds the area of the square."
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "Integer in range [1;1000]."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "output the answer"
+    },
+    {
+      "heading": "Examples"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    }
+  ],
+  "examples": [
+    {
+      "input": "5",
+      "output": "12.5"
+    },
+    {
+      "input": "25.8",
+      "output": "332.82"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given the length of square diagonal L."
-  },
-  {
-   "text": "Write a function that finds the area of the square."
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "Integer in range [1;1000]."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "output the answer"
-  },
-  {
-   "heading": "Examples"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  }
- ],
- "examples": [
-  {
-   "input": "5",
-   "output": "12.5"
-  },
-  {
-   "input": "25.8",
-   "output": "332.82"
-  }
- ]
 }

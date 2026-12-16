@@ -1,71 +1,72 @@
 {
- "id": "2",
- "lab": 3,
- "number": 2,
- "title": "Lab 3 – Problem 2",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "original"
-   }
+  "id": "2",
+  "lab": 3,
+  "number": 2,
+  "title": "Lab 3 – Problem 2",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "original"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given 4 integers find their sum. You must use the function you implemented in the previous exercise."
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "Integers from range [1;10^6]."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "output the answer"
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    }
+  ],
+  "examples": [
+    {
+      "input": "1 10 100 1000",
+      "output": "1111"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given 4 integers find their sum. You must use the function you implemented in the previous exercise."
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "Integers from range [1;10^6]."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "output the answer"
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  }
- ],
- "examples": [
-  {
-   "input": "1 10 100 1000",
-   "output": "1111"
-  }
- ]
 }

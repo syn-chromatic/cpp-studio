@@ -1,59 +1,60 @@
 {
- "id": "1.21",
- "lab": 1,
- "number": 21,
- "title": "Lab 1 – Problem 1.21",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "original"
-   }
+  "id": "1.21",
+  "lab": 1,
+  "number": 21,
+  "title": "Lab 1 – Problem 1.21",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "original"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given a and b print squares of all numbers in interval [a, b]."
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    }
+  ],
+  "examples": [
+    {
+      "input": "2 5",
+      "output": "4\n9\n16\n25"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given a and b print squares of all numbers in interval [a, b]."
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  }
- ],
- "examples": [
-  {
-   "input": "2 5",
-   "output": "4\n9\n16\n25"
-  }
- ]
 }

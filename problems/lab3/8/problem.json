@@ -1,71 +1,72 @@
 {
- "id": "8",
- "lab": 3,
- "number": 8,
- "title": "Lab 3 – Problem 8",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "original",
-  "note": "",
-  "cases": [
-   {
-    "name": "Test 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "original"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "original"
-   }
+  "id": "8",
+  "lab": 3,
+  "number": 8,
+  "title": "Lab 3 – Problem 8",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "original",
+    "note": "",
+    "cases": [
+      {
+        "name": "Test 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "original",
+        "hide_preset": true
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "original"
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "original"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given a sequence of integers sort them in descending order. You must implement 3 functions: ReadSequence(...) SortSequence(...) PrintSequence(..) it is forbidden to use variables in global scope"
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "length of sequence (at most 10000 ), elements from range [0;10^6]."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "output the answer"
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    }
+  ],
+  "examples": [
+    {
+      "input": "3\n0 13 666",
+      "output": "666 13 0"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given a sequence of integers sort them in descending order. You must implement 3 functions: ReadSequence(...) SortSequence(...) PrintSequence(..) it is forbidden to use variables in global scope"
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "length of sequence (at most 10000 ), elements from range [0;10^6]."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "output the answer"
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  }
- ],
- "examples": [
-  {
-   "input": "3\n0 13 666",
-   "output": "666 13 0"
-  }
- ]
 }
