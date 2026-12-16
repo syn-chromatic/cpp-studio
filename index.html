@@ -1242,6 +1242,33 @@
             body.explorer-open .explorer-handle svg { transform: rotate(180deg); }
         }
         .pp-bar { display: none; }
+        .btn-backup { display: inline-flex; align-items: center; gap: 6px; background: rgba(160,170,255,0.12); border: 1px solid rgba(160,170,255,0.45); color: #c3c9ff; }
+        .btn-backup:hover { background: rgba(160,170,255,0.24); color: #e0e3ff; }
+        .bk-overlay { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .bk-overlay.hidden { display: none; }
+        .bk-card { width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; background: #26272b; border: 1px solid #44474f; border-radius: 12px; padding: 18px; color: #ddd; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
+        .bk-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+        .bk-x { background: transparent; border: 0; color: #9a9da5; font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+        .bk-x:hover { background: #33353a; color: #fff; }
+        .bk-m { font-size: 12.5px; color: #a7abb3; line-height: 1.5; margin: 0; }
+        .bk-m code { color: #9cdcfe; }
+        .bk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .bk-chip { font-size: 11px; background: #33353a; border-radius: 99px; padding: 3px 9px; color: #cfd2d8; }
+        .bk-sec { border: 1px solid #3a3c42; border-radius: 9px; padding: 12px; margin-top: 12px; }
+        .bk-h { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .bk-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .bk-btn { border-radius: 7px; padding: 7px 14px; font: 600 12.5px var(--font-sans); cursor: pointer; background: transparent; border: 1px solid #55585f; color: #ddd; }
+        .bk-btn:hover { background: #33353a; }
+        .bk-primary { background: rgba(160,170,255,0.16); border-color: rgba(160,170,255,0.5); color: #c3c9ff; }
+        .bk-primary:hover { background: rgba(160,170,255,0.28); }
+        .bk-warnbtn { background: rgba(255,159,60,0.16); border-color: rgba(255,159,60,0.55); color: #ffb36b; }
+        .bk-warnbtn:hover { background: rgba(255,159,60,0.3); }
+        .bk-pv { margin-top: 12px; padding-top: 12px; border-top: 1px solid #3a3c42; }
+        .bk-pv-name { font-size: 12.5px; font-weight: 600; color: #fff; word-break: break-all; }
+        .bk-pv-name span { font-weight: 400; color: #a7abb3; }
+        .bk-warn { margin: 10px 0 8px; padding-left: 18px; font-size: 12.5px; color: #f0c860; line-height: 1.5; }
+        .bk-err { margin: 10px 0 0; font-size: 12.5px; color: #ff7b72; }
+        @media (max-width: 768px) { .btn-backup .lbl { display: none; } .topbar-right .btn-backup { flex: 0 0 auto; padding: 0 9px; } }
         .panel-tab { position: relative; }
         .panel-tab + .panel-tab:not(.row-start)::before { content: ""; position: absolute; left: 0; top: 18%; height: 64%; width: 1px; background: linear-gradient(transparent, rgba(255,255,255,0.13), transparent); pointer-events: none; }
         @media (min-width: 769px) {
@@ -1354,6 +1381,7 @@
 
             <button id="downloadWasmBtn" class="btn btn-wasm" disabled title="Download compiled .wasm binary">.wasm</button>
             <button id="compileBtn" class="btn btn-compile" title="Compile C++17 to .wasm without running">Compile</button>
+            <button id="backupBtn" class="btn btn-backup" title="Back up or restore your code and progress"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="lbl">Backup</span></button>
             <button id="stopBtn" class="btn btn-stop hidden" title="Stop the current download, compile or program">Stop</button>
             <button id="runTestsBtn" class="btn btn-run" title="Compile once and run every test of this problem">&#9654; <span class="long">Run all tests</span><span class="short">Tests</span></button>
             <button id="runBtn" class="btn btn-run" title="Compile & run on this device (Ctrl+Enter)">&#9654; Run <span class="kbd-hint">(Ctrl+Enter)</span></button>
@@ -4141,7 +4169,20 @@ int main() {
 
             const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
             const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
-            const codeKey = (lab, id) => "cppstudio.code." + lab + "/" + id;
+            const PCODE = "cppstudio.pcode.";          // + problem uid -> {code, fp, t}
+            const PROG_KEY = "cppstudio.progress.v2";   // {uid: "solved" | "attempted"}
+            function fingerprint(p) { // changes when the statement, examples, I/O or limits change
+                const str = JSON.stringify([p.statement, p.examples, p.io, p.limits]);
+                let h = 0x811c9dc5;
+                for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+                return h.toString(36);
+            }
+            function getSavedCode(uid) { try { const v = JSON.parse(lsGet(PCODE + uid)); return v && typeof v.code === "string" ? v : null; } catch (_) { return null; } }
+            function uidOf(lab, id) {
+                const l = problemsIndex && problemsIndex.labs.find((x) => x.id === lab);
+                const e = l && l.problems.find((q) => q.id === id);
+                return e && e.uid ? e.uid : lab + "/" + id;
+            }
             const sup = (t) => String(t).replace(/\^(-?\d+)/g, (m, d) => d.split("").map((c) => SUPDIG[c] || c).join(""));
             const normLines = (t) => String(t).replace(/\r\n/g, "\n").split("\n").map((l) => l.replace(/[ \t\r]+$/, "")).join("\n").replace(/\n+$/, "");
 
@@ -4165,11 +4206,11 @@ int main() {
                 return "#include <iostream>\n\nint main() {\n    \n    return 0;\n}\n";
             }
 
-            function problemKey(lab, id) { return lab + "/" + id; }
+            function problemKey(lab, id) { return uidOf(lab, id); }
             function statusOf(lab, id) { return progress[problemKey(lab, id)] || "new"; }
-            function saveProgress() { lsSet("cppstudio.progress.v1", JSON.stringify(progress)); }
+            function saveProgress() { lsSet(PROG_KEY, JSON.stringify(progress)); }
             function saveProblemCode() {
-                if (currentProblem && appMode === "problems") lsSet(codeKey(currentProblem.lab, currentProblem.id), el.codeTextarea.value);
+                if (currentProblem && appMode === "problems") lsSet(PCODE + currentProblem.uid, JSON.stringify({ code: el.codeTextarea.value, fp: currentProblem._fp, t: Date.now() }));
             }
 
             // ---------- navigation ----------
@@ -4421,7 +4462,7 @@ int main() {
                 mine.finished = true;
                 setPhase("idle");
                 const passed = testResults.filter((r) => r.status === "pass").length;
-                const key = problemKey(p.lab, p.id);
+                const key = p.uid;
                 if (passed === testResults.length) progress[key] = "solved";
                 else if (progress[key] !== "solved") progress[key] = "attempted";
                 saveProgress();
@@ -4446,15 +4487,18 @@ int main() {
                 clearNotice("problems-load");
                 saveProblemCode();
                 p._base = PROBLEMS_BASE + entry.path + "/";
+                p.uid = p.uid || entry.uid || labEntry.id + "/" + entry.id;
+                p._fp = fingerprint(p);
                 p._cache = {};
                 currentProblem = p;
                 curLab = labEntry.id;
                 openTest = -1;
                 testResults = p.tests.cases.map(() => ({ status: "idle" }));
                 lsSet("cppstudio.last", labEntry.id + "/" + entry.id);
-                const saved = lsGet(codeKey(p.lab, p.id));
-                el.codeTextarea.value = saved !== null ? saved : starterFor(p);
-                codeHist.use("p:" + labEntry.id + "/" + entry.id);
+                const saved = getSavedCode(p.uid);
+                el.codeTextarea.value = saved ? saved.code : starterFor(p);
+                codeHist.use("p:" + p.uid);
+                if (saved && saved.fp && saved.fp !== p._fp) showToast("This problem was updated since your code was saved. Check the statement again.", "info");
                 el.stdinInput.value = "";
                 el.stdinInput.dispatchEvent(new Event("input"));
                 stdinHist.reset();
@@ -4475,7 +4519,7 @@ int main() {
                 if (phase === "running" || phase === "compiling" || (testRun && !testRun.finished)) { showToast("Stop the current run first", "info"); return; }
                 if (mode === "problems") {
                     if (!problemsIndex) {
-                        try { problemsIndex = await fetchJSON(PROBLEMS_BASE + "index.json"); }
+                        try { await ensureIndex(); }
                         catch (err) {
                             showNotice("problems-load", "error", `<strong>Problems mode is unavailable:</strong> ${escapeHtml(err.message)}`, [{ label: "Dismiss", fn: () => clearNotice("problems-load") }]);
                             return;
@@ -4517,8 +4561,191 @@ int main() {
                 lsSet("cppstudio.mode", mode);
             }
 
+            // ---------- problem index + one-time move of old saves (keyed by lab/number) to permanent uids ----------
+            async function ensureIndex() {
+                if (problemsIndex) return problemsIndex;
+                const idx = await fetchJSON(PROBLEMS_BASE + "index.json");
+                problemsIndex = idx;
+                let old = {};
+                try { old = JSON.parse(lsGet("cppstudio.progress.v1") || "{}") || {}; } catch (_) {}
+                idx.labs.forEach((l) => l.problems.forEach((e) => {
+                    if (!e.uid) return;
+                    const k = l.id + "/" + e.id;
+                    if (old[k] && !progress[e.uid]) progress[e.uid] = old[k];
+                    const oc = lsGet("cppstudio.code." + k);
+                    if (oc !== null) {
+                        if (lsGet(PCODE + e.uid) === null) lsSet(PCODE + e.uid, JSON.stringify({ code: oc, t: Date.now() }));
+                        try { localStorage.removeItem("cppstudio.code." + k); } catch (_) {}
+                    }
+                }));
+                if (Object.keys(old).length) { saveProgress(); try { localStorage.removeItem("cppstudio.progress.v1"); } catch (_) {} }
+                return idx;
+            }
+
+            // ---------- backup: export / import everything as one .json file ----------
+            const BK_NAME_RX = /^[A-Za-z0-9_.\-]{1,40}$/;
+            const RANK = { solved: 2, attempted: 1 };
+            function problemMeta() {
+                const m = {};
+                if (problemsIndex) problemsIndex.labs.forEach((l) => l.problems.forEach((e) => { if (e.uid) m[e.uid] = { lab: l.id, id: e.id, path: e.path, io: e.io }; }));
+                return m;
+            }
+            function studioSnapshot() {
+                const files = Object.assign({}, projectBuffers);
+                let active = activeFile;
+                if (appMode === "studio") files[activeFile] = el.codeTextarea.value;
+                else if (studioState) { files[studioState.file] = studioState.code; active = studioState.file; }
+                return { files, active };
+            }
+            function collectBackup() {
+                saveProblemCode();
+                const meta = problemMeta(), problems = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (!k || !k.startsWith(PCODE)) continue;
+                    const uid = k.slice(PCODE.length), v = getSavedCode(uid);
+                    if (v && meta[uid] && v.code === starterFor({ io: { type: meta[uid].io === "file" ? "file" : "stdio" } })) continue; // opened but never edited
+                    if (v) problems[uid] = { lab: meta[uid] ? meta[uid].lab : null, problem: meta[uid] ? meta[uid].id : null, code: v.code, fingerprint: v.fp || null, savedAt: v.t ? new Date(v.t).toISOString() : null };
+                }
+                Object.keys(progress).forEach((uid) => {
+                    if (!problems[uid]) problems[uid] = { lab: meta[uid] ? meta[uid].lab : null, problem: meta[uid] ? meta[uid].id : null };
+                    problems[uid].status = progress[uid];
+                });
+                return { app: "cpp-studio", format: 1, exportedAt: new Date().toISOString(), studio: studioSnapshot(), problems };
+            }
+            const bkFileName = () => "cpp-studio-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+            function bkSummary(b) {
+                const files = Object.keys((b.studio && b.studio.files) || {}).length;
+                const ps = Object.values(b.problems || {});
+                const withCode = ps.filter((x) => typeof x.code === "string").length, solved = ps.filter((x) => x.status === "solved").length;
+                const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+                return [pl(files, "Studio file"), pl(withCode, "problem") + " with code", solved + " solved"];
+            }
+            let bkPending = null;
+            function openBackup() {
+                const m = $("backupModal");
+                m.classList.remove("hidden");
+                $("bkPreview").innerHTML = "";
+                bkPending = null;
+                $("bkName").textContent = bkFileName();
+                const fill = () => { $("bkChips").innerHTML = bkSummary(collectBackup()).map((t) => `<span class="bk-chip">${escapeHtml(t)}</span>`).join(""); };
+                fill();
+                ensureIndex().then(fill, () => {});
+            }
+            const closeBackup = () => { $("backupModal").classList.add("hidden"); bkPending = null; };
+            function exportBackup() {
+                const data = JSON.stringify(collectBackup(), null, 1);
+                const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+                const a = document.createElement("a");
+                a.href = url; a.download = bkFileName();
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                showToast("Backup downloaded", "success");
+            }
+            async function previewImport(file) {
+                const pv = $("bkPreview");
+                let b;
+                try { b = JSON.parse(await file.text()); } catch (_) { b = null; }
+                if (!b || b.app !== "cpp-studio" || typeof b.problems !== "object" || typeof b.studio !== "object") {
+                    pv.innerHTML = `<p class="bk-err">That file isn't a C++ Studio backup.</p>`;
+                    return;
+                }
+                try { await ensureIndex(); } catch (_) {}
+                const meta = problemMeta(), cur = studioSnapshot();
+                const files = Object.keys((b.studio && b.studio.files) || {}).filter((n) => BK_NAME_RX.test(n) && typeof b.studio.files[n] === "string");
+                const replacedFiles = files.filter((n) => cur.files[n] !== undefined && cur.files[n] !== b.studio.files[n]).length;
+                const uids = Object.keys(b.problems).filter((u) => b.problems[u] && typeof b.problems[u] === "object");
+                let replacedCode = 0, unknown = 0;
+                const changedCheck = [];
+                uids.forEach((u) => {
+                    const x = b.problems[u];
+                    if (!meta[u]) unknown++;
+                    if (typeof x.code === "string") {
+                        const here = getSavedCode(u);
+                        if (here && here.code !== x.code) replacedCode++;
+                        if (x.fingerprint && meta[u]) changedCheck.push(fetchJSON(PROBLEMS_BASE + meta[u].path + "/problem.json").then((p) => fingerprint(p) !== x.fingerprint, () => false));
+                    }
+                });
+                const updated = (await Promise.all(changedCheck)).filter(Boolean).length;
+                const lines = [];
+                if (replacedFiles) lines.push(`${replacedFiles} Studio file${replacedFiles === 1 ? "" : "s"} here will be replaced by the backup's version`);
+                if (replacedCode) lines.push(`${replacedCode} problem${replacedCode === 1 ? "" : "s"} here ha${replacedCode === 1 ? "s" : "ve"} different code that will be replaced`);
+                if (updated) lines.push(`${updated} problem${updated === 1 ? " was" : "s were"} updated on the site since this backup was made`);
+                if (unknown) lines.push(`${unknown} problem${unknown === 1 ? " is" : "s are"} no longer on the site (kept, but not shown)`);
+                const when = b.exportedAt ? new Date(b.exportedAt).toLocaleString() : "unknown date";
+                bkPending = b;
+                pv.innerHTML = `<div class="bk-pv"><div class="bk-pv-name">${escapeHtml(file.name)} <span>&middot; ${escapeHtml(when)}</span></div>
+                    <div class="bk-chips">${bkSummary(b).map((t) => `<span class="bk-chip">${escapeHtml(t)}</span>`).join("")}</div>
+                    ${lines.length ? `<ul class="bk-warn">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>` : `<p class="bk-m">Nothing here will be overwritten.</p>`}
+                    <p class="bk-m">Items in the backup replace the ones here with the same name. Everything else stays.</p>
+                    <div class="bk-row"><button id="bkDoImport" class="bk-btn bk-warnbtn">Import</button><button id="bkCancelImport" class="bk-btn">Cancel</button></div></div>`;
+                $("bkDoImport").addEventListener("click", applyImport);
+                $("bkCancelImport").addEventListener("click", () => { pv.innerHTML = ""; bkPending = null; });
+            }
+            function applyImport() {
+                const b = bkPending;
+                if (!b) return;
+                // Studio files: the backup's version wins; other files here are kept
+                const files = Object.keys(b.studio.files || {}).filter((n) => BK_NAME_RX.test(n) && typeof b.studio.files[n] === "string");
+                if (appMode === "studio") projectBuffers[activeFile] = el.codeTextarea.value;
+                else if (studioState) projectBuffers[studioState.file] = studioState.code;
+                files.forEach((n) => { projectBuffers[n] = b.studio.files[n]; if (codeHist && !(appMode === "studio" && n === activeFile)) codeHist.drop(n); });
+                if (appMode === "studio") {
+                    if (files.includes(activeFile)) { el.codeTextarea.value = projectBuffers[activeFile]; codeHist.check(); handleCodeInput(); }
+                    renderExplorer();
+                    saveStudio();
+                } else {
+                    if (studioState && files.includes(studioState.file)) studioState.code = projectBuffers[studioState.file];
+                    renderExplorer();
+                    lsSet(STUDIO_KEY, JSON.stringify({ files: projectBuffers, active: studioState ? studioState.file : activeFile }));
+                }
+                // Problems: the backup's code wins; progress keeps the better of the two (solved beats attempted)
+                let nCode = 0;
+                Object.keys(b.problems).forEach((u) => {
+                    const x = b.problems[u];
+                    if (!x || typeof x !== "object") return;
+                    if (typeof x.code === "string") {
+                        lsSet(PCODE + u, JSON.stringify({ code: x.code, fp: x.fingerprint || null, t: x.savedAt ? Date.parse(x.savedAt) || Date.now() : Date.now() }));
+                        nCode++;
+                    }
+                    if (RANK[x.status] && (RANK[x.status] || 0) > (RANK[progress[u]] || 0)) progress[u] = x.status;
+                });
+                saveProgress();
+                if (appMode === "problems" && currentProblem) {
+                    const v = getSavedCode(currentProblem.uid);
+                    if (v && v.code !== el.codeTextarea.value) { el.codeTextarea.value = v.code; codeHist.check(); handleCodeInput(); }
+                    renderNav();
+                }
+                closeBackup();
+                showToast(`Imported ${files.length} Studio file${files.length === 1 ? "" : "s"} and ${nCode} problem${nCode === 1 ? "" : "s"}`, "success");
+            }
+            function initBackup() {
+                const m = document.createElement("div");
+                m.id = "backupModal"; m.className = "bk-overlay hidden";
+                m.innerHTML = `<div class="bk-card" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+                    <div class="bk-head"><span id="bkTitle">Backup your work</span><button class="bk-x" title="Close" aria-label="Close">&times;</button></div>
+                    <p class="bk-m">Your code and progress are saved only in this browser. Download a backup to keep it safe or to move it to another device.</p>
+                    <div class="bk-chips" id="bkChips"></div>
+                    <div class="bk-sec"><div class="bk-h">&#8681; Export</div>
+                        <p class="bk-m">Downloads <code id="bkName"></code>: your Studio files, your code for every problem, and which problems you solved.</p>
+                        <div class="bk-row"><button id="bkExport" class="bk-btn bk-primary">Download backup</button></div></div>
+                    <div class="bk-sec"><div class="bk-h">&#8679; Import</div>
+                        <p class="bk-m">Choose a backup file. You'll see what's inside before anything changes.</p>
+                        <div class="bk-row"><button id="bkChoose" class="bk-btn">Choose file&hellip;</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+                        <div id="bkPreview"></div></div>
+                </div>`;
+                document.body.appendChild(m);
+                m.addEventListener("click", (e) => { if (e.target === m || e.target.closest(".bk-x")) closeBackup(); });
+                document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.classList.contains("hidden")) closeBackup(); });
+                $("bkExport").addEventListener("click", exportBackup);
+                $("bkChoose").addEventListener("click", () => $("bkFile").click());
+                $("bkFile").addEventListener("change", () => { const f = $("bkFile").files[0]; $("bkFile").value = ""; if (f) previewImport(f); });
+                $("backupBtn").addEventListener("click", openBackup);
+            }
+
             function initProblems() {
-                try { progress = JSON.parse(lsGet("cppstudio.progress.v1") || "{}") || {}; } catch (_) { progress = {}; }
+                try { progress = JSON.parse(lsGet(PROG_KEY) || "{}") || {}; } catch (_) { progress = {}; }
+                initBackup();
                 $("modeStudio").addEventListener("click", () => setMode("studio"));
                 $("modeProblems").addEventListener("click", () => setMode("problems"));
                 $("runTestsBtn").addEventListener("click", runAllTests);
