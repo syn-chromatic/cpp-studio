@@ -418,7 +418,7 @@
         /* Center Code Editor Pane */
         .editor-pane {
             width: 54%;
-            min-width: 240px;
+            min-width: 180px;
             height: 100%;
             display: flex;
             flex-direction: column;
@@ -437,6 +437,21 @@
             user-select: none;
         }
 
+        .editor-pane { container-type: inline-size; }
+        .active-tab { white-space: nowrap; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+        #activeTabTitle { overflow: hidden; text-overflow: ellipsis; }
+        .tab-actions { flex: 0 0 auto; }
+        @container (max-width: 470px) {
+            .tab-actions > span { display: none; }
+            .act-btn { padding: 0 8px; }
+            .act-btn .act-lbl { display: none; }
+        }
+        @container (max-width: 300px) {
+            .active-tab > span:first-child { display: none; }
+            .active-tab { padding: 0 8px; }
+            .tab-actions { gap: 4px; }
+            .act-btn { padding: 0 6px; }
+        }
         .active-tab {
             height: 100%;
             background-color: var(--bg-tab-active);
@@ -1227,17 +1242,23 @@
             body.explorer-open .explorer-handle svg { transform: rotate(180deg); }
         }
         .pp-bar { display: none; }
+        .panel-tab { position: relative; }
+        .panel-tab + .panel-tab:not(.row-start)::before { content: ""; position: absolute; left: 0; top: 18%; height: 64%; width: 1px; background: linear-gradient(transparent, rgba(255,255,255,0.13), transparent); pointer-events: none; }
         @media (min-width: 769px) {
-            .panel-tab { position: relative; }
             .panel-tab + .panel-tab:not(.row-start)::before { content: ""; position: absolute; left: 0; top: 18%; height: 64%; width: 1px; background: linear-gradient(transparent, rgba(255,255,255,0.13), transparent); pointer-events: none; }
-            .panel-tabs.wrapped { background: linear-gradient(var(--bg-sidebar) 0 30px, rgba(255,255,255,0.05) 30px 31px, #2a2a2c 31px); }
+            .panel-tabs.wrapped { background: linear-gradient(var(--bg-sidebar) 0 30px, rgba(255,255,255,0.05) 30px 31px, #2a2a2c 31px) !important; }
+        }
+        @media (min-width: 769px) {
+            .panel-tabs { height: auto; min-height: 34px; }
+            .panel-tab-list { flex-wrap: wrap; height: auto; row-gap: 0; min-width: 0; flex: 1 1 auto; }
+            .panel-tab { height: 32px; }
+            .panel-tabs.wrapped .panel-tab { height: 30px; padding: 0 6px !important; gap: 4px !important; letter-spacing: 0.2px; }
+            .panel-tabs.wrapped { padding: 0 6px; }
+            .terminal-pane { min-width: 262px; }
         }
         @media (min-width: 769px) and (max-width: 1280px) {
-            .panel-tabs { height: auto; min-height: 34px; }
-            .panel-tab-list { flex-wrap: wrap; height: auto; row-gap: 0; }
-            .panel-tab { height: 30px; padding: 0 6px !important; gap: 4px !important; letter-spacing: 0.2px; }
+            .panel-tab { padding: 0 6px !important; gap: 4px !important; }
             .panel-tabs { padding: 0 6px; }
-            .panel-tab-list { column-gap: 0; }
             #clearStdinBtn { white-space: nowrap; }
             .tab-actions > span, .kbd-hint { display: none; }
             .statusbar, .statusbar * { white-space: nowrap; }
@@ -1281,7 +1302,7 @@
             .terminal-pane.collapsed { height: 34px; }
             .resizer { width: 100%; height: 18px; position: relative; background: #232838; border-top: 1px solid #343b52; border-bottom: 1px solid #343b52; cursor: row-resize; }
             .resizer::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 4px; margin: -2px 0 0 -23px; border-radius: 2px; background: #6f7aa8; }
-            body.mode-problems .problem-pane { flex: 0 0 auto; height: var(--pp-h, 20dvh); max-height: none; }
+            body.mode-problems .problem-pane { flex: 0 0 auto; width: 100%; height: var(--pp-h, 20dvh); max-height: none; border-right: 0; }
             body.mode-problems .problem-pane.collapsed { display: none; }
             body.mode-problems .pp-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; height: 30px; padding: 0 12px; background: #232838; border-top: 1px solid #343b52; border-bottom: 1px solid #343b52; font-size: 12px; font-weight: 700; color: #e4e4e7; touch-action: none; position: relative; user-select: none; }
             .pp-grip { position: absolute; left: 50%; top: 50%; width: 46px; height: 4px; margin: -2px 0 0 -23px; border-radius: 2px; background: #6f7aa8; }
@@ -1301,8 +1322,11 @@
             .problem-grid { flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding-bottom: 2px; scrollbar-width: none; }
             .problem-grid::-webkit-scrollbar { display: none; }
             .pcell { flex: 0 0 auto; min-width: 38px; height: 30px; padding: 0 6px; }
-            .problem-pane { flex: 0 0 auto; width: 100%; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--border-color); }
             .pn-legend { margin-left: 0; }
+        }
+        @media (min-width: 769px) and (max-width: 1100px) {
+            body.mode-problems .problem-pane { flex: 0 0 29%; min-width: 0; }
+            body.mode-problems .editor-pane { min-width: 0; }
         }
     </style>
 </head>
@@ -1396,9 +1420,9 @@
                 </div>
                 <div class="tab-actions">
                     <span>Ctrl+Space IntelliSense</span>
-                    <button id="formatBtn" class="act-btn act-format" title="Auto-format the code"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 6h18M3 12h12M3 18h18"/></svg>Format</button>
-                    <button id="copyBtn" class="act-btn act-copy" title="Copy the code"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button>
-                    <button id="resetBtn" class="act-btn act-reset" title="Reset this file"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+                    <button id="formatBtn" class="act-btn act-format" title="Auto-format the code"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 6h18M3 12h12M3 18h18"/></svg><span class="act-lbl">Format</span></button>
+                    <button id="copyBtn" class="act-btn act-copy" title="Copy the code"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span class="act-lbl">Copy</span></button>
+                    <button id="resetBtn" class="act-btn act-reset" title="Reset this file"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="act-lbl">Reset</span></button>
                 </div>
             </div>
 
@@ -4033,8 +4057,11 @@ int main() {
                     if (!dragging) return;
                     const rect = workspace.getBoundingClientRect();
                     if (window.innerWidth > 768) {
-                        const pct = Math.min(76, Math.max(25, ((e.clientX - rect.left) / rect.width) * 100));
-                        editorPane.style.width = pct + "%";
+                        // width measured from the editor's own left edge (the problem statement may sit left of it);
+                        // keep at least 180 px for the editor and 262 px for the output pane (tabs fit on two rows)
+                        const er = editorPane.getBoundingClientRect();
+                        const px = Math.min(rect.right - er.left - 262, Math.max(180, e.clientX - er.left));
+                        editorPane.style.width = (px / rect.width) * 100 + "%";
                     } else {
                         const pct = Math.min(76, Math.max(25, ((e.clientY - rect.top) / rect.height) * 100));
                         editorPane.style.height = pct + "%";
