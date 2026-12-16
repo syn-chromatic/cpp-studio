@@ -1139,7 +1139,7 @@
         }
 
         /* ===== Problems mode ===== */
-        .mode-switch { position: relative; display: inline-flex; gap: 3px; padding: 3px; background: #2a2118; border: 1.5px solid #ff9f1c; border-radius: 9px; margin-left: 16px; box-shadow: 0 0 0 3px rgba(255,159,28,0.14); }
+        .mode-switch { position: relative; display: inline-flex; gap: 3px; padding: 3px; background: #2a2118; border: 1px solid rgba(255,159,28,0.55); border-radius: 9px; margin-left: 16px; }
         .mode-btn { background: transparent; border: 0; border-radius: 6px; color: #ffcf8a; font-size: 13px; font-weight: 700; padding: 0 16px; min-height: 30px; cursor: pointer; }
         .mode-btn:hover { background: rgba(255,159,28,0.18); color: #fff; }
         .mode-btn.active { background: #ff9f1c; color: #1a1205; cursor: default; }
@@ -1509,7 +1509,7 @@
             <div id="panelOutput" class="panel-view">
                 <button id="clearOutputBtn" class="out-clear" title="Clear the output">Clear</button>
                 <!-- Console Output -->
-                <div id="outputConsole" class="output-console"><div style="color:#d4d4d4; font-weight:700; font-size:14px; margin-bottom:10px;">Compiler not loaded yet</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> to download it (about 99 MB, only once).<br>After that, code runs right here in your browser and errors are underlined as you type.</div></div>
+                <div id="outputConsole" class="output-console"><div id="outputIntro"><div id="introHead" style="color:#d4d4d4; font-weight:700; font-size:14px; margin-bottom:10px;">Compiler not loaded yet</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> to download it (about 99 MB, only once).<br>After that, code runs right here in your browser and errors are underlined as you type.</div></div></div>
             </div>
 
             <!-- BUILD TAB -->
@@ -3209,6 +3209,7 @@ int main() {
                 killToolchainWorker();
                 toolchain.state = "failed";
                 toolchain.lastError = message;
+                setIntro("failed");
                 updateProgressUI({ step: 1, percent: 100, text: "Could not load the compiler", state: "error" });
                 showNotice("load-failed", "error",
                     `<strong>The compiler could not be loaded.</strong> ${escapeHtml(describeLoadError(message))}<br><span class="notice-detail">Technical detail: ${escapeHtml(message)}</span>`,
@@ -3261,6 +3262,7 @@ int main() {
                 } else if (m.type === "loaded") {
                     toolchain.state = "ready";
                     toolchain.lastError = null;
+                    setIntro("ready");
                     if (IS_MOBILE) mobileOkSet(true);
                     clearNotice("load-failed");
                     updateProgressUI({ step: 2, percent: 100, text: "Compiler loaded and ready", state: "done" });
@@ -3279,7 +3281,17 @@ int main() {
                 }
             }
 
+            // keep the welcome text in Output in step with the compiler (only while it is still showing)
+            function setIntro(state) {
+                const intro = document.getElementById("outputIntro");
+                if (!intro) return;
+                if (state === "ready") intro.innerHTML = `<div style="color:#4ec27a; font-weight:700; font-size:14px; margin-bottom:10px;">&#10003; Compiler ready</div><div style="color:#9a9a9a; line-height:1.7;">Press <strong style="color:#3fb950;">Run</strong> (Ctrl+Enter) to compile and run your code right here in your browser.<br>Errors are underlined as you type.</div>`;
+                else if (state === "loading") { const h = document.getElementById("introHead"); if (h) h.textContent = "Loading compiler…"; }
+                else if (state === "failed") { const h = document.getElementById("introHead"); if (h) h.textContent = "Compiler failed to load"; }
+            }
+
             function startToolchainLoad() {
+                setIntro("loading");
                 toolchain.loadPromise = new Promise((resolve) => {
                     toolchain.resolveLoad = resolve;
                     toolchain.state = "loading";
