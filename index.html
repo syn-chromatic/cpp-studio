@@ -472,6 +472,12 @@
         #bldBarFill { height: 100%; width: 0; background: #38bdf8; transition: width .25s; }
         .bld-toggle { display: block; margin-top: 14px; background: none; border: 0; padding: 0; color: #6f9ee8; font: 12px var(--font-sans); cursor: pointer; }
         .bld-toggle:hover { color: #9cc0ff; }
+        .bld-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
+        .bld-toggle { line-height: 16px; }
+        .bld-toggle > span { display: block; }
+        .bld-chev { display: block; flex: 0 0 auto; transition: transform .15s; }
+        .bld-chev { transform: translateY(-1.5px); }
+        .bld-toggle.open .bld-chev { transform: translateY(-1px) rotate(90deg); }
         .bld-details.hidden { display: none; }
         .bld-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 11.5px; color: #aaa; }
         .bld-steps span b { font-weight: 400; margin-right: 5px; }
@@ -1549,7 +1555,7 @@
                         <div class="bld-txt"><div id="bldTitle" class="bld-title"></div><div id="bldSub" class="bld-sub"></div></div>
                     </div>
                     <div id="bldBar" class="bld-bar hidden"><div id="bldBarFill"></div></div>
-                    <button id="bldToggle" class="bld-toggle" type="button">&#9656; Details</button>
+                    <button id="bldToggle" class="bld-toggle" type="button"><svg class="bld-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>Details</span></button>
                     <div id="bldDetails" class="bld-details hidden">
                         <div id="bldSteps" class="bld-steps"></div>
                         <div id="bldTags" class="bld-tags"></div>
@@ -4020,7 +4026,7 @@ int main() {
                 codeHist = makeHistory(el.codeTextarea, () => handleCodeInput());
                 // compact Build tab: follow every change of the exec meta strip, remember Details open/closed
                 new MutationObserver(() => syncBuild()).observe(el.execMetaBar, { subtree: true, childList: true, characterData: true, attributes: true });
-                const bldOpen = (on) => { $("bldDetails").classList.toggle("hidden", !on); $("bldToggle").innerHTML = (on ? "&#9662;" : "&#9656;") + " Details"; try { localStorage.setItem("cppstudio.buildDetails", on ? "1" : "0"); } catch (_) {} };
+                const bldOpen = (on) => { $("bldDetails").classList.toggle("hidden", !on); $("bldToggle").classList.toggle("open", on); try { localStorage.setItem("cppstudio.buildDetails", on ? "1" : "0"); } catch (_) {} };
                 $("bldToggle").addEventListener("click", () => bldOpen($("bldDetails").classList.contains("hidden")));
                 bldOpen((() => { try { return localStorage.getItem("cppstudio.buildDetails") === "1"; } catch (_) { return false; } })());
                 syncBuild();
