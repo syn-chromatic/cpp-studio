@@ -1,117 +1,118 @@
 {
- "id": "25",
- "lab": 3,
- "number": 25,
- "title": "Lab 3 – Problem 25",
- "io": {
-  "type": "file",
-  "input": "in.txt",
-  "output": "out.txt"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "generated",
-  "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
-  "cases": [
-   {
-    "name": "Example 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "example"
-   },
-   {
-    "name": "Example 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "example"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 6",
-    "in": "tests/06.in",
-    "out": "tests/06.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 7",
-    "in": "tests/07.in",
-    "out": "tests/07.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 8",
-    "in": "tests/08.in",
-    "out": "tests/08.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 9",
-    "in": "tests/09.in",
-    "out": "tests/09.out",
-    "source": "generated"
-   }
+  "uid": "p-o5ppc92",
+  "id": "25",
+  "lab": 3,
+  "number": 25,
+  "title": "Lab 3 – Problem 25",
+  "io": {
+    "type": "file",
+    "input": "in.txt",
+    "output": "out.txt"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "generated",
+    "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
+    "cases": [
+      {
+        "name": "Example 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "example"
+      },
+      {
+        "name": "Example 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "example"
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 6",
+        "in": "tests/06.in",
+        "out": "tests/06.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 7",
+        "in": "tests/07.in",
+        "out": "tests/07.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 8",
+        "in": "tests/08.in",
+        "out": "tests/08.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 9",
+        "in": "tests/09.in",
+        "out": "tests/09.out",
+        "source": "generated"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given an integer rotate it counter-clockwise. You must use a recursive function"
+    },
+    {
+      "picture": "picture.png"
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "Integer n (0 ≤ n ≤ 10^9)."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "output the answer"
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    }
+  ],
+  "examples": [
+    {
+      "input": "123456",
+      "output": "6\n5\n4\n3\n2\n1"
+    },
+    {
+      "input": "4545",
+      "output": "5\n4\n5\n4"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given an integer rotate it counter-clockwise. You must use a recursive function"
-  },
-  {
-   "picture": "picture.png"
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "Integer n (0 ≤ n ≤ 10^9)."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "output the answer"
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  }
- ],
- "examples": [
-  {
-   "input": "123456",
-   "output": "6\n5\n4\n3\n2\n1"
-  },
-  {
-   "input": "4545",
-   "output": "5\n4\n5\n4"
-  }
- ]
 }

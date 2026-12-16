@@ -40,3 +40,12 @@ problems/
 2. Add `{ "id": "<id>", "path": "labN/<id>", "io": "stdio", "tests": "original" }` to the lab in `index.json` (`io` and `tests` there only drive the markers on the problem map).
 
 - `hide_preset` (optional, on a test case): `true` hides it from the "Insert default input" buttons, used when its input is empty or identical to an example.
+
+## Problem IDs (`uid`) — read before editing
+
+Every problem has a permanent `uid` (for example `p-3kq9x0a`). Saved code, solved/attempted progress and backup files are all keyed to it, **not** to the lab or problem number. So:
+
+- **Never change or reuse a `uid`.** You can rename a problem, renumber it, move it to another lab or edit its statement freely; students keep their code as long as the `uid` stays the same.
+- The `uid` appears twice and the two must match: in the problem's `problem.json`, and in its entry in `problems/index.json`.
+- A **new** problem needs a new unique `uid`: any letters, digits and `-` that no other problem uses (e.g. `p-lab4-01`).
+- If you edit a problem's statement, examples, input/output or limits, students who import an older backup are told that the problem was updated since they saved their code.

@@ -1,562 +1,652 @@
 {
- "labs": [
-  {
-   "id": 1,
-   "title": "Lab 1",
-   "problems": [
+  "labs": [
     {
-     "id": "1.0",
-     "path": "lab1/1.0",
-     "io": "stdio",
-     "tests": "original"
+      "id": 1,
+      "title": "Lab 1",
+      "problems": [
+        {
+          "id": "1.0",
+          "uid": "p-12lbqgi",
+          "path": "lab1/1.0",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.1",
+          "uid": "p-lqo3fjj",
+          "path": "lab1/1.1",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.2",
+          "uid": "p-82chozj",
+          "path": "lab1/1.2",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.3",
+          "uid": "p-u6i2xcv",
+          "path": "lab1/1.3",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.4",
+          "uid": "p-qa4coo5",
+          "path": "lab1/1.4",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.5",
+          "uid": "p-il4hokt",
+          "path": "lab1/1.5",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.6",
+          "uid": "p-v935zoa",
+          "path": "lab1/1.6",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.7",
+          "uid": "p-14rf50g",
+          "path": "lab1/1.7",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.8",
+          "uid": "p-8onbi0q",
+          "path": "lab1/1.8",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.9",
+          "uid": "p-7hbuadv",
+          "path": "lab1/1.9",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.10",
+          "uid": "p-mma54qz",
+          "path": "lab1/1.10",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.11",
+          "uid": "p-xu1vccc",
+          "path": "lab1/1.11",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.12",
+          "uid": "p-zuci58y",
+          "path": "lab1/1.12",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.13",
+          "uid": "p-t9vlot9",
+          "path": "lab1/1.13",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.14",
+          "uid": "p-guoqu1v",
+          "path": "lab1/1.14",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.15",
+          "uid": "p-yftw79t",
+          "path": "lab1/1.15",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.16",
+          "uid": "p-wu6f4jc",
+          "path": "lab1/1.16",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.17",
+          "uid": "p-xzzz8zr",
+          "path": "lab1/1.17",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.18",
+          "uid": "p-9m5iiuk",
+          "path": "lab1/1.18",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.19",
+          "uid": "p-1ghvr7o",
+          "path": "lab1/1.19",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.20",
+          "uid": "p-kejfg2z",
+          "path": "lab1/1.20",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.21",
+          "uid": "p-izk54p2",
+          "path": "lab1/1.21",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.22",
+          "uid": "p-2vrzanb",
+          "path": "lab1/1.22",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.23",
+          "uid": "p-jfmlc5n",
+          "path": "lab1/1.23",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.24",
+          "uid": "p-a380gij",
+          "path": "lab1/1.24",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.25",
+          "uid": "p-5proclo",
+          "path": "lab1/1.25",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.26",
+          "uid": "p-5kivnyf",
+          "path": "lab1/1.26",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.27",
+          "uid": "p-p5c2c3i",
+          "path": "lab1/1.27",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.28",
+          "uid": "p-ggoyn8j",
+          "path": "lab1/1.28",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "1.29",
+          "uid": "p-b4p6qxn",
+          "path": "lab1/1.29",
+          "io": "stdio",
+          "tests": "original"
+        }
+      ]
     },
     {
-     "id": "1.1",
-     "path": "lab1/1.1",
-     "io": "stdio",
-     "tests": "original"
+      "id": 2,
+      "title": "Lab 2",
+      "problems": [
+        {
+          "id": "1",
+          "uid": "p-la3ingw",
+          "path": "lab2/1",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "2",
+          "uid": "p-id9wb3w",
+          "path": "lab2/2",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "3",
+          "uid": "p-azus5uw",
+          "path": "lab2/3",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "4",
+          "uid": "p-okd908u",
+          "path": "lab2/4",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "5",
+          "uid": "p-5lo6em9",
+          "path": "lab2/5",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "6",
+          "uid": "p-1zjb850",
+          "path": "lab2/6",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "7",
+          "uid": "p-0onhd8d",
+          "path": "lab2/7",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "8",
+          "uid": "p-g3p9aox",
+          "path": "lab2/8",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "9",
+          "uid": "p-jddemxc",
+          "path": "lab2/9",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "10",
+          "uid": "p-u03kicq",
+          "path": "lab2/10",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "11",
+          "uid": "p-5030dl3",
+          "path": "lab2/11",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "12",
+          "uid": "p-b9tzuhj",
+          "path": "lab2/12",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "13",
+          "uid": "p-2b112za",
+          "path": "lab2/13",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "14",
+          "uid": "p-bchlb18",
+          "path": "lab2/14",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "15",
+          "uid": "p-jlbz58n",
+          "path": "lab2/15",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "16",
+          "uid": "p-jdo8qxx",
+          "path": "lab2/16",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "17",
+          "uid": "p-5vhpngp",
+          "path": "lab2/17",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "18",
+          "uid": "p-heo5td5",
+          "path": "lab2/18",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "19",
+          "uid": "p-9cebmaw",
+          "path": "lab2/19",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "20",
+          "uid": "p-uphohbk",
+          "path": "lab2/20",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "21",
+          "uid": "p-qg61j14",
+          "path": "lab2/21",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "22",
+          "uid": "p-8ehvk2k",
+          "path": "lab2/22",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "23",
+          "uid": "p-dzla6ng",
+          "path": "lab2/23",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "24",
+          "uid": "p-hw2zf1n",
+          "path": "lab2/24",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "25",
+          "uid": "p-74aqboy",
+          "path": "lab2/25",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "26",
+          "uid": "p-vjuynoa",
+          "path": "lab2/26",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "27",
+          "uid": "p-upc0h4i",
+          "path": "lab2/27",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "28",
+          "uid": "p-3cemalb",
+          "path": "lab2/28",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "29",
+          "uid": "p-qr3bg98",
+          "path": "lab2/29",
+          "io": "stdio",
+          "tests": "generated"
+        },
+        {
+          "id": "30",
+          "uid": "p-m2b6d9c",
+          "path": "lab2/30",
+          "io": "stdio",
+          "tests": "generated"
+        }
+      ]
     },
     {
-     "id": "1.2",
-     "path": "lab1/1.2",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.3",
-     "path": "lab1/1.3",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.4",
-     "path": "lab1/1.4",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.5",
-     "path": "lab1/1.5",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.6",
-     "path": "lab1/1.6",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.7",
-     "path": "lab1/1.7",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.8",
-     "path": "lab1/1.8",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.9",
-     "path": "lab1/1.9",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.10",
-     "path": "lab1/1.10",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.11",
-     "path": "lab1/1.11",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.12",
-     "path": "lab1/1.12",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.13",
-     "path": "lab1/1.13",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.14",
-     "path": "lab1/1.14",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.15",
-     "path": "lab1/1.15",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.16",
-     "path": "lab1/1.16",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.17",
-     "path": "lab1/1.17",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.18",
-     "path": "lab1/1.18",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.19",
-     "path": "lab1/1.19",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.20",
-     "path": "lab1/1.20",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.21",
-     "path": "lab1/1.21",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.22",
-     "path": "lab1/1.22",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.23",
-     "path": "lab1/1.23",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.24",
-     "path": "lab1/1.24",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.25",
-     "path": "lab1/1.25",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.26",
-     "path": "lab1/1.26",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.27",
-     "path": "lab1/1.27",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.28",
-     "path": "lab1/1.28",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "1.29",
-     "path": "lab1/1.29",
-     "io": "stdio",
-     "tests": "original"
+      "id": 3,
+      "title": "Lab 3",
+      "problems": [
+        {
+          "id": "1",
+          "uid": "p-dc3cvpa",
+          "path": "lab3/1",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "2",
+          "uid": "p-sv7sh42",
+          "path": "lab3/2",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "3",
+          "uid": "p-g8vcnfe",
+          "path": "lab3/3",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "4",
+          "uid": "p-bgm2i0j",
+          "path": "lab3/4",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "5",
+          "uid": "p-htjw3vw",
+          "path": "lab3/5",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "6",
+          "uid": "p-a59592v",
+          "path": "lab3/6",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "7",
+          "uid": "p-9t392bc",
+          "path": "lab3/7",
+          "io": "stdio",
+          "tests": "generated"
+        },
+        {
+          "id": "8",
+          "uid": "p-f66k2p5",
+          "path": "lab3/8",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "9",
+          "uid": "p-twv3cl3",
+          "path": "lab3/9",
+          "io": "stdio",
+          "tests": "generated"
+        },
+        {
+          "id": "10",
+          "uid": "p-s41k9ru",
+          "path": "lab3/10",
+          "io": "stdio",
+          "tests": "original"
+        },
+        {
+          "id": "11",
+          "uid": "p-v86pezo",
+          "path": "lab3/11",
+          "io": "file",
+          "tests": "original"
+        },
+        {
+          "id": "12",
+          "uid": "p-4wkgbzx",
+          "path": "lab3/12",
+          "io": "file",
+          "tests": "original"
+        },
+        {
+          "id": "13",
+          "uid": "p-wm5h0pg",
+          "path": "lab3/13",
+          "io": "file",
+          "tests": "original"
+        },
+        {
+          "id": "14",
+          "uid": "p-p3if1vx",
+          "path": "lab3/14",
+          "io": "file",
+          "tests": "original"
+        },
+        {
+          "id": "15",
+          "uid": "p-mc6dfat",
+          "path": "lab3/15",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "16",
+          "uid": "p-cxc6g0r",
+          "path": "lab3/16",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "17",
+          "uid": "p-0i51rje",
+          "path": "lab3/17",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "18",
+          "uid": "p-7wjh2kk",
+          "path": "lab3/18",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "19",
+          "uid": "p-lym4h2f",
+          "path": "lab3/19",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "20",
+          "uid": "p-urpe0l1",
+          "path": "lab3/20",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "21",
+          "uid": "p-wilkoef",
+          "path": "lab3/21",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "22",
+          "uid": "p-t2a5imi",
+          "path": "lab3/22",
+          "io": "stdio",
+          "tests": "generated"
+        },
+        {
+          "id": "23",
+          "uid": "p-g1ridln",
+          "path": "lab3/23",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "24",
+          "uid": "p-db5bybq",
+          "path": "lab3/24",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "25",
+          "uid": "p-o5ppc92",
+          "path": "lab3/25",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "26",
+          "uid": "p-mfwlggc",
+          "path": "lab3/26",
+          "io": "file",
+          "tests": "generated"
+        },
+        {
+          "id": "27",
+          "uid": "p-p7azd5w",
+          "path": "lab3/27",
+          "io": "stdio",
+          "tests": "generated"
+        },
+        {
+          "id": "28",
+          "uid": "p-u3extxp",
+          "path": "lab3/28",
+          "io": "stdio",
+          "tests": "generated"
+        },
+        {
+          "id": "29",
+          "uid": "p-6yurge3",
+          "path": "lab3/29",
+          "io": "stdio",
+          "tests": "generated"
+        },
+        {
+          "id": "30",
+          "uid": "p-nukf8k6",
+          "path": "lab3/30",
+          "io": "stdio",
+          "tests": "generated"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": 2,
-   "title": "Lab 2",
-   "problems": [
-    {
-     "id": "1",
-     "path": "lab2/1",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "2",
-     "path": "lab2/2",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "3",
-     "path": "lab2/3",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "4",
-     "path": "lab2/4",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "5",
-     "path": "lab2/5",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "6",
-     "path": "lab2/6",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "7",
-     "path": "lab2/7",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "8",
-     "path": "lab2/8",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "9",
-     "path": "lab2/9",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "10",
-     "path": "lab2/10",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "11",
-     "path": "lab2/11",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "12",
-     "path": "lab2/12",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "13",
-     "path": "lab2/13",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "14",
-     "path": "lab2/14",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "15",
-     "path": "lab2/15",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "16",
-     "path": "lab2/16",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "17",
-     "path": "lab2/17",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "18",
-     "path": "lab2/18",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "19",
-     "path": "lab2/19",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "20",
-     "path": "lab2/20",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "21",
-     "path": "lab2/21",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "22",
-     "path": "lab2/22",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "23",
-     "path": "lab2/23",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "24",
-     "path": "lab2/24",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "25",
-     "path": "lab2/25",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "26",
-     "path": "lab2/26",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "27",
-     "path": "lab2/27",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "28",
-     "path": "lab2/28",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "29",
-     "path": "lab2/29",
-     "io": "stdio",
-     "tests": "generated"
-    },
-    {
-     "id": "30",
-     "path": "lab2/30",
-     "io": "stdio",
-     "tests": "generated"
-    }
-   ]
-  },
-  {
-   "id": 3,
-   "title": "Lab 3",
-   "problems": [
-    {
-     "id": "1",
-     "path": "lab3/1",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "2",
-     "path": "lab3/2",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "3",
-     "path": "lab3/3",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "4",
-     "path": "lab3/4",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "5",
-     "path": "lab3/5",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "6",
-     "path": "lab3/6",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "7",
-     "path": "lab3/7",
-     "io": "stdio",
-     "tests": "generated"
-    },
-    {
-     "id": "8",
-     "path": "lab3/8",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "9",
-     "path": "lab3/9",
-     "io": "stdio",
-     "tests": "generated"
-    },
-    {
-     "id": "10",
-     "path": "lab3/10",
-     "io": "stdio",
-     "tests": "original"
-    },
-    {
-     "id": "11",
-     "path": "lab3/11",
-     "io": "file",
-     "tests": "original"
-    },
-    {
-     "id": "12",
-     "path": "lab3/12",
-     "io": "file",
-     "tests": "original"
-    },
-    {
-     "id": "13",
-     "path": "lab3/13",
-     "io": "file",
-     "tests": "original"
-    },
-    {
-     "id": "14",
-     "path": "lab3/14",
-     "io": "file",
-     "tests": "original"
-    },
-    {
-     "id": "15",
-     "path": "lab3/15",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "16",
-     "path": "lab3/16",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "17",
-     "path": "lab3/17",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "18",
-     "path": "lab3/18",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "19",
-     "path": "lab3/19",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "20",
-     "path": "lab3/20",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "21",
-     "path": "lab3/21",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "22",
-     "path": "lab3/22",
-     "io": "stdio",
-     "tests": "generated"
-    },
-    {
-     "id": "23",
-     "path": "lab3/23",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "24",
-     "path": "lab3/24",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "25",
-     "path": "lab3/25",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "26",
-     "path": "lab3/26",
-     "io": "file",
-     "tests": "generated"
-    },
-    {
-     "id": "27",
-     "path": "lab3/27",
-     "io": "stdio",
-     "tests": "generated"
-    },
-    {
-     "id": "28",
-     "path": "lab3/28",
-     "io": "stdio",
-     "tests": "generated"
-    },
-    {
-     "id": "29",
-     "path": "lab3/29",
-     "io": "stdio",
-     "tests": "generated"
-    },
-    {
-     "id": "30",
-     "path": "lab3/30",
-     "io": "stdio",
-     "tests": "generated"
-    }
-   ]
-  }
- ]
+  ]
 }

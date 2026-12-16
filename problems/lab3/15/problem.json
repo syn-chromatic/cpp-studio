@@ -1,116 +1,117 @@
 {
- "id": "15",
- "lab": 3,
- "number": 15,
- "title": "Lab 3 – Problem 15",
- "io": {
-  "type": "file",
-  "input": "in.txt",
-  "output": "out.txt"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "generated",
-  "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
-  "cases": [
-   {
-    "name": "Example 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "example"
-   },
-   {
-    "name": "Test 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 6",
-    "in": "tests/06.in",
-    "out": "tests/06.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 7",
-    "in": "tests/07.in",
-    "out": "tests/07.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 8",
-    "in": "tests/08.in",
-    "out": "tests/08.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 9",
-    "in": "tests/09.in",
-    "out": "tests/09.out",
-    "source": "generated"
-   }
+  "uid": "p-mc6dfat",
+  "id": "15",
+  "lab": 3,
+  "number": 15,
+  "title": "Lab 3 – Problem 15",
+  "io": {
+    "type": "file",
+    "input": "in.txt",
+    "output": "out.txt"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "generated",
+    "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
+    "cases": [
+      {
+        "name": "Example 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "example"
+      },
+      {
+        "name": "Test 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 6",
+        "in": "tests/06.in",
+        "out": "tests/06.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 7",
+        "in": "tests/07.in",
+        "out": "tests/07.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 8",
+        "in": "tests/08.in",
+        "out": "tests/08.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 9",
+        "in": "tests/09.in",
+        "out": "tests/09.out",
+        "source": "generated"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given a matrix of size NxM. Change all elements that are smaller than average of all elements to value of element in last row and first column multiplied by 2."
+    },
+    {
+      "text": "In the main() function you are only allowed to declare variables and call functions"
+    },
+    {
+      "text": "All variables to functions must be passed as pointers"
+    },
+    {
+      "text": "All variables in functions must be pointers, arrays should be accessed/modified only with arrow operators"
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "Matrix size n, m and elements a_ij (1 ≤ n, m ≤ 10, − 10^6 ≤ a_ij ≤ 10^6)."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "Output the changed matrix, separate all elements by spaces and do not leave unnecessary spaces at the end of lines"
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    }
+  ],
+  "examples": [
+    {
+      "input": "3 4\n4 5 -8 3\n1 -5 1 0\n-2 -2 8 3",
+      "output": "4 5 -4 3\n1 -4 1 -4\n-4 -4 8 3"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given a matrix of size NxM. Change all elements that are smaller than average of all elements to value of element in last row and first column multiplied by 2."
-  },
-  {
-   "text": "In the main() function you are only allowed to declare variables and call functions"
-  },
-  {
-   "text": "All variables to functions must be passed as pointers"
-  },
-  {
-   "text": "All variables in functions must be pointers, arrays should be accessed/modified only with arrow operators"
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "Matrix size n, m and elements a_ij (1 ≤ n, m ≤ 10, − 10^6 ≤ a_ij ≤ 10^6)."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "Output the changed matrix, separate all elements by spaces and do not leave unnecessary spaces at the end of lines"
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  }
- ],
- "examples": [
-  {
-   "input": "3 4\n4 5 -8 3\n1 -5 1 0\n-2 -2 8 3",
-   "output": "4 5 -4 3\n1 -4 1 -4\n-4 -4 8 3"
-  }
- ]
 }

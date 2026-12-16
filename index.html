@@ -4636,16 +4636,24 @@ int main() {
                 // editor header: drop the shortcut hint, then the button labels, only when they really do not fit.
                 // Decided from natural widths (measured with everything shown), so the result can't flip back and forth.
                 const hBar = document.querySelector(".tab-bar"), hActs = hBar.querySelector(".tab-actions"), hTab = hBar.querySelector(".active-tab");
+                let fitting = false;
                 const fitHeader = () => {
+                    if (fitting) return;
+                    fitting = true;
+                    // measure the file name at its full natural width (never squeezed), then decide
+                    hTab.style.flexShrink = "0";
                     hBar.classList.remove("nohint", "compact");
-                    const avail = hBar.clientWidth - parseFloat(getComputedStyle(hBar).paddingRight) - 2, tabW = Math.ceil(hTab.scrollWidth);
+                    const avail = hBar.clientWidth - parseFloat(getComputedStyle(hBar).paddingRight) - 2;
+                    const tabW = Math.ceil(hTab.getBoundingClientRect().width);
                     const full = hActs.scrollWidth;
                     hBar.classList.add("nohint");
                     const noHint = hActs.scrollWidth;
                     if (tabW + full <= avail) hBar.classList.remove("nohint");
                     else if (tabW + noHint > avail) hBar.classList.add("compact");
+                    hTab.style.flexShrink = ""; // only matters when even the icons don't fit: then the name gets "…"
+                    requestAnimationFrame(() => { fitting = false; });
                 };
-                if (window.ResizeObserver) new ResizeObserver(fitHeader).observe(hBar);
+                if (window.ResizeObserver) { let lastW = -1; new ResizeObserver(() => { const w = hBar.clientWidth; if (w !== lastW) { lastW = w; fitHeader(); } }).observe(hBar); }
                 new MutationObserver(fitHeader).observe($("activeTabTitle"), { childList: true, characterData: true, subtree: true });
                 fitHeader();
                 const pill = document.querySelector(".toolchain-pill");

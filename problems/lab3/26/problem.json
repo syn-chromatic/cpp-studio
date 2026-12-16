@@ -1,126 +1,127 @@
 {
- "id": "26",
- "lab": 3,
- "number": 26,
- "title": "Lab 3 – Problem 26",
- "io": {
-  "type": "file",
-  "input": "in.txt",
-  "output": "out.txt"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "generated",
-  "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
-  "cases": [
-   {
-    "name": "Example 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "example"
-   },
-   {
-    "name": "Example 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "example"
-   },
-   {
-    "name": "Test 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 6",
-    "in": "tests/06.in",
-    "out": "tests/06.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 7",
-    "in": "tests/07.in",
-    "out": "tests/07.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 8",
-    "in": "tests/08.in",
-    "out": "tests/08.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 9",
-    "in": "tests/09.in",
-    "out": "tests/09.out",
-    "source": "generated"
-   }
+  "uid": "p-mfwlggc",
+  "id": "26",
+  "lab": 3,
+  "number": 26,
+  "title": "Lab 3 – Problem 26",
+  "io": {
+    "type": "file",
+    "input": "in.txt",
+    "output": "out.txt"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "generated",
+    "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
+    "cases": [
+      {
+        "name": "Example 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "example"
+      },
+      {
+        "name": "Example 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "example"
+      },
+      {
+        "name": "Test 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 6",
+        "in": "tests/06.in",
+        "out": "tests/06.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 7",
+        "in": "tests/07.in",
+        "out": "tests/07.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 8",
+        "in": "tests/08.in",
+        "out": "tests/08.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 9",
+        "in": "tests/09.in",
+        "out": "tests/09.out",
+        "source": "generated"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Calculate C(n, k) using this formula:"
+    },
+    {
+      "text": "C(n, k) = C(n − 1, k − 1) + C(n − 1, k)"
+    },
+    {
+      "text": "C(i, 0) = 1"
+    },
+    {
+      "text": "C(i, i) = 1"
+    },
+    {
+      "text": "You must use a recursive function"
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "Integers k, n (0 ≤ k, n ≤ 30, k ≤ n)."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "output the answer."
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    }
+  ],
+  "examples": [
+    {
+      "input": "3 5",
+      "output": "10"
+    },
+    {
+      "input": "4 6",
+      "output": "15"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Calculate C(n, k) using this formula:"
-  },
-  {
-   "text": "C(n, k) = C(n − 1, k − 1) + C(n − 1, k)"
-  },
-  {
-   "text": "C(i, 0) = 1"
-  },
-  {
-   "text": "C(i, i) = 1"
-  },
-  {
-   "text": "You must use a recursive function"
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "Integers k, n (0 ≤ k, n ≤ 30, k ≤ n)."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "output the answer."
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  }
- ],
- "examples": [
-  {
-   "input": "3 5",
-   "output": "10"
-  },
-  {
-   "input": "4 6",
-   "output": "15"
-  }
- ]
 }

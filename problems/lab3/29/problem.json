@@ -1,145 +1,146 @@
 {
- "id": "29",
- "lab": 3,
- "number": 29,
- "title": "Lab 3 – Problem 29",
- "io": {
-  "type": "stdio",
-  "input": "standard input",
-  "output": "standard output"
- },
- "limits": {
-  "time": "1 s",
-  "time_ms": 1000,
-  "memory": "1024 MB",
-  "memory_mb": 1024
- },
- "compare": "lines",
- "tests": {
-  "origin": "generated",
-  "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
-  "cases": [
-   {
-    "name": "Example 1",
-    "in": "tests/01.in",
-    "out": "tests/01.out",
-    "source": "example"
-   },
-   {
-    "name": "Example 2",
-    "in": "tests/02.in",
-    "out": "tests/02.out",
-    "source": "example"
-   },
-   {
-    "name": "Example 3",
-    "in": "tests/03.in",
-    "out": "tests/03.out",
-    "source": "example"
-   },
-   {
-    "name": "Test 4",
-    "in": "tests/04.in",
-    "out": "tests/04.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 5",
-    "in": "tests/05.in",
-    "out": "tests/05.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 6",
-    "in": "tests/06.in",
-    "out": "tests/06.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 7",
-    "in": "tests/07.in",
-    "out": "tests/07.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 8",
-    "in": "tests/08.in",
-    "out": "tests/08.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 9",
-    "in": "tests/09.in",
-    "out": "tests/09.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 10",
-    "in": "tests/10.in",
-    "out": "tests/10.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 11",
-    "in": "tests/11.in",
-    "out": "tests/11.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 12",
-    "in": "tests/12.in",
-    "out": "tests/12.out",
-    "source": "generated"
-   },
-   {
-    "name": "Test 13",
-    "in": "tests/13.in",
-    "out": "tests/13.out",
-    "source": "generated"
-   }
+  "uid": "p-6yurge3",
+  "id": "29",
+  "lab": 3,
+  "number": 29,
+  "title": "Lab 3 – Problem 29",
+  "io": {
+    "type": "stdio",
+    "input": "standard input",
+    "output": "standard output"
+  },
+  "limits": {
+    "time": "1 s",
+    "time_ms": 1000,
+    "memory": "1024 MB",
+    "memory_mb": 1024
+  },
+  "compare": "lines",
+  "tests": {
+    "origin": "generated",
+    "note": "Test cases written for this site. The original tests from acm.vgtu.lt were not available, so results here may differ from the original site.",
+    "cases": [
+      {
+        "name": "Example 1",
+        "in": "tests/01.in",
+        "out": "tests/01.out",
+        "source": "example"
+      },
+      {
+        "name": "Example 2",
+        "in": "tests/02.in",
+        "out": "tests/02.out",
+        "source": "example"
+      },
+      {
+        "name": "Example 3",
+        "in": "tests/03.in",
+        "out": "tests/03.out",
+        "source": "example"
+      },
+      {
+        "name": "Test 4",
+        "in": "tests/04.in",
+        "out": "tests/04.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 5",
+        "in": "tests/05.in",
+        "out": "tests/05.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 6",
+        "in": "tests/06.in",
+        "out": "tests/06.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 7",
+        "in": "tests/07.in",
+        "out": "tests/07.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 8",
+        "in": "tests/08.in",
+        "out": "tests/08.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 9",
+        "in": "tests/09.in",
+        "out": "tests/09.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 10",
+        "in": "tests/10.in",
+        "out": "tests/10.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 11",
+        "in": "tests/11.in",
+        "out": "tests/11.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 12",
+        "in": "tests/12.in",
+        "out": "tests/12.out",
+        "source": "generated"
+      },
+      {
+        "name": "Test 13",
+        "in": "tests/13.in",
+        "out": "tests/13.out",
+        "source": "generated"
+      }
+    ]
+  },
+  "statement": [
+    {
+      "text": "Given a sequence of n integers find the shortest distance between different minimum elements of the sequence we guarantee there will be at-least 2 minimum elements."
+    },
+    {
+      "heading": "Input"
+    },
+    {
+      "text": "Integer n and sequence elements a_i (1 ≤ n ≤ 10^5,1 ≤ a_i ≤ 10^9)."
+    },
+    {
+      "heading": "Output"
+    },
+    {
+      "text": "Output the answer"
+    },
+    {
+      "heading": "Example"
+    },
+    {
+      "example": 1
+    },
+    {
+      "example": 2
+    },
+    {
+      "example": 3
+    }
+  ],
+  "examples": [
+    {
+      "input": "2\n3 3",
+      "output": "1"
+    },
+    {
+      "input": "3\n5 6 5",
+      "output": "2"
+    },
+    {
+      "input": "9\n2 1 3 5 4 1 2 3 1",
+      "output": "3"
+    }
   ]
- },
- "statement": [
-  {
-   "text": "Given a sequence of n integers find the shortest distance between different minimum elements of the sequence we guarantee there will be at-least 2 minimum elements."
-  },
-  {
-   "heading": "Input"
-  },
-  {
-   "text": "Integer n and sequence elements a_i (1 ≤ n ≤ 10^5,1 ≤ a_i ≤ 10^9)."
-  },
-  {
-   "heading": "Output"
-  },
-  {
-   "text": "Output the answer"
-  },
-  {
-   "heading": "Example"
-  },
-  {
-   "example": 1
-  },
-  {
-   "example": 2
-  },
-  {
-   "example": 3
-  }
- ],
- "examples": [
-  {
-   "input": "2\n3 3",
-   "output": "1"
-  },
-  {
-   "input": "3\n5 6 5",
-   "output": "2"
-  },
-  {
-   "input": "9\n2 1 3 5 4 1 2 3 1",
-   "output": "3"
-  }
- ]
 }
