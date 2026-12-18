@@ -41,6 +41,7 @@ function openAutocomplete(force = false) {
         return;
     }
 
+    suggestSections = null;
     suggestItems = groupSuggestions(matches.map(m => ({ ...m, replaceLen })));
     suggestIdx = 0;
 
@@ -60,14 +61,33 @@ function insideString(head) {
 // ---- semantic completion: clang's own -code-completion-at, so it knows every type and function,
 // including your other Studio files (#include "helper.cpp") ----
 let semCache = { key: "", items: null }, semTimer = 0, semPendingKey = "";
+// Which class a member comes from: "" for the object's own class, else the parent class ("istream").
+const ownerName = (q) => q.replace(/::$/, "").replace(/^std::(?:__\w+::)?/, "");
+// the class a completion line belongs to ("" = the object's own class)
+function lineOwner(ann, raw, name) {
+    if (!/\bInBase\b/.test(ann)) return "";
+    let m = /^(?:\[#(.*?)#\])?\[#([\w:<>, ]*?)::#\]/.exec(raw);
+    if (m) {
+        // an enum constant is written with its enum ("seekdir::beg"); its class is in its type ("std::ios_base::seekdir")
+        const ret = m[1] || "", q = m[2];
+        if (/^\w+$/.test(q) && new RegExp("::" + q + "$").test(ret)) return ownerName(ret.slice(0, -q.length - 2));
+        return ownerName(q);
+    }
+    m = new RegExp("^(?:\\[#.*?#\\])?((?:[\\w<>, ]+::)+)~?" + name.replace(/\W/g, "") + "\\b").exec(raw); // hidden ones: "ios_base::good()"
+    return m ? ownerName(m[1]) : null;
+}
 function parseCompletions(out) {
     const seen = new Map();
+    const chains = new Map(); // name -> classes that have it, in Clang's order (nearest first)
     out.split("\n").forEach((line) => {
         // "name (InBase) : pattern" marks members inherited from a base class (fin.get comes from istream);
         // "Hidden" ones are shadowed by another member, "Inaccessible" ones are private or protected: both skipped
         const m = /^COMPLETION: (\S+)(?: \(([^)]*)\))?(?: : (.*))?$/.exec(line);
-        if (!m || /\b(?:Hidden|Inaccessible)\b/.test(m[2] || "")) return;
-        const name = m[1], pat = (m[3] || "").replace(/^(\[#.*?#\])\[#[\w:<>, ]*::#\]/, "$1");
+        if (!m) return;
+        const ann = m[2] || "", raw = m[3] || "", from = lineOwner(ann, raw, m[1]);
+        if (from !== null) { const c = chains.get(m[1]) || []; if (c[c.length - 1] !== from) c.push(from); chains.set(m[1], c); }
+        if (/\b(?:Hidden|Inaccessible)\b/.test(ann) || from === null) return;
+        const name = m[1], pat = raw.replace(/^(\[#.*?#\])\[#[\w:<>, ]*::#\]/, "$1").replace(/^\[#[\w:<>, ]*::#\](?=\w)/, "");
         if (name === "Pattern" || /^(_|operator\b|~)/.test(name) || name.startsWith("operator")) return;
         const ret = (/^\[#(.*?)#\]/.exec(pat) || [, ""])[1];
         const isFn = /\(/.test(pat.replace(/^\[#.*?#\]/, "")) && !/::$/.test(pat);
@@ -77,9 +97,27 @@ function parseCompletions(out) {
         const prev = seen.get(name);
         if (prev) { prev.over = (prev.over || 0) + 1; return; }
         const kind = isFn ? "fn" : isScope || (!ret && !/^\[#/.test(pat)) ? "type" : "var";
-        seen.set(name, { label: name, detail, insert: isFn ? name + "()" : isScope ? name + "::" : name, back: isFn && args.trim() ? 1 : 0, kind, sem: true });
+        seen.set(name, { label: name, detail, insert: isFn ? name + "()" : isScope ? name + "::" : name, back: isFn && args.trim() ? 1 : 0, kind, sem: true, from });
     });
-    return [...seen.values()].map((it) => (it.over ? Object.assign(it, { detail: it.detail + `  (+${it.over} overload${it.over > 1 ? "s" : ""})` }) : it));
+    const items = [...seen.values()].map((it) => (it.over ? Object.assign(it, { detail: it.detail + `  (+${it.over} overload${it.over > 1 ? "s" : ""})` }) : it));
+    // parent classes, nearest first: when several classes have a member with the same name, Clang lists
+    // them nearest first (swap: ifstream, istream, ios, ios_base), so each such list orders its neighbours
+    const classes = [...new Set(items.map((it) => it.from).filter(Boolean))];
+    if (classes.length) {
+        const nearer = new Map(classes.map((c) => [c, new Set()]));  // c -> classes it is nearer than
+        for (const chain of chains.values())
+            for (let k = 0; k + 1 < chain.length; k++) if (chain[k] && nearer.has(chain[k])) nearer.get(chain[k]).add(chain[k + 1]);
+        const size = (c) => items.filter((it) => it.from === c).length;
+        const order = [], left = new Set(classes);
+        while (left.size) {
+            // a class nothing remaining is nearer than
+            const free = [...left].filter((c) => ![...left].some((o) => o !== c && nearer.get(o).has(c)));
+            const pick = (free.length ? free : [...left]).sort((a, b) => size(b) - size(a))[0];
+            order.push(pick); left.delete(pick);
+        }
+        items.classOrder = order;
+    }
+    return items;
 }
 function semanticSuggest(pos, word, member, snippetItems) {
     const code = el.codeTextarea.value, start = pos - word.length;
@@ -95,6 +133,7 @@ function semanticSuggest(pos, word, member, snippetItems) {
         const merged = snippetItems.concat(sem.slice(0, 80).map((it) => ({ ...it, replaceLen: word.length })));
         if (loading) merged.push({ label: "Loading suggestions…", detail: "", insert: "", replaceLen: 0, inert: true });
         if (!merged.length) { el.intellisensePopup.classList.add("hidden"); return; }
+        suggestSections = dotted && items && items.classOrder ? { order: items.classOrder, own: items.ownLabel || "" } : null;
         suggestItems = groupSuggestions(merged); suggestIdx = 0; showSuggest(pos);
     };
     if (semCache.key === key && semCache.items) { show(semCache.items, false); return; }
@@ -110,7 +149,15 @@ function semanticSuggest(pos, word, member, snippetItems) {
         const res = await compileRequest("complete", activeFile, code, { line, col });
         if (semPendingKey === key) semPendingKey = "";
         if (!res || !res.ok) return;
-        semCache = { key, items: parseCompletions(res.stdout || "") };
+        const items = parseCompletions(res.stdout || "");
+        semCache = { key, items };
+        // name the object's own section after its type ("ifstream"), found like the hover does
+        const obj = /(\w+)\s*(?:\.|->)\s*$/.exec(code.slice(0, start));
+        if (member && items.classOrder && obj && typeof variableTypeOf === "function") {
+            const at = start - obj[0].length, rows2 = code.slice(0, at).split("\n");
+            const r2 = await compileRequest("complete", activeFile, code, { line: rows2.length, col: new TextEncoder().encode(rows2[rows2.length - 1]).length + 1 });
+            if (r2 && r2.ok) items.ownLabel = variableTypeOf(r2.stdout || "", obj[1]).replace(/^std::/, "");
+        }
         // refresh against whatever has been typed since (now served from the cache)
         if (document.activeElement === el.codeTextarea) openAutocomplete(false);
     }, member ? 60 : 160);
@@ -150,10 +197,15 @@ function showSuggest(pos) {
 const IS_GROUPS = [["snip", "Snippets", "&lt;&gt;"], ["fn", "Functions", "&#402;"], ["var", "Variables", "x"], ["type", "Types and namespaces", "T"], ["hdr", "Headers", "#"]];
 const kindOf = (it) => it.inert ? "" : it.kind || (/^<.*>$/.test(it.label) ? "hdr" : "snip");
 // group the list (Snippets, Functions, Variables, Types) keeping each group's order
+// After "obj." the list is split by the class each member comes from (its own class first, then
+// each parent class, nearest first); otherwise by kind.
+let suggestSections = null; // { order: ["istream", "ios", ...], own: "ifstream" } or null
+const sectionRank = (it) => (it.from === undefined ? -1 : it.from === "" ? 0 : 1 + suggestSections.order.indexOf(it.from));
 function groupSuggestions(list) {
     const order = IS_GROUPS.map((g) => g[0]);
     const rank = (it) => { const r = order.indexOf(kindOf(it)); return r < 0 ? 99 : r; };
-    return list.map((it, i) => [it, i]).sort((a, b) => (rank(a[0]) - rank(b[0])) || a[1] - b[1]).map((x) => x[0]);
+    const sec = suggestSections ? sectionRank : () => 0;
+    return list.map((it, i) => [it, i]).sort((a, b) => (sec(a[0]) - sec(b[0])) || (rank(a[0]) - rank(b[0])) || a[1] - b[1]).map((x) => x[0]);
 }
 function renderAutocompleteList() {
     let html = "", lastKind = null;
@@ -161,8 +213,17 @@ function renderAutocompleteList() {
     suggestItems.forEach((item, i) => {
         const k = kindOf(item);
         const g = IS_GROUPS.find((x) => x[0] === k);
-        if (k !== lastKind && g && groups.size > 1) html += `<div class="is-sec">${g[1]}</div>`;
-        lastKind = k;
+        if (suggestSections && !item.inert) {
+            const sr = sectionRank(item);
+            if (sr !== lastKind) {
+                if (item.from) html += `<div class="is-sec">from <code>${escapeHtml(item.from)}</code></div>`;
+                else if (item.from === "" && suggestSections.own) html += `<div class="is-sec"><code>${escapeHtml(suggestSections.own)}</code></div>`;
+            }
+            lastKind = sr;
+        } else {
+            if (k !== lastKind && g && groups.size > 1) html += `<div class="is-sec">${g[1]}</div>`;
+            lastKind = k;
+        }
         if (item.inert) { html += `<div class="is-loading"><span class="is-spin"></span>${escapeHtml(item.label)}</div>`; return; }
         html += `<button type="button" class="intellisense-item k-${k || "none"} ${i === suggestIdx ? "selected" : ""}" data-idx="${i}">
             <span class="is-left">${g ? `<span class="is-ic">${g[2]}</span>` : ""}<span class="intellisense-label">${escapeHtml(item.label)}</span></span>
