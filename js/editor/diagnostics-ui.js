@@ -25,16 +25,18 @@ function diagnosticsAtPoint(clientX, clientY, slack) {
     return diagnostics.filter((d) => d.line === line && col >= d.col - slack && col < d.col + Math.max(1, d.len || 1) + slack);
 }
 
-let tipHideTimer = 0;
+let tipHideTimer = 0, tipSwitchTimer = 0;
+const TIP_GRACE_MS = 500;   // time to move the mouse from the code into the popup
 // hide a moment later, so the pointer can move onto the popup (to click a fix); entering it cancels this
 function hideDiagTooltipSoon() {
     clearTimeout(tipHideTimer);
     if (el.diagTooltip.classList.contains("hidden")) { hideDiagTooltip(); return; }
-    tipHideTimer = setTimeout(() => { if (!el.diagTooltip.matches(":hover")) hideDiagTooltip(); }, 350);
+    tipHideTimer = setTimeout(() => { if (!el.diagTooltip.matches(":hover")) hideDiagTooltip(); }, TIP_GRACE_MS);
 }
 function hideDiagTooltip() {
     clearTimeout(tipHideTimer);
     clearTimeout(tipTimer);
+    clearTimeout(tipSwitchTimer);
     tipKey = "";
     el.diagTooltip.classList.add("hidden");
 }
@@ -107,6 +109,7 @@ function syncDiagnosticsUI() {
         else if (checkState === "checking") msg = "Checking...";
         else msg = `No problems detected in <strong>${escapeHtml(activeFile)}</strong>.`;
         el.problemsList.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-muted);">${msg}</div>`;
+        if (typeof refreshQuickFixes === "function") refreshQuickFixes();
         return;
     }
 

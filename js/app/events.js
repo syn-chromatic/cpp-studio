@@ -43,18 +43,26 @@ function initDiagnosticHover() {
     // Hover (mouse) or tap (touch) on underlined code shows Clang's message
     el.codeTextarea.addEventListener("mousemove", (e) => {
         const hits = diagnosticsAtPoint(e.clientX, e.clientY, 0);
+        clearTimeout(tipSwitchTimer);
         if (!hits.length) { hideDiagTooltipSoon(); return; }
-        clearTimeout(tipHideTimer);
         const key = hits.map((d) => d.line + ":" + d.col + d.message).join("|");
-        if (key === tipKey) return;
-        hideDiagTooltip();
-        tipKey = key;
+        if (key === tipKey) { clearTimeout(tipHideTimer); return; }
         const x = e.clientX;
         const y = e.clientY;
-        tipTimer = setTimeout(() => showDiagTooltip(hits, x, y), 250);
+        const swap = () => { hideDiagTooltip(); tipKey = key; showDiagTooltip(hits, x, y); };
+        if (!el.diagTooltip.classList.contains("hidden")) {
+            // a popup is open and the mouse crossed another error (often on the way into the popup):
+            // switch only if the mouse stays on that error
+            clearTimeout(tipHideTimer);
+            tipSwitchTimer = setTimeout(() => { if (!el.diagTooltip.matches(":hover")) swap(); }, TIP_GRACE_MS);
+            return;
+        }
+        hideDiagTooltip();
+        tipKey = key;
+        tipTimer = setTimeout(swap, 250);
     });
     el.codeTextarea.addEventListener("mouseleave", hideDiagTooltipSoon);
-    el.diagTooltip.addEventListener("mouseenter", () => clearTimeout(tipHideTimer));
+    el.diagTooltip.addEventListener("mouseenter", () => { clearTimeout(tipHideTimer); clearTimeout(tipSwitchTimer); });
     el.diagTooltip.addEventListener("mouseleave", hideDiagTooltipSoon);
     // Touch: tapping an underlined word shows only the message (the cursor stays where it is,
     // so iOS does not also pop up its copy/paste menu). Tapping anywhere else moves the cursor as usual.

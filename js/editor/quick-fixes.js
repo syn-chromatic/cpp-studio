@@ -291,6 +291,7 @@ function applyQuickEdits(editLists) {
         if (e.from < caret) caret = Math.max(e.from + e.text.length, caret + e.text.length - (e.to - e.from));
     }
     edit(0, old.length, text, caret, caret, true);
+    qfInstant = true;
     scheduleCheck(50);
     return true;
 }
@@ -314,15 +315,29 @@ function splitFixButton(f, act, opt) {
         + `<span class="dt-fix-go">Fix</span><span class="dt-fix-what">${act}</span></button>`;
 }
 
-// ---- the bar above the code (only when there are 2+ fixes) ----
+// ---- the bar above the code ----
 const qfInfoOpen = new Set(), qfChooseOpen = new Set();   // by fix key, so they survive re-checks
+// The bar moves the code down when it appears (and up when it goes). With one error it waits
+// QF_WAIT_MS after the check finishes, so it doesn't flash while you're mid-line; with 2+ errors it
+// shows straight away. Typing cancels the wait (the next check starts it again). After a Fix click
+// it updates at once.
+const QF_WAIT_MS = 2000;
+let qfCheckedAt = 0, qfWaitTimer = 0, qfInstant = false;
 function renderQuickFixBar() {
     const bar = document.getElementById("qfBar");
     if (!bar) return;
     const n = quickFixes.length, sure = quickFixes.filter((f) => f.certain).length;
-    if (n < 2) { bar.classList.add("hidden"); bar.innerHTML = ""; qfOpen = false; return; }
+    const shown = !bar.classList.contains("hidden");
+    clearTimeout(qfWaitTimer);
+    if (shown !== n > 0 && !qfInstant) {
+        const errors = diagnostics.filter((d) => d.severity === "error").length;
+        const wait = n > 0 && errors >= 2 ? 0 : QF_WAIT_MS - (performance.now() - qfCheckedAt);
+        if (wait > 0) { qfWaitTimer = setTimeout(renderQuickFixBar, wait + 20); return; }
+    }
+    if (shown !== n > 0) qfInstant = false;
+    if (!n) { bar.classList.add("hidden"); bar.innerHTML = ""; qfOpen = false; return; }
     const chev = qfOpen ? ICONS.chevUp : ICONS.chevDown;
-    let html = `<div class="qf-row">${ICONS.warn}<span class="qf-title">${n} quick fixes</span><span class="qf-fill"></span>`
+    let html = `<div class="qf-row">${ICONS.warn}<span class="qf-title">${n} quick fix${n === 1 ? "" : "es"}</span><span class="qf-fill"></span>`
         + (sure ? `<button type="button" class="qf-all" title="Applies only the fixes that are certain">Fix all ${sure}</button>` : "")
         + `<button type="button" class="qf-toggle" aria-expanded="${qfOpen}">${qfOpen ? "Hide" : "Show"}${chev}</button></div>`;
     if (qfOpen) {
@@ -355,10 +370,11 @@ function fixButtonsFor(d) {
 function refreshQuickFixes() {
     const needData = !stdSymbols && diagnostics.some((d) => QF_NAME_RX.some(([rx]) => rx.test(d.message)));
     if (needData) { loadStdSymbols().then(() => refreshQuickFixes()); }
-    if (!diagnostics.length) quickFixes = [];
-    else if (checkedKey === checkKeyNow()) { quickFixes = computeQuickFixes(); quickFixesFor = checkKeyNow(); }
+    if (!diagnostics.length) { quickFixes = []; qfCheckedAt = performance.now(); }
+    else if (checkedKey === checkKeyNow()) { quickFixes = computeQuickFixes(); quickFixesFor = checkKeyNow(); qfCheckedAt = performance.now(); }
     else return; // typing since the last check: keep what's shown; a click re-checks first
     renderQuickFixBar();
+    qfInstant = false; // only the check right after a Fix click skips the wait
 }
 
 function initQuickFixes() {
@@ -375,6 +391,7 @@ function initQuickFixes() {
         if (e.target.closest(".qf-toggle")) { qfOpen = !qfOpen; renderQuickFixBar(); }
     };
     if (bar) bar.addEventListener("click", onClick);
+    el.codeTextarea.addEventListener("input", () => clearTimeout(qfWaitTimer));
     el.diagTooltip.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-fix]")) e.preventDefault(); }); // keep the editor focused
     el.diagTooltip.addEventListener("click", onClick);
 }
