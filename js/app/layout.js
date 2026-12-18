@@ -38,7 +38,9 @@ function initMobilePanes() {
         if (document.body.classList.contains("kb-open")) window.scrollTo(0, 0);
     };
     if (vv) { vv.addEventListener("resize", syncVV); vv.addEventListener("scroll", syncVV); }
-    el.codeTextarea.addEventListener("focus", () => { if (!mob()) return; syncVV(); document.body.classList.add("kb-open"); });
+    // only where an on-screen keyboard opens (touch screen), not in a narrow desktop window
+    const touchKb = () => mob() && window.matchMedia("(pointer: coarse)").matches;
+    el.codeTextarea.addEventListener("focus", () => { if (!touchKb()) return; syncVV(); document.body.classList.add("kb-open"); });
     el.codeTextarea.addEventListener("blur", () => document.body.classList.remove("kb-open"));
     const expandTerm = () => term.classList.remove("collapsed");
     document.querySelector(".panel-tabs").addEventListener("click", expandTerm);
