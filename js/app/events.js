@@ -43,7 +43,8 @@ function initDiagnosticHover() {
     // Hover (mouse) or tap (touch) on underlined code shows Clang's message
     el.codeTextarea.addEventListener("mousemove", (e) => {
         const hits = diagnosticsAtPoint(e.clientX, e.clientY, 0);
-        if (!hits.length) { hideDiagTooltip(); return; }
+        if (!hits.length) { hideDiagTooltipSoon(); return; }
+        clearTimeout(tipHideTimer);
         const key = hits.map((d) => d.line + ":" + d.col + d.message).join("|");
         if (key === tipKey) return;
         hideDiagTooltip();
@@ -52,7 +53,9 @@ function initDiagnosticHover() {
         const y = e.clientY;
         tipTimer = setTimeout(() => showDiagTooltip(hits, x, y), 250);
     });
-    el.codeTextarea.addEventListener("mouseleave", hideDiagTooltip);
+    el.codeTextarea.addEventListener("mouseleave", hideDiagTooltipSoon);
+    el.diagTooltip.addEventListener("mouseenter", () => clearTimeout(tipHideTimer));
+    el.diagTooltip.addEventListener("mouseleave", hideDiagTooltipSoon);
     // Touch: tapping an underlined word shows only the message (the cursor stays where it is,
     // so iOS does not also pop up its copy/paste menu). Tapping anywhere else moves the cursor as usual.
     let touchStart = null;

@@ -81,7 +81,12 @@ const ICONS = {
     gear: `<svg ${ICON_ATTRS}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
     busy: `<svg ${ICON_ATTRS}><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>`,
     keyboard: `<svg ${ICON_ATTRS}><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/></svg>`,
-    chevRight: `<svg ${ICON_ATTRS}><path d="M9 6l6 6-6 6"/></svg>`
+    chevUp: `<svg ${ICON_ATTRS}><path d="M6 15l6-6 6 6"/></svg>`,
+    chevDown: `<svg ${ICON_ATTRS}><path d="M6 9l6 6 6-6"/></svg>`,
+    plus: `<svg ${ICON_ATTRS}><path d="M12 5v14M5 12h14"/></svg>`,
+    chevRight: `<svg ${ICON_ATTRS}><path d="M9 6l6 6-6 6"/></svg>`,
+    info: `<svg ${ICON_ATTRS} stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.4h.01" stroke-width="2.6"/></svg>`,
+    warn: `<svg ${ICON_ATTRS} stroke-width="2"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01" stroke-width="2.6"/></svg>`
 };
 // the status bar's left label: a drawn icon + text, kept on one line
 function setStatusIndicator(icon, text) {

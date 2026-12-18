@@ -25,7 +25,15 @@ function diagnosticsAtPoint(clientX, clientY, slack) {
     return diagnostics.filter((d) => d.line === line && col >= d.col - slack && col < d.col + Math.max(1, d.len || 1) + slack);
 }
 
+let tipHideTimer = 0;
+// hide a moment later, so the pointer can move onto the popup (to click a fix); entering it cancels this
+function hideDiagTooltipSoon() {
+    clearTimeout(tipHideTimer);
+    if (el.diagTooltip.classList.contains("hidden")) { hideDiagTooltip(); return; }
+    tipHideTimer = setTimeout(() => { if (!el.diagTooltip.matches(":hover")) hideDiagTooltip(); }, 350);
+}
 function hideDiagTooltip() {
+    clearTimeout(tipHideTimer);
     clearTimeout(tipTimer);
     tipKey = "";
     el.diagTooltip.classList.add("hidden");
@@ -45,6 +53,7 @@ function showDiagTooltip(hits, clientX, clientY) {
     tip.innerHTML = unique.map((d) =>
         `<div class="dt-item"><span class="dt-sev ${d.severity === "error" ? "err" : "warn"}">${d.severity}</span>${escapeHtml(d.message)}` +
         (d.notes || []).map((n) => `<div class="dt-note">note: ${escapeHtml(n)}</div>`).join("") +
+        (typeof fixButtonsFor === "function" ? fixButtonsFor(d) : "") +
         `<div class="dt-src">${escapeHtml(d.source)} &middot; Ln ${d.line}, Col ${d.col}</div></div>`
     ).join("");
     const s = tip.parentElement.getBoundingClientRect();
@@ -124,6 +133,7 @@ function syncDiagnosticsUI() {
             jumpToEditorLine(parseInt(row.dataset.line, 10), parseInt(row.dataset.col, 10));
         });
     });
+    if (typeof refreshQuickFixes === "function") refreshQuickFixes();
 }
 
 function jumpToEditorLine(lineNumber, column = 1) {

@@ -61,6 +61,7 @@ js/                     the app, in folders by purpose (load order: the <script>
   backup/                 Backup export and import
   app/                    wiring of buttons and keys, responsive layout, and start.js (starts everything)
   workers/                the compiler and program-runner (run in the background)
+data/std-symbols.json   standard-library name -> header table for the "Add #include" fixes (from LLVM, see below)
 problems/               the problems and tests (see problems/README.md)
 ```
 
@@ -101,3 +102,16 @@ To add a theme: put its `.css` file in `themes/` and add its file name to `theme
 (one line per theme). That's all: the Settings menu reads each theme's name and chips from the
 file itself. Midnight is always loaded underneath the chosen theme, so a theme only needs the
 variables it changes; anything it leaves out stays as in Midnight.
+
+## Quick fixes
+
+When Clang reports an error that has a safe fix, the error popup shows it as a button
+(for example **Add #include <iostream>**), and when there are two or more, a one-line bar above
+the code offers **Fix all**. Nothing is ever changed without a click, and **Fix all** only applies
+fixes that are certain: includes for standard names with one right header, and Clang's own fixes
+that are not "did you mean ...?" guesses. Everything else (ambiguous names like `abs`, alternatives
+like `=` vs `==`) waits for you to pick.
+
+`data/std-symbols.json` is made from LLVM's standard-library tables
+(`clang/lib/Tooling/Inclusions/Stdlib`, the data clangd's include fixer uses; Apache License 2.0
+with LLVM Exceptions), limited to the headers this compiler's libc++ has.

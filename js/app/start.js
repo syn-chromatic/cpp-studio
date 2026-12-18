@@ -11,6 +11,7 @@ function startApp() {
     initOutputAndStdin();
     initSplitResizer();
     initErrorReporting();
+    initQuickFixes();
     initEnvironmentChecks();
     initProblems();          // also sets up Backup and reopens Problems mode if it was open
     initMobilePanes();

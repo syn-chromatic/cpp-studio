@@ -113,3 +113,47 @@
 .status-pop button { margin-top: 7px; display: block; width: 100%; border: 0; border-radius: 6px; padding: 6px; background: var(--status-pop-button-bg); color: var(--status-pop-button-text); font-weight: 700; font-size: 12px; cursor: pointer; }
 
 .status-pop.hidden { display: none; }
+
+/* Quick fixes: "Fix | what it does" split buttons in the error popup (and under Choose) */
+.diag-tooltip { pointer-events: auto; }
+.dt-fixes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-family: var(--font-sans); }
+.dt-fix { display: inline-flex; align-items: stretch; padding: 0; border-radius: 5px; overflow: hidden; cursor: pointer; max-width: 100%;
+    border: 1px solid var(--notice-warn-border-left); background: transparent; color: var(--notice-warn-text); font: 12px var(--font-sans); text-align: left; }
+.dt-fix-go { flex: none; padding: 3px 12px; font-weight: 600; background: var(--notice-warn-bg); border-right: 1px solid var(--notice-warn-border-left); }
+.dt-fix-what { padding: 3px 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+.dt-fix-what code, .qf-expl code { font-family: var(--font-mono); color: var(--notice-warn-text); }
+.dt-fix:hover .dt-fix-go { filter: brightness(1.25); }
+.dt-fix:hover { background: color-mix(in srgb, var(--notice-warn-bg) 45%, transparent); }
+.dt-fix.guess, .qf-go.guess { border-style: dashed; }
+
+/* Quick fixes bar above the code: one line; the list opens on demand */
+.qf-bar { flex: none; margin: 6px 8px 0; padding: 5px 8px; border: 1px solid var(--notice-warn-border-left); border-radius: 7px;
+    background: var(--notice-warn-bg); color: var(--notice-warn-text); font: 12.5px var(--font-sans); }
+.qf-bar.hidden { display: none; }
+.qf-row { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.qf-row > .bi { --ic: 14px; flex: none; }
+.qf-title { font-weight: 600; white-space: nowrap; }
+.qf-fill { flex: 1; }
+.qf-bar button { font: inherit; color: inherit; cursor: pointer; }
+.qf-all { padding: 2px 10px; border-radius: 5px; font-weight: 600 !important; white-space: nowrap;
+    border: 1px solid var(--notice-warn-border-left); background: color-mix(in srgb, var(--notice-warn-border-left) 22%, transparent); }
+.qf-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 5px; white-space: nowrap;
+    border: 1px solid color-mix(in srgb, var(--notice-warn-text) 30%, transparent); background: transparent; }
+.qf-toggle .bi { --ic: 13px; }
+.qf-list { margin: 6px -3px 1px; max-height: 40vh; overflow-y: auto; padding: 3px 0;
+    border: 1px solid color-mix(in srgb, var(--notice-warn-border-left) 60%, transparent); border-radius: 6px;
+    background: color-mix(in srgb, var(--bg-editor, #1e1e1e) 55%, var(--notice-warn-bg)); }
+.qf-item { display: flex; align-items: center; gap: 10px; padding: 4px 10px; min-height: 26px; }
+.qf-tag { flex: none; min-width: 7.5em; font: 600 12px var(--font-mono); white-space: nowrap; }
+.qf-short { flex: 1; min-width: 0; color: var(--text-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qf-go { flex: none; min-width: 4.6em; padding: 2px 10px; border-radius: 5px; font-weight: 600 !important;
+    border: 1px solid var(--notice-warn-border-left); background: color-mix(in srgb, var(--notice-warn-border-left) 16%, transparent); }
+.qf-go[aria-expanded="true"] { background: color-mix(in srgb, var(--notice-warn-border-left) 32%, transparent); }
+.qf-info { flex: none; display: inline-flex; padding: 2px; border: 0; border-radius: 50%; background: transparent; opacity: .75; }
+.qf-info .bi { --ic: 16px; }
+.qf-info:hover, .qf-info.on { opacity: 1; }
+.qf-info.on { background: color-mix(in srgb, var(--notice-warn-border-left) 28%, transparent); }
+.qf-expl { margin: 0 10px 5px; padding: 6px 10px; border-left: 2px solid var(--notice-warn-border-left); border-radius: 0 5px 5px 0;
+    background: var(--notice-warn-bg); font-size: 12px; line-height: 1.45; }
+.qf-opts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 6px; justify-content: flex-end; }
+@media (max-width: 600px) { .qf-tag { min-width: 0; } .qf-short { font-size: 11.5px; } }

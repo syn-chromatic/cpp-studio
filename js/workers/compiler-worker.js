@@ -162,7 +162,7 @@ async function compile(m) {
     const args = ["clang++", ...flagsFor(std)];
     const files = Object.assign({ inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, m.extra || {}, { [m.file]: m.code }); // other Studio files, so #include "x.cpp" works
     if (check) {
-        args.push("-fsyntax-only");
+        args.push("-fsyntax-only", "-fdiagnostics-parseable-fixits"); // fix-its: exact "replace these characters with this" lines
         if (entry) { args.push("-include-pch", "pch.pch"); files["pch.pch"] = entry.bytes; files["pch.h"] = entry.header; }
         if (complete) args.push("-Xclang", "-code-completion-at=" + m.file + ":" + m.line + ":" + m.col);
     } else {
