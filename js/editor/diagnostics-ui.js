@@ -5,15 +5,24 @@ let tipTimer = null;
 let tipKey = "";
 let charWCache = { font: "", w: 8.4 };
 
+// Width of one character of code, measured on the page itself (the code font with its real size).
+// Not from getComputedStyle().font: with ligatures turned off that string is empty in Chrome, so a
+// canvas would measure a default font instead and every column would drift.
 function getCharWidth() {
-    const font = getComputedStyle(el.highlightLayer).font;
-    if (charWCache.font !== font) {
-        const ctx = document.createElement("canvas").getContext("2d");
-        ctx.font = font;
-        charWCache = { font, w: ctx.measureText("MMMMMMMMMM").width / 10 };
+    const cs = getComputedStyle(el.highlightLayer);
+    const font = cs.fontFamily + "|" + cs.fontSize;
+    if (charWCache.font !== font || !charWCache.w) {
+        const probe = document.createElement("span");
+        probe.textContent = "0".repeat(100);
+        probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;left:0;top:0";
+        el.highlightLayer.appendChild(probe);
+        const w = probe.getBoundingClientRect().width / 100;
+        probe.remove();
+        if (w > 0) charWCache = { font, w };
     }
     return charWCache.w;
 }
+if (document.fonts) document.fonts.addEventListener("loadingdone", () => { charWCache.font = ""; });
 
 // Mouse point -> {line (1-based), ch (0-based character on that line), text}. Tabs count as the
 // width they're drawn with, so tab-indented lines line up with what's under the mouse.

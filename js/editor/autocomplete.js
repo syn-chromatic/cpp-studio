@@ -115,18 +115,17 @@ function semanticSuggest(pos, word, member, snippetItems) {
 }
 
 // Put the suggestion list right under the word being typed (or above it when there's no room below)
-let sgCharW = 0, sgCharFont = null;
+let sgCharW = 0;
 function placeSuggest(pos) {
     const pop = el.intellisensePopup;
     const before = el.codeTextarea.value.slice(0, pos);
     const rows = before.split("\n");
-    const ln = rows.length, col = rows[rows.length - 1].length;
     const cs = getComputedStyle(el.codeTextarea);
-    const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    if (sgCharFont !== font) {
-        const ctx = document.createElement("canvas").getContext("2d");
-        ctx.font = font; sgCharW = ctx.measureText("MMMMMMMMMM").width / 10; sgCharFont = font;
-    }
+    const tab = parseInt(cs.tabSize, 10) || 4;
+    let col = 0; // columns as drawn: a tab reaches the next tab stop
+    for (const ch of rows[rows.length - 1]) col += ch === "\t" ? tab - (col % tab) : 1;
+    const ln = rows.length;
+    sgCharW = getCharWidth();
     const lh = parseFloat(cs.lineHeight) || 22;
     const ta = el.codeTextarea.getBoundingClientRect(), par = (pop.offsetParent || pop.parentElement).getBoundingClientRect();
     const sc = el.codeScroller.getBoundingClientRect();
