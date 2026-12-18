@@ -145,7 +145,8 @@ body {
         }
 
 .line-span {
-            display: inline-block;
+            display: block;
+            width: max-content;
             min-width: 100%;
         }
 

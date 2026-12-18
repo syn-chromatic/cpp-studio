@@ -58,8 +58,9 @@ function starterFor(p) {
 function problemKey(lab, id) { return uidOf(lab, id); }
 function statusOf(lab, id) { return progress[problemKey(lab, id)] || "new"; }
 function saveProgress() { lsSet(PROG_KEY, JSON.stringify(progress)); }
+let editorUid = null; // which problem's code is in the editor right now (null while Studio code is there)
 function saveProblemCode() {
-    if (currentProblem && appMode === "problems") lsSet(PCODE + currentProblem.uid, JSON.stringify({ code: el.codeTextarea.value, fp: currentProblem._fp, t: Date.now() }));
+    if (currentProblem && appMode === "problems" && editorUid === currentProblem.uid) lsSet(PCODE + currentProblem.uid, JSON.stringify({ code: el.codeTextarea.value, fp: currentProblem._fp, t: Date.now() }));
 }
 
 // ---------- navigation ----------
@@ -346,6 +347,7 @@ async function openProblem(lab, id) {
     lsSet("cppstudio.last", labEntry.id + "/" + entry.id);
     const saved = getSavedCode(p.uid);
     el.codeTextarea.value = saved ? saved.code : starterFor(p);
+    editorUid = p.uid;
     codeHist.use("p:" + p.uid);
     if (saved && saved.fp && saved.fp !== p._fp) showToast("This problem was updated since your code was saved. Check the statement again.", "info");
     el.stdinInput.value = "";
@@ -385,6 +387,7 @@ async function setMode(mode) {
         await openProblem(lab, last.slice(1).join("/"));
     } else {
         saveProblemCode();
+        editorUid = null;
         appMode = "studio";
         document.body.classList.remove("mode-problems");
         $("modeStudio").classList.add("active"); $("modeProblems").classList.remove("active");
@@ -645,7 +648,13 @@ function initProblems() {
         if (b.dataset.ex !== undefined) setStdin(currentProblem.examples[parseInt(b.dataset.ex, 10)].input);
         else if (b.dataset.case !== undefined) getCase(parseInt(b.dataset.case, 10)).then((c) => setStdin(c.input));
     });
-    el.codeTextarea.addEventListener("input", () => { if (appMode === "problems") saveProblemCode(); });
+    // every edit (typing, auto-indent, brackets, Format, suggestions, undo/redo...) saves; loading a problem doesn't
+    el.codeTextarea.addEventListener("codechange", () => {
+        if (appMode !== "problems" || !currentProblem || editorUid !== currentProblem.uid) return;
+        const saved = getSavedCode(currentProblem.uid), code = el.codeTextarea.value;
+        if (saved ? saved.code === code : code === starterFor(currentProblem)) return;
+        saveProblemCode();
+    });
     // Reset restores the problem's starter code in Problems mode
     document.querySelector(".tab-actions").addEventListener("click", (e) => {
         if (appMode !== "problems" || !e.target.closest("#resetBtn")) return;
