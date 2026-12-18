@@ -79,13 +79,31 @@ function clearNotice(id) {
     if (node) node.remove();
 }
 
+// Run and Tests turn into red stop buttons (■) while their own work is busy; the other one waits.
+// While the compiler downloads both wait (its Stop is in Settings → Compiler).
+let testsActive = false;
+function setRunButton(b, stop, disabled, what) {
+    if (!b) return;
+    b.classList.toggle("is-stop", stop);
+    b.disabled = stop ? false : disabled;
+    b.title = stop ? "Stop " + what : (b.dataset.title || (b.dataset.title = b.title));
+    if (!stop && b.dataset.title) b.title = b.dataset.title;
+}
+function syncRunButtons() {
+    const busy = phase === "loading" || phase === "compiling" || phase === "running";
+    const runStop = !testsActive && (phase === "compiling" || phase === "running");
+    if (!el.runBtn.dataset.title) el.runBtn.dataset.title = el.runBtn.title;
+    setRunButton(el.runBtn, runStop, busy || testsActive, "the program");
+    const rtb = document.getElementById("runTestsBtn");
+    if (rtb && !rtb.dataset.title) rtb.dataset.title = rtb.title;
+    setRunButton(rtb, testsActive, busy, "the tests");
+}
+
 function setPhase(next) {
     phase = next;
     const busy = next === "loading" || next === "compiling" || next === "running";
-    el.runBtn.disabled = busy;
     el.compileBtn.disabled = busy;
-    const rtb = document.getElementById("runTestsBtn"); if (rtb) rtb.disabled = busy;
-    el.stopBtn.classList.toggle("hidden", !busy);
+    syncRunButtons();
     const labels = {
         idle: "⚙ Ready",
         loading: "⟳ Loading compiler...",

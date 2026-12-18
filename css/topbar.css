@@ -234,3 +234,11 @@
     .btn-gear.cs-loading .gear-icon { animation: none; }
     .btn-gear.cs-loading .gear-dot { display: block; background: var(--toolchain-pill-status-dot-pulse-bg); }
 }
+
+/* Run / Tests while busy: red stop buttons with a square, same size so nothing moves */
+.btn-run .ic-play { display: inline-block; width: 11px; text-align: center; }
+.btn-run .ic-stop { display: none; width: 9px; height: 9px; border-radius: 1.5px; background: currentColor; margin: 0 1px; }
+.btn-run.is-stop .ic-play { display: none; }
+.btn-run.is-stop .ic-stop { display: inline-block; }
+.btn-run.is-stop { background-color: var(--btn-stop-bg); border-color: var(--btn-stop-border); color: var(--btn-stop-text); opacity: 1; }
+.btn-run.is-stop:hover { background-color: var(--btn-stop-hover-disabled-bg); }

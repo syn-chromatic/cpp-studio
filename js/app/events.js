@@ -163,8 +163,7 @@ function initToolbar() {
     el.preloadBtn.addEventListener("click", () => { switchPanel("build"); preloadToolchain(); });
     el.formatBtn.addEventListener("click", formatCode);
     el.compileBtn.addEventListener("click", () => compileAndRun(true));
-    el.runBtn.addEventListener("click", () => compileAndRun(false));
-    el.stopBtn.addEventListener("click", stopCurrent);
+    el.runBtn.addEventListener("click", () => { if (el.runBtn.classList.contains("is-stop")) stopCurrent(); else compileAndRun(false); });
 
     el.downloadWasmBtn.addEventListener("click", () => {
         if (!lastCompiledWasm) return;

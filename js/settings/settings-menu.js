@@ -44,8 +44,10 @@ function compilerCardHtml() {
     const name = { unloaded: "Compiler not loaded", loading: "Loading compiler", ready: "Compiler ready", failed: "Couldn't load the compiler" }[st];
     const meta = st === "loading" ? (toolchain.loaded >= CLANG_TOTAL_BYTES - 1024 ? "starting…" : `${pct}% · ${mb(toolchain.loaded)} of ${mb(CLANG_TOTAL_BYTES)} MB`)
         : st === "ready" ? `Clang ${escapeHtml(ver)}` : st === "failed" ? "try again" : `~${mb(CLANG_TOTAL_BYTES)} MB, cached after`;
-    return `<div class="st-cc"><div class="st-cc-row"><span class="st-cc-dot ${st}"></span><span class="st-cc-name">${name}</span><span class="st-cc-meta">${meta}</span></div>`
-        + (st === "loading" ? `<div class="st-cc-bar"><i style="width:${pct}%"></i></div>` : "")
+    const canReload = st === "ready" && (phase === "idle" || phase === "waiting");
+    return `<div class="st-cc"><div class="st-cc-row"><span class="st-cc-dot ${st}"></span><span class="st-cc-name">${name}</span><span class="st-cc-meta">${meta}</span>`
+        + (canReload ? `<button type="button" class="btn btn-xs st-cc-small" data-cc-reload title="Restart the compiler (quick: it comes from the browser cache)">Reload</button>` : "") + `</div>`
+        + (st === "loading" ? `<div class="st-cc-row"><div class="st-cc-bar"><i style="width:${pct}%"></i></div><button type="button" class="btn btn-xs st-cc-small st-cc-stop" data-cc-stop>Stop</button></div>` : "")
         + (st === "unloaded" || st === "failed" ? `<button type="button" class="btn btn-xs st-cc-btn" data-cc-load>${st === "failed" ? "Retry" : "Load compiler"}</button>` : "")
         + `</div>`;
 }
@@ -143,6 +145,13 @@ function initSettings() {
     });
     menu.addEventListener("click", (e) => {
         if (e.target.closest("[data-cc-load]")) { el.preloadBtn.click(); compilerCardRefresh(); return; }
+        if (e.target.closest("[data-cc-stop]")) {
+            if (phase === "loading") stopCurrent(); else { abortToolchain("cancelled"); showToast("Download cancelled", "info"); }
+            compilerCardRefresh(); return;
+        }
+        if (e.target.closest("[data-cc-reload]")) {
+            abortToolchain("reload"); preloadToolchain(); compilerCardRefresh(); return;
+        }
         if (e.target.closest(".st-theme-btn")) {
             themeOpen = !themeOpen;
             redraw();

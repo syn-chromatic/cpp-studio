@@ -106,7 +106,12 @@ function runOneTest(i, wasm) {
 
 async function runAllTests() {
     if (appMode !== "problems" || !currentProblem) return;
-    if (phase === "loading" || phase === "compiling" || phase === "running" || (testRun && !testRun.finished)) return;
+    if (phase === "loading" || phase === "compiling" || phase === "running" || (testRun && !testRun.finished) || testsActive) return;
+    testsActive = true;
+    syncRunButtons();
+    try { await runAllTestsNow(); } finally { testsActive = false; syncRunButtons(); }
+}
+async function runAllTestsNow() {
     const p = currentProblem;
     const code = el.codeTextarea.value;
     const file = activeFile;

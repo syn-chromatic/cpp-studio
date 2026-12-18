@@ -7,7 +7,10 @@ function initProblems() {
     initBackup();
     $("modeStudio").addEventListener("click", () => setMode("studio"));
     $("modeProblems").addEventListener("click", () => setMode("problems"));
-    $("runTestsBtn").addEventListener("click", runAllTests);
+    $("runTestsBtn").addEventListener("click", () => {
+        if (!$("runTestsBtn").classList.contains("is-stop")) { runAllTests(); return; }
+        if (testRun && !testRun.finished) cancelTests(); else stopCurrent();
+    });
     $("labTabs").addEventListener("click", (e) => {
         const b = e.target.closest("[data-lab]");
         if (!b) return;

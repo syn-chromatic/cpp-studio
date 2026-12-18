@@ -49,7 +49,7 @@ const el = {};
 [
     "codeTextarea", "highlightLayer", "diagLayer", "gutter", "codeScroller", "intellisensePopup",
     "activeTabTitle", "modifiedDot", "cursorPos", "preloadBtn", "formatBtn",
-    "downloadWasmBtn", "compileBtn", "stopBtn", "runBtn", "copyBtn", "resetBtn", "toolchainDot",
+    "downloadWasmBtn", "compileBtn", "runBtn", "copyBtn", "resetBtn", "toolchainDot",
     "toolchainLabel", "headerPctBadge", "topProgressTrack", "topProgressFill", "hudStageText",
     "hudBytesText", "hudSpeedText", "hudPctText", "hudBarFill", "execMetaBar", "execStatusBadge",
     "execBackendBadge", "execWasmSizeBadge", "execCompileTime", "execRunTime", "execExitCode",
