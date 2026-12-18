@@ -728,6 +728,31 @@
         .k-type .intellisense-label { color: #4ec9b0; } .k-type .is-ic { background: rgba(78,201,176,0.16); color: #4ec9b0; }
         .k-snip .intellisense-label { color: #c586c0; } .k-snip .is-ic { background: rgba(197,134,192,0.16); color: #c586c0; }
         .k-hdr .intellisense-label { color: #ce9178; } .k-hdr .is-ic { background: rgba(206,145,120,0.16); color: #ce9178; }
+        body.fs-s .code-layer, body.fs-s .gutter { font-size: 12.5px !important; }
+        body.fs-l .code-layer, body.fs-l .gutter { font-size: 16px !important; }
+        body.no-brcolors .hl-b0, body.no-brcolors .hl-b1, body.no-brcolors .hl-b2 { color: inherit; }
+        .btn-gear { width: 34px; padding: 0 !important; justify-content: center; background: rgba(200,205,215,0.10); border: 1px solid rgba(200,205,215,0.42); color: #e4e6ea; }
+        .btn-gear:hover, .btn-gear.open { background: rgba(200,205,215,0.22); }
+        .st-menu { position: fixed; z-index: 93; width: 270px; max-width: calc(100vw - 12px); max-height: calc(100vh - 70px); overflow-y: auto; background: #26272b; border: 1px solid #44474f; border-radius: 10px; padding: 8px 12px 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); color: #ddd; font-family: var(--font-sans); }
+        .st-menu.hidden { display: none; }
+        .st-title { font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: #8a8d95; padding: 4px 0 4px; }
+        .st-row { display: flex; align-items: center; gap: 7px; padding: 6px 0; font-size: 12.5px; }
+        .st-name { flex: 0 1 auto; min-width: 0; }
+        .st-fill { flex: 1; }
+        .st-q { width: 17px; height: 17px; flex: 0 0 auto; border-radius: 50%; border: 1px solid #5a5d66; background: transparent; color: #a7abb3; font: 700 10px var(--font-sans); cursor: pointer; padding: 0; line-height: 15px; }
+        .st-q:hover, .st-q.on { border-color: #ff9f1c; color: #ffcf8a; background: rgba(255,159,28,0.15); }
+        .st-help { background: #1b1c1e; border: 1px solid #3a3c42; border-radius: 7px; padding: 8px 10px; margin: 0 0 4px; font-size: 11.5px; color: #b8bcc4; line-height: 1.45; }
+        .st-help.hidden { display: none; }
+        .st-tg { width: 32px; height: 18px; flex: 0 0 auto; border: 0; border-radius: 99px; background: #3a3c42; position: relative; cursor: pointer; padding: 0; }
+        .st-tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #9a9da5; transition: left .15s; }
+        .st-tg.on { background: rgba(255,159,28,0.6); }
+        .st-tg.on::after { left: 16px; background: #fff; }
+        .st-seg { display: inline-flex; border: 1px solid #44474f; border-radius: 6px; overflow: hidden; flex: 0 0 auto; }
+        .st-seg button { border: 0; background: transparent; color: #aaa; font: 600 11px var(--font-sans); padding: 3px 9px; cursor: pointer; }
+        .st-seg button.on { background: rgba(255,159,28,0.25); color: #ffcf8a; }
+        .is-loading { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: #8a8d95; font: italic 11.5px var(--font-sans); border-top: 1px solid #333; }
+        .is-loading:first-child { border-top: 0; }
+        .is-spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #3a3d45; border-top-color: #8aa4d6; animation: bldSpin 0.8s linear infinite; flex: 0 0 auto; }
         .is-sec { padding: 6px 10px 3px; font: 600 10px var(--font-sans); letter-spacing: 0.6px; text-transform: uppercase; color: #7d7d7d; }
         .is-sec:not(:first-child) { border-top: 1px solid #333; margin-top: 2px; }
         .intellisense-detail {
@@ -1465,7 +1490,7 @@
 
             <button id="downloadWasmBtn" class="btn btn-wasm" disabled title="Download compiled .wasm binary">.wasm</button>
             <button id="compileBtn" class="btn btn-compile" title="Compile C++17 to .wasm without running">Compile</button>
-            <button id="backupBtn" class="btn btn-backup" title="Back up or restore your code and progress"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="lbl">Backup</span></button>
+            <button id="backupBtn" class="btn btn-backup" title="Back up or restore your code and progress"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="lbl">Backup</span></button><button id="settingsBtn" class="btn btn-gear" title="Settings" aria-label="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
             <button id="stopBtn" class="btn btn-stop hidden" title="Stop the current download, compile or program">Stop</button>
             <button id="runTestsBtn" class="btn btn-run" title="Compile once and run every test of this problem">&#9654; <span class="long">Run all tests</span><span class="short">Tests</span></button>
             <button id="runBtn" class="btn btn-run" title="Compile & run on this device (Ctrl+Enter)">&#9654; Run <span class="kbd-hint">(Ctrl+Enter)</span></button>
@@ -1699,7 +1724,6 @@
 "use strict";
 // Compiler worker: loads the real Clang/LLD WebAssembly toolchain (@yowasp/clang) and compiles C++17.
 let runClang = null;
-let queue = Promise.resolve();
 // Precompiled headers (PCH) make live checks ~5x faster. A PCH holds exactly the file's leading
 // #include <...> lines, so diagnostics are identical to compiling the whole file.
 const pchCache = new Map();   // prelude -> { bytes, header }
@@ -1723,12 +1747,30 @@ function extractPrelude(code) {
     return inc.length ? inc.join("\n") + "\n" : "";
 }
 
+// Jobs run one at a time. A completion request goes to the front of the waiting line (only the newest one is kept),
+// so suggestions never wait behind background error checks.
+let jobs = [], pumping = false;
 self.onmessage = (e) => {
     const m = e.data;
-    queue = queue
-        .then(() => (m.type === "load" ? load(m) : m.type === "compile" ? compile(m) : m.type === "buildPch" ? buildPch(m) : null))
-        .catch((err) => self.postMessage({ type: "workerError", message: String((err && err.message) || err) }));
+    if (m.type === "compile" && m.mode === "complete") {
+        jobs = jobs.filter((j) => {
+            if (j.type === "compile" && j.mode === "complete") { self.postMessage({ type: "compiled", id: j.id, ok: false, cancelled: true }); return false; }
+            return true;
+        });
+        jobs.unshift(m);
+    } else jobs.push(m);
+    pump();
 };
+async function pump() {
+    if (pumping) return;
+    pumping = true;
+    while (jobs.length) {
+        const m = jobs.shift();
+        try { await (m.type === "load" ? load(m) : m.type === "compile" ? compile(m) : m.type === "buildPch" ? buildPch(m) : null); }
+        catch (err) { self.postMessage({ type: "workerError", message: String((err && err.message) || err) }); }
+    }
+    pumping = false;
+}
 
 async function load(m) {
     let loaded = 0, lastPost = 0, fromCache = false;
@@ -2254,6 +2296,11 @@ int main() {
 
             const HELLO = '#include <iostream>\n\nint main() {\n    std::cout << "Hello, World!\\n";\n    return 0;\n}\n';
             const STUDIO_KEY = "cppstudio.studio.v1";
+            // ---- user settings ----
+            const SETTINGS_KEY = "cppstudio.settings.v1";
+            const SETTINGS_DEF = { fontSize: "m", tabSize: 4, autoClose: true, smartBackspace: true, suggestions: true, liveErrors: true, bracketColors: true, autoload: true };
+            const settings = Object.assign({}, SETTINGS_DEF, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; } catch (_) { return {}; } })());
+            const indentUnit = () => " ".repeat(settings.tabSize === 2 ? 2 : 4);
             const projectBuffers = { "main.cpp": HELLO };
 
             // =================================================================
@@ -2941,6 +2988,7 @@ int main() {
             }
 
             function openAutocomplete(force = false) {
+                if (!force && !settings.suggestions) { el.intellisensePopup.classList.add("hidden"); return; }
                 const pos = el.codeTextarea.selectionStart;
                 const before = el.codeTextarea.value.slice(0, pos);
                 const lineText = before.split("\n").pop() || "";
@@ -3030,15 +3078,13 @@ int main() {
                     if (w) sem = sem.concat(pool.filter((it) => !it.label.toLowerCase().startsWith(w) && it.label.toLowerCase().includes(w)));
                     if (!member && w.length < 2) sem = [];
                     const merged = snippetItems.concat(sem.slice(0, 80).map((it) => ({ ...it, replaceLen: word.length })));
-                    if (!merged.length) {
-                        if (loading && member) { suggestItems = [{ label: "Loading suggestions…", detail: "", insert: "", replaceLen: 0, inert: true }]; suggestIdx = 0; showSuggest(pos); }
-                        else el.intellisensePopup.classList.add("hidden");
-                        return;
-                    }
+                    if (loading) merged.push({ label: "Loading suggestions…", detail: "", insert: "", replaceLen: 0, inert: true });
+                    if (!merged.length) { el.intellisensePopup.classList.add("hidden"); return; }
                     suggestItems = groupSuggestions(merged); suggestIdx = 0; showSuggest(pos);
                 };
                 if (semCache.key === key && semCache.items) { show(semCache.items, false); return; }
                 if (toolchain.state !== "ready") { show(null, false); return; }
+                if (!member && word.length < 2) { show(null, false); return; }
                 show(null, true);
                 if (semPendingKey === key) return; // same spot already being completed
                 clearTimeout(semTimer);
@@ -3092,7 +3138,8 @@ int main() {
             // group the list (Snippets, Functions, Variables, Types) keeping each group's order
             function groupSuggestions(list) {
                 const order = IS_GROUPS.map((g) => g[0]);
-                return list.map((it, i) => [it, i]).sort((a, b) => (order.indexOf(kindOf(a[0])) - order.indexOf(kindOf(b[0]))) || a[1] - b[1]).map((x) => x[0]);
+                const rank = (it) => { const r = order.indexOf(kindOf(it)); return r < 0 ? 99 : r; };
+                return list.map((it, i) => [it, i]).sort((a, b) => (rank(a[0]) - rank(b[0])) || a[1] - b[1]).map((x) => x[0]);
             }
             function renderAutocompleteList() {
                 let html = "", lastKind = null;
@@ -3102,6 +3149,7 @@ int main() {
                     const g = IS_GROUPS.find((x) => x[0] === k);
                     if (k !== lastKind && g && groups.size > 1) html += `<div class="is-sec">${g[1]}</div>`;
                     lastKind = k;
+                    if (item.inert) { html += `<div class="is-loading"><span class="is-spin"></span>${escapeHtml(item.label)}</div>`; return; }
                     html += `<button type="button" class="intellisense-item k-${k || "none"} ${i === suggestIdx ? "selected" : ""}" data-idx="${i}">
                         <span class="is-left">${g ? `<span class="is-ic">${g[2]}</span>` : ""}<span class="intellisense-label">${escapeHtml(item.label)}</span></span>
                         <span class="intellisense-detail">${escapeHtml(item.detail)}</span>
@@ -3645,6 +3693,7 @@ int main() {
             }
             function scheduleCheck(delay = 700) {
                 clearTimeout(checkTimer);
+                if (!settings.liveErrors) return;
                 if (toolchain.state !== "ready") return;
                 checkTimer = setTimeout(runCheck, delay);
             }
@@ -4077,6 +4126,7 @@ int main() {
                 function redo() { check(); if (!cur || cur.i >= cur.st.length - 1) return; cur.i++; cur.t = 0; apply(cur.st[cur.i]); }
                 function reset() { if (!cur) use("default"); cur.st = [snap()]; cur.i = 0; cur.t = 0; notify(); }
                 function drop(key) { maps.delete(key); }
+                function breakStep() { if (cur) cur.t = 0; }
                 function rekey(a, b) { if (maps.has(a)) { maps.set(b, maps.get(a)); maps.delete(a); } }
                 const api = { onState: null };
                 function canUndo() { return !!cur && (cur.i > 0 || ta.value !== cur.st[cur.i].v); }
@@ -4093,7 +4143,7 @@ int main() {
                     if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
                     else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
                 });
-                return Object.assign(api, { use, check, undo, redo, reset, drop, rekey, canUndo, canRedo, notify });
+                return Object.assign(api, { use, check, undo, redo, reset, drop, rekey, breakStep, canUndo, canRedo, notify });
             }
 
             // Small confirmation popover anchored under a button
@@ -4114,6 +4164,210 @@ int main() {
                 setTimeout(() => { document.addEventListener("pointerdown", outside, true); document.addEventListener("keydown", onKey, true); pop.querySelector(".cp-ok").focus(); }, 0);
             }
             window.confirmPop = confirmPop;
+
+            // ---- VS Code-style editing helpers (keyboard and phone keyboards alike) ----
+            const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
+            function edit(start, end, text, caretA, caretB, ownStep) {
+                const ta = el.codeTextarea, v = ta.value;
+                if (ownStep && codeHist) { codeHist.check(); codeHist.breakStep(); } // commands get their own undo step
+                ta.value = v.slice(0, start) + text + v.slice(end);
+                ta.setSelectionRange(caretA, caretB === undefined ? caretA : caretB);
+                handleCodeInput();
+                if (ownStep && codeHist) codeHist.breakStep();
+                updateCursorStatus();
+            }
+            const lineStartAt = (v, a) => v.lastIndexOf("\n", a - 1) + 1;
+            function selectedLines(v, a, b) {
+                const start = lineStartAt(v, a);
+                const stop = b > a && v[b - 1] === "\n" ? b - 1 : b;
+                let end = v.indexOf("\n", stop);
+                if (end < 0) end = v.length;
+                return { start, end };
+            }
+            function shouldOvertype(v, a, c) {
+                const ls = lineStartAt(v, a);
+                let le = v.indexOf("\n", a); if (le < 0) le = v.length;
+                const line = v.slice(ls, le);
+                if (c === '"' || c === "'") return (line.split(c).length - 1) % 2 === 0;
+                const open = { ")": "(", "]": "[", "}": "{" }[c];
+                return line.split(c).length - 1 >= line.split(open).length - 1;
+            }
+            function doEnter() {
+                const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+                const cur = v.slice(lineStartAt(v, a), a);
+                const indent = (cur.match(/^[ \t]*/) || [""])[0], unit = indentUnit();
+                const opens = /[{(\[]\s*$/.test(cur);
+                const after = v.slice(b), lead = (after.match(/^[ \t]*/) || [""])[0];
+                if (opens && /^[}\])]/.test(after.slice(lead.length))) {
+                    // {|}  ->  {\n    |\n}
+                    edit(a, b + lead.length, "\n" + indent + unit + "\n" + indent, a + 1 + indent.length + unit.length);
+                    return;
+                }
+                const add = /\{\s*$/.test(cur) ? unit : "";
+                edit(a, b, "\n" + indent + add, a + 1 + indent.length + add.length);
+            }
+            function indentLines(out) {
+                const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, unit = indentUnit();
+                const { start, end } = selectedLines(v, a, b);
+                const lines = v.slice(start, end).split("\n");
+                let firstShift = 0, total = 0;
+                const changed = lines.map((ln, i) => {
+                    if (out) {
+                        const n = Math.min(unit.length, (ln.match(/^ */) || [""])[0].length);
+                        if (i === 0) firstShift = -n; total -= n; return ln.slice(n);
+                    }
+                    if (!ln.trim() && lines.length > 1) return ln;
+                    if (i === 0) firstShift = unit.length; total += unit.length; return unit + ln;
+                });
+                edit(start, end, changed.join("\n"), Math.max(start, a + firstShift), Math.max(start, b + total), true);
+            }
+            function toggleComment() {
+                const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+                const { start, end } = selectedLines(v, a, b);
+                const lines = v.slice(start, end).split("\n");
+                const used = lines.filter((l) => l.trim());
+                const allCommented = used.length && used.every((l) => /^\s*\/\//.test(l));
+                const minIndent = Math.min(...used.map((l) => (l.match(/^ */) || [""])[0].length), 999);
+                let delta0 = 0, total = 0;
+                const out = lines.map((l, i) => {
+                    if (!l.trim()) return l;
+                    if (allCommented) { const r = l.replace(/^(\s*)\/\/ ?/, "$1"); const d = r.length - l.length; if (i === 0) delta0 = d; total += d; return r; }
+                    const r = l.slice(0, minIndent) + "// " + l.slice(minIndent); if (i === 0) delta0 = 3; total += 3; return r;
+                });
+                edit(start, end, out.join("\n"), Math.max(start, a + delta0), Math.max(start, b + total), true);
+            }
+            function moveLines(dir, copy) {
+                const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+                const { start, end } = selectedLines(v, a, b);
+                const block = v.slice(start, end);
+                if (copy) {
+                    edit(end, end, "\n" + block, dir > 0 ? a + block.length + 1 : a, dir > 0 ? b + block.length + 1 : b, true);
+                    return;
+                }
+                if (dir < 0) {
+                    if (start === 0) return;
+                    const ps = lineStartAt(v, start - 1), prev = v.slice(ps, start - 1);
+                    edit(ps, end, block + "\n" + prev, a - prev.length - 1, b - prev.length - 1, true);
+                } else {
+                    if (end >= v.length) return;
+                    let ne = v.indexOf("\n", end + 1); if (ne < 0) ne = v.length;
+                    const next = v.slice(end + 1, ne);
+                    edit(start, ne, next + "\n" + block, a + next.length + 1, b + next.length + 1, true);
+                }
+            }
+            // typed characters, Backspace and Enter arrive here on every keyboard, including phone keyboards
+            function onBeforeInput(e) {
+                if (e.isComposing) return;
+                const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, t = e.inputType;
+                if (t === "insertLineBreak" || t === "insertParagraph") { e.preventDefault(); doEnter(); return; }
+                if (t === "insertText" && e.data && e.data.length === 1) {
+                    const c = e.data, next = v[a] || "", prev = v[a - 1] || "";
+                    if (settings.autoClose) {
+                        if (a !== b && PAIRS[c]) { e.preventDefault(); edit(a, b, c + v.slice(a, b) + PAIRS[c], a + 1, b + 1); return; }
+                        if (a === b && /[)\]}"']/.test(c) && next === c && shouldOvertype(v, a, c)) { e.preventDefault(); ta.setSelectionRange(a + 1, a + 1); updateCursorStatus(); return; }
+                        if (a === b && PAIRS[c]) {
+                            const quote = c === '"' || c === "'";
+                            const before = v.slice(lineStartAt(v, a), a);
+                            const okNext = !next || /[\s)\]};,]/.test(next);
+                            if (okNext && !(quote && (/\w/.test(prev) || insideString(before))) && !/\/\//.test(before)) {
+                                e.preventDefault(); edit(a, a, c + PAIRS[c], a + 1); return;
+                            }
+                        }
+                    }
+                    if (c === "}" && a === b) {
+                        const before = v.slice(lineStartAt(v, a), a);
+                        if (/^ +$/.test(before)) {
+                            const unit = indentUnit().length, cut = ((before.length - 1) % unit) + 1;
+                            e.preventDefault(); edit(a - cut, a, "}", a - cut + 1); return;
+                        }
+                    }
+                    return;
+                }
+                if (t === "deleteContentBackward" && a === b && a > 0) {
+                    const prev = v[a - 1], next = v[a];
+                    if (settings.autoClose && PAIRS[prev] && PAIRS[prev] === next) { e.preventDefault(); edit(a - 1, a + 1, "", a - 1); return; }
+                    if (settings.smartBackspace) {
+                        const before = v.slice(lineStartAt(v, a), a);
+                        if (/^ +$/.test(before)) {
+                            const unit = indentUnit().length, cut = ((before.length - 1) % unit) + 1;
+                            if (cut > 1) { e.preventDefault(); edit(a - cut, a, "", a - cut); return; }
+                        }
+                    }
+                }
+            }
+
+            // ---- settings dropdown (gear next to Backup) ----
+            const SETTING_ROWS = [
+                { k: "fontSize", label: "Font size", opts: [["s", "S"], ["m", "M"], ["l", "L"]], help: "Size of the code in the editor." },
+                { k: "tabSize", label: "Tab size", opts: [[2, "2"], [4, "4"]], help: "How many spaces one indent level uses. Tab, Enter and Backspace all follow it." },
+                { k: "autoClose", label: "Auto-close brackets", help: "Typing ( [ { or a quote adds the closing one. Typing the closing one yourself just steps over it, and Enter between { } opens an indented line." },
+                { k: "smartBackspace", label: "Smart backspace", help: "In the spaces at the start of a line, Backspace removes a whole indent level instead of one space. Anywhere else it deletes one character as usual." },
+                { k: "suggestions", label: "Suggestions", help: "Shows matching functions, variables and snippets while you type. Ctrl+Space still opens the list when this is off." },
+                { k: "liveErrors", label: "Check errors as I type", help: "Underlines mistakes a moment after you stop typing. When off, errors only show when you press Run." },
+                { k: "bracketColors", label: "Bracket colours", help: "Colours matching ( ) [ ] { } by how deeply they are nested, so you can see which ones belong together." },
+                { k: "autoload", label: "Load compiler on start", help: "Starts loading the compiler as soon as the page opens, so Run is ready sooner. When off, it loads the first time you press Run. On phones it only loads by itself after the first successful load." }
+            ];
+            function applySettings() {
+                document.body.classList.toggle("fs-s", settings.fontSize === "s");
+                document.body.classList.toggle("fs-l", settings.fontSize === "l");
+                document.body.classList.toggle("no-brcolors", !settings.bracketColors);
+                if (!settings.liveErrors) { clearTimeout(checkTimer); diagnostics = []; checkState = "off"; syncDiagnosticsUI(); }
+                renderEditor();
+            }
+            function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
+            function initSettings() {
+                const btn = document.getElementById("settingsBtn");
+                if (!btn) return;
+                const menu = document.createElement("div");
+                menu.className = "st-menu hidden";
+                menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", "Settings");
+                document.body.appendChild(menu);
+                const draw = () => {
+                    menu.innerHTML = `<div class="st-title">Settings</div>` + SETTING_ROWS.map((r) => {
+                        const ctl = r.opts
+                            ? `<span class="st-seg">${r.opts.map(([v, t]) => `<button type="button" data-k="${r.k}" data-v="${v}" class="${String(settings[r.k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</span>`
+                            : `<button type="button" class="st-tg${settings[r.k] ? " on" : ""}" data-k="${r.k}" role="switch" aria-checked="${!!settings[r.k]}" aria-label="${escapeHtml(r.label)}"></button>`;
+                        return `<div class="st-row"><span class="st-name">${escapeHtml(r.label)}</span><span class="st-fill"></span>${ctl}<button type="button" class="st-q" data-help="${r.k}" aria-label="What does ${escapeHtml(r.label)} do?">?</button></div><div class="st-help hidden" data-for="${r.k}">${escapeHtml(r.help)}</div>`;
+                    }).join("");
+                };
+                const place = () => {
+                    const r = btn.getBoundingClientRect();
+                    menu.style.top = (r.bottom + 6) + "px";
+                    menu.style.left = Math.max(6, Math.min(r.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - 6)) + "px";
+                };
+                const close = () => { menu.classList.add("hidden"); btn.classList.remove("open"); };
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (!menu.classList.contains("hidden")) { close(); return; }
+                    draw(); menu.classList.remove("hidden"); btn.classList.add("open"); place();
+                });
+                menu.addEventListener("click", (e) => {
+                    const q = e.target.closest("[data-help]");
+                    if (q) {
+                        const h = menu.querySelector(`.st-help[data-for="${q.dataset.help}"]`);
+                        const show = h.classList.contains("hidden");
+                        menu.querySelectorAll(".st-help").forEach((x) => x.classList.add("hidden"));
+                        menu.querySelectorAll(".st-q").forEach((x) => x.classList.remove("on"));
+                        if (show) { h.classList.remove("hidden"); q.classList.add("on"); }
+                        return;
+                    }
+                    const c = e.target.closest("[data-k]");
+                    if (!c) return;
+                    const k = c.dataset.k;
+                    if (c.dataset.v !== undefined) settings[k] = k === "tabSize" ? Number(c.dataset.v) : c.dataset.v;
+                    else settings[k] = !settings[k];
+                    saveSettings();
+                    const openHelp = menu.querySelector(".st-help:not(.hidden)");
+                    const keep = openHelp ? openHelp.dataset.for : null;
+                    draw();
+                    if (keep) { menu.querySelector(`.st-help[data-for="${keep}"]`).classList.remove("hidden"); menu.querySelector(`[data-help="${keep}"]`).classList.add("on"); }
+                    applySettings();
+                    if (k === "liveErrors" && settings.liveErrors) scheduleCheck(100);
+                });
+                document.addEventListener("pointerdown", (e) => { if (!menu.classList.contains("hidden") && !menu.contains(e.target) && !btn.contains(e.target)) close(); }, true);
+                document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.classList.contains("hidden")) close(); });
+                window.addEventListener("resize", () => { if (!menu.classList.contains("hidden")) place(); });
+            }
 
             const FILE_RX = /^[A-Za-z0-9_.\-]{1,40}$/;
             const BURGER = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -4347,10 +4601,13 @@ int main() {
                     else hideDiagTooltip();
                 }, { passive: false });
 
+                el.codeTextarea.addEventListener("beforeinput", onBeforeInput);
                 el.codeTextarea.addEventListener("input", () => {
                     handleCodeInput();
                     openAutocomplete(false);
                 });
+                initSettings();
+                applySettings();
 
                 el.codeTextarea.addEventListener("click", () => {
                     updateCursorStatus();
@@ -4363,23 +4620,20 @@ int main() {
 
                 el.codeTextarea.addEventListener("keydown", (e) => {
                     if (!el.intellisensePopup.classList.contains("hidden")) {
-                        if (e.key === "ArrowDown") {
+                        const real = suggestItems.filter((x) => !x.inert).length;
+                        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && real) {
                             e.preventDefault();
-                            suggestIdx = (suggestIdx + 1) % suggestItems.length;
+                            const n = real; // the loading row (if any) is always last
+                            suggestIdx = e.key === "ArrowDown" ? (suggestIdx + 1) % n : (suggestIdx - 1 + n) % n;
                             renderAutocompleteList();
                             return;
                         }
-                        if (e.key === "ArrowUp") {
-                            e.preventDefault();
-                            suggestIdx = (suggestIdx - 1 + suggestItems.length) % suggestItems.length;
-                            renderAutocompleteList();
-                            return;
-                        }
-                        if (e.key === "Enter" || e.key === "Tab") {
+                        if ((e.key === "Enter" || e.key === "Tab") && real && !(suggestItems[suggestIdx] || {}).inert) {
                             e.preventDefault();
                             applyAutocomplete(suggestIdx);
                             return;
                         }
+                        if (e.key === "Enter" || e.key === "Tab") el.intellisensePopup.classList.add("hidden");
                         if (e.key === "Escape") {
                             e.preventDefault();
                             el.intellisensePopup.classList.add("hidden");
@@ -4393,27 +4647,23 @@ int main() {
                         return;
                     }
 
-                    if (e.key === "Tab") {
+                    if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
                         e.preventDefault();
-                        const s = el.codeTextarea.selectionStart;
-                        const end = el.codeTextarea.selectionEnd;
-                        el.codeTextarea.value = el.codeTextarea.value.slice(0, s) + "    " + el.codeTextarea.value.slice(end);
-                        el.codeTextarea.setSelectionRange(s + 4, s + 4);
-                        handleCodeInput();
+                        const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+                        if (e.shiftKey || v.slice(a, b).includes("\n")) { indentLines(e.shiftKey); return; }
+                        const unit = indentUnit().length, col = a - lineStartAt(v, a);
+                        const sp = " ".repeat(unit - (col % unit)); // to the next tab stop, like VS Code
+                        edit(a, b, sp, a + sp.length);
                         return;
+                    }
+                    if ((e.ctrlKey || e.metaKey) && (e.key === "/" || e.code === "Slash")) { e.preventDefault(); toggleComment(); return; }
+                    if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+                        e.preventDefault(); moveLines(e.key === "ArrowUp" ? -1 : 1, e.shiftKey); return;
                     }
 
                     if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
                         e.preventDefault();
-                        const pos = el.codeTextarea.selectionStart;
-                        const currLine = el.codeTextarea.value.slice(0, pos).split("\n").pop() || "";
-                        const indentMatch = currLine.match(/^(\s*)/);
-                        let indent = indentMatch ? indentMatch[1] : "";
-                        if (currLine.trim().endsWith("{")) indent += "    ";
-                        el.codeTextarea.value = el.codeTextarea.value.slice(0, pos) + "\n" + indent + el.codeTextarea.value.slice(el.codeTextarea.selectionEnd);
-                        const nextPos = pos + 1 + indent.length;
-                        el.codeTextarea.setSelectionRange(nextPos, nextPos);
-                        handleCodeInput();
+                        doEnter();
                     }
                 });
 
@@ -4559,7 +4809,7 @@ int main() {
                     showNotice("crashed", "warn", "<strong>The last attempt to load the compiler did not finish.</strong> The page was probably closed or reloaded, or the browser ran out of memory and closed the tab (common on phones). If it happens again, use a desktop browser.");
                 }
                 // Desktop: start loading the compiler right away (skipped after a crashed attempt, and on phones, which are asked first)
-                if ((!IS_MOBILE || mobileOk()) && !el.preloadBtn.disabled && !document.getElementById("notice-crashed")) {
+                if (settings.autoload && (!IS_MOBILE || mobileOk()) && !el.preloadBtn.disabled && !document.getElementById("notice-crashed")) {
                     setTimeout(preloadToolchain, 300);
                 }
                 if (IS_MOBILE && !mobileOk()) {
