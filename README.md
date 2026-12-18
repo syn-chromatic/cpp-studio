@@ -111,6 +111,22 @@ knows the standard library, your own functions and your other Studio files. If t
 the same spot, it shows in its own card underneath; Clang's notes are folded away, and identical
 notes are shown once, as a small pile with "(N times)".
 
+## Matching iRunner (Microsoft Visual C++)
+
+iRunner compiles with Microsoft Visual C++ 2017, whose standard headers differ from LLVM's libc++
+used here. Two checks make code that iRunner would reject fail here too:
+
+- **Headers newer than the chosen standard** are an error on the `#include` line (libc++ ships
+  them empty, so they would quietly compile). Only includes in your own file count; the library's
+  own internal includes are left alone.
+- **Missing headers**: every standard name you use must have its header included (`string` needs
+  `<string>`, `sort` needs `<algorithm>`), even when another header happened to bring it in here.
+  Clang decides which names are standard: the file is checked once more without
+  `using namespace std;` and with calls written as `(name)(...)` (no argument-dependent lookup).
+  Names Visual C++ always provides (`min`, `max`, `size_t`, anything from `<utility>`) are not
+  reported, and neither are C functions like `memset`. Run and Tests stop until it's fixed, and
+  each error has a Fix that adds the include.
+
 ## Quick fixes
 
 When Clang reports an error that has a safe fix, the error popup shows a **Fix** button with what

@@ -54,8 +54,15 @@ async function runCheck() {
         syncDiagnosticsUI();
     } else if (file === activeFile && code === el.codeTextarea.value) {
         clearNotice("check-failed");
-        setDiagnostics(parseClangDiagnostics(res.stderr, file, code), code);
+        const diags = parseClangDiagnostics(res.stderr, file, code);
+        setDiagnostics(diags, code);
         if (res.pch === "missing" && res.prelude) schedulePchBuild(res.prelude);
+        // compiles cleanly: check that every standard name has its header (see header-check.js)
+        if (!diags.some((d) => d.severity === "error")) {
+            findMissingHeaders(file, code).then((extra) => {
+                if (extra.length && file === activeFile && code === el.codeTextarea.value) setDiagnostics(diags.concat(extra), code);
+            });
+        }
     } else {
         checkDirty = true;
     }

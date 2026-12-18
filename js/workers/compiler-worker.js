@@ -188,6 +188,7 @@ async function compile(m) {
     const files = Object.assign({ inc: incFiles(std) }, m.extra || {}, { [m.file]: m.code }); // other Studio files, so #include "x.cpp" works
     if (check) {
         args.push("-fsyntax-only", "-fdiagnostics-parseable-fixits"); // fix-its: exact "replace these characters with this" lines
+        if (m.allErrors) args.push("-ferror-limit=0");
         if (entry) { args.push("-include-pch", "pch.pch"); files["pch.pch"] = entry.bytes; files["pch.h"] = entry.header; }
         if (complete) args.push("-Xclang", "-code-completion-at=" + m.file + ":" + m.line + ":" + m.col);
     } else {

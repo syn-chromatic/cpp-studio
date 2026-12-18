@@ -67,10 +67,22 @@ async function compileAndRun(compileOnly = false) {
         return;
     }
 
+    let diags = [];
     if (!res.internal && file === activeFile && code === el.codeTextarea.value) {
-        setDiagnostics(parseClangDiagnostics(res.stderr, file, code), code);
+        diags = parseClangDiagnostics(res.stderr, file, code);
+        setDiagnostics(diags, code);
     }
     if (checkDirty) scheduleCheck(150);
+    // it built: still stop if a standard name's header isn't included (iRunner would fail)
+    if (res.ok) {
+        const missing = await findMissingHeaders(file, code);
+        if (missing.length) {
+            if (file === activeFile && code === el.codeTextarea.value) setDiagnostics(diags.concat(missing), code);
+            showCompileFailure(missingHeaderText(file, missing), compileMs, "clang++ -std=" + cppStd());
+            setPhase("idle");
+            return;
+        }
+    }
 
     if (!res.ok) {
         const text = res.internal

@@ -141,7 +141,18 @@ async function runAllTestsNow() {
     const compileMs = Math.round(performance.now() - t0);
     clearNotice("compile-slow");
     if (res.cancelled) { if (phase === "compiling") setPhase("idle"); renderTests(); return; }
-    if (!res.internal && file === activeFile && code === el.codeTextarea.value) setDiagnostics(parseClangDiagnostics(res.stderr, file, code), code);
+    const diags = !res.internal ? parseClangDiagnostics(res.stderr, file, code) : [];
+    if (!res.internal && file === activeFile && code === el.codeTextarea.value) setDiagnostics(diags, code);
+    // it built: still stop if a standard name's header isn't included (iRunner would fail)
+    const missing = res.ok ? await findMissingHeaders(file, code) : [];
+    if (missing.length) {
+        if (file === activeFile && code === el.codeTextarea.value) setDiagnostics(diags.concat(missing), code);
+        showCompileFailure(missingHeaderText(file, missing), compileMs, "clang++ -std=" + cppStd());
+        switchPanel("output");
+        setPhase("idle");
+        renderTests("Compilation failed");
+        return;
+    }
     if (!res.ok) {
         showCompileFailure(res.internal ? "Internal compiler failure: " + res.stderr : (res.stderr.trim() || "Compilation failed."), compileMs, "clang++ -std=" + cppStd());
         switchPanel("output");

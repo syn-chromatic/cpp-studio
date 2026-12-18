@@ -22,6 +22,7 @@ let quickFixesFor = "";      // checkKeyNow() they were made for
 let qfOpen = false;          // the bar's list is open
 
 const QF_NAME_RX = [
+    [/^'(\w+)' is from <[^>]+>(?: or <[^>]+>)*, (?:which is|and neither is) not included/, "std"],
     [/no (?:member|template) named '(\w+)' in namespace 'std'/, "std"],
     [/(?:implicit instantiation of undefined template|variable has incomplete type|incomplete type) '(?:const )?std::(\w+)/, "std"],
     [/no template named '(\w+)'(?:;|$)/, "bare"],
