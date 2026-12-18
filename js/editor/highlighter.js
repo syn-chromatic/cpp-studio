@@ -24,14 +24,17 @@ const HL = (() => {
     const ESC_RX = /\\(?:x[0-9a-fA-F]+|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|[0-7]{1,3}|\r?\n|.)/g;
     const PH_RX = /%(?:%|[-+ #0']*(?:\*|\d+)?(?:\.(?:\*|\d+))?(?:hh|h|ll|l|L|z|j|t|q)?[diouxXeEfFgGaAcspn])/g;
     const isIdStart = (c) => /[A-Za-z_$]/.test(c);
+    const WS_Y = /[ \t\r\f\v]+/y, ID_Y = /[A-Za-z_$][\w$]*/y;
+    const isDigit = (k) => k >= 48 && k <= 57;
+    const isIdK = (k) => (k >= 65 && k <= 90) || (k >= 97 && k <= 122) || k === 95 || k === 36;
 
     function lex(s) {
         const T = [];
         let i = 0, lineStart = true, pp = null; // pp: {dir, line}
         let ppLine = 0;
-        const push = (k, v, x) => { const t = { k, v, pp: pp ? pp.id : 0, dir: pp ? pp.dir : "" }; if (x) Object.assign(t, x); T.push(t); };
+        const push = (k, v, x) => { T.push({ k, v, pp: pp ? pp.id : 0, dir: pp ? pp.dir : "", raw: !!(x && x.raw), tmplEnd: false }); };
         while (i < s.length) {
-            const c = s[i], c2 = s.substr(i, 2);
+            const c = s[i], k0 = s.charCodeAt(i), k1 = s.charCodeAt(i + 1);
             if (c === "\n") {
                 push("nl", "\n");
                 i++;
@@ -40,13 +43,16 @@ const HL = (() => {
                 continue;
             }
             let m;
-            if ((m = /^[ \t\r\f\v]+/.exec(s.slice(i, i + 200)))) { push("ws", m[0]); i += m[0].length; continue; }
-            if (c2 === "//") {
+            if (k0 === 32 || k0 === 9 || k0 === 13 || k0 === 12 || k0 === 11) {
+                WS_Y.lastIndex = i; m = WS_Y.exec(s); const w = m[0].length > 200 ? m[0].slice(0, 200) : m[0];
+                push("ws", w); i += w.length; continue;
+            }
+            if (k0 === 47 && k1 === 47) {
                 let j = i;
                 while (j < s.length && !(s[j] === "\n" && s[j - 1] !== "\\")) j++;
                 push("cmt", s.slice(i, j)); i = j; continue;
             }
-            if (c2 === "/*") {
+            if (k0 === 47 && k1 === 42) {
                 let j = s.indexOf("*/", i + 2); j = j < 0 ? s.length : j + 2;
                 push("cmt", s.slice(i, j)); i = j; continue;
             }
@@ -76,13 +82,13 @@ const HL = (() => {
                 if (q === '"') { const sx = /^[A-Za-z_]\w*/.exec(s.slice(j, j + 30)); if (sx) j += sx[0].length; }
                 push(q === '"' ? "str" : "chr", s.slice(i, j)); i = j; continue;
             }
-            if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(s[i + 1] || ""))) {
+            if (isDigit(k0) || (k0 === 46 && isDigit(k1))) {
                 m = /^(?:0[xX][0-9a-fA-F']*(?:\.[0-9a-fA-F']*)?(?:[pP][+-]?[0-9']+)?|0[bB][01']+|(?:[0-9][0-9']*\.?[0-9']*|\.[0-9][0-9']*)(?:[eE][+-]?[0-9']+)?)[A-Za-z_0-9]*/.exec(s.slice(i, i + 80));
                 push("num", m[0]); i += m[0].length; continue;
             }
-            if (isIdStart(c)) {
-                m = /^[A-Za-z_$][\w$]*/.exec(s.slice(i, i + 200));
-                push("id", m[0]); i += m[0].length; continue;
+            if (isIdK(k0)) {
+                ID_Y.lastIndex = i; m = ID_Y.exec(s); const w = m[0].length > 200 ? m[0].slice(0, 200) : m[0];
+                push("id", w); i += w.length; continue;
             }
             if ("()[]{}".includes(c)) { push("br", c); i++; continue; }
             let op = c;
@@ -290,7 +296,8 @@ const HL = (() => {
         return out;
     }
 
-    const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const ESC_NEED = /[&<>]/;
+    const esc = (x) => ESC_NEED.test(x) ? x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : x;
     function pieces(t, c) {
         if (c !== "str" || t.raw || t.k === "hdr") return [[c, t.v]];
         const out = [];
@@ -310,21 +317,27 @@ const HL = (() => {
         const info = collect(T);
         const r1 = classify(T, info, true);
         info.vars = r1.declVars; info.fns = r1.declFns;
-        T.forEach((t) => { delete t.tmplEnd; });
+        for (let i = 0; i < T.length; i++) T[i].tmplEnd = false;
         const { cls } = classify(T, info, false);
         const br = bracketColors(T);
-        const lines = [""];
-        T.forEach((t, i) => {
-            let c = t.k === "cmt" ? "cmt" : t.k === "br" ? br[i] : cls[i];
-            for (const [pc, text] of pieces(t, c)) {
-                const parts = text.split("\n");
-                parts.forEach((part, j) => {
-                    if (j > 0) lines.push("");
-                    if (!part) return;
-                    lines[lines.length - 1] += pc ? `<span class="hl-${pc}">${esc(part)}</span>` : esc(part);
-                });
+        const lines = [];
+        let cur = [];
+        const emit = (pc, text) => {
+            if (text.indexOf("\n") < 0) { if (text) cur.push(pc ? `<span class="hl-${pc}">${esc(text)}</span>` : esc(text)); return; }
+            const parts = text.split("\n");
+            for (let j = 0; j < parts.length; j++) {
+                if (j > 0) { lines.push(cur.join("")); cur = []; }
+                const part = parts[j];
+                if (part) cur.push(pc ? `<span class="hl-${pc}">${esc(part)}</span>` : esc(part));
             }
-        });
+        };
+        for (let i = 0; i < T.length; i++) {
+            const t = T[i];
+            const c = t.k === "cmt" ? "cmt" : t.k === "br" ? br[i] : cls[i];
+            if (c === "str" && !t.raw && t.k !== "hdr") { for (const [pc, text] of pieces(t, c)) emit(pc, text); }
+            else emit(c, t.v);
+        }
+        lines.push(cur.join(""));
         return lines;
     };
 })();

@@ -5,23 +5,42 @@
 // =================================================================
 let renderQueued = false;
 
+// The console normally only grows: append the new output to one text node instead of rebuilding
+// (and re-escaping) everything each frame. Anything else changed -> rebuild it all, as before.
+let renderedOut = { session: null, head: "", note: "", node: null, len: 0 };
 function renderRunOutput() {
     renderQueued = false;
     if (!session) return;
     const nearBottom = el.outputConsole.scrollHeight - el.outputConsole.scrollTop - el.outputConsole.clientHeight < 40;
-    let html = "";
+    let head = "";
     if (session.usesStdin) {
         const lbl = (document.getElementById("stdinTabLabel") || {}).textContent || "Stdin";
-        html += `<div style="color:var(--msg-gray-2); background:var(--msg-orange-1); padding:5px 10px; border-radius:5px; margin-bottom:10px; font-size:12px; font-weight:600; font-family:sans-serif;">Using ${escapeHtml(lbl)} (${session.stdinLines} line${session.stdinLines === 1 ? "" : "s"}) &middot; <a href="#" data-goto-stdin style="color:var(--msg-gray-2); text-decoration:underline;">Open it</a></div>`;
+        head += `<div style="color:var(--msg-gray-2); background:var(--msg-orange-1); padding:5px 10px; border-radius:5px; margin-bottom:10px; font-size:12px; font-weight:600; font-family:sans-serif;">Using ${escapeHtml(lbl)} (${session.stdinLines} line${session.stdinLines === 1 ? "" : "s"}) &middot; <a href="#" data-goto-stdin style="color:var(--msg-gray-2); text-decoration:underline;">Open it</a></div>`;
     }
     const warn = ((session.build.compileStderr || "").trim() + (session.stderr.trim() ? "\n" + session.stderr.trim() : "")).trim();
     if (warn) {
-        html += `<div style="color:var(--msg-amber-1); background:var(--msg-orange-2); border:1px solid var(--msg-orange-3); padding:8px; border-radius:5px; margin-bottom:10px; font-size:12px;">${escapeHtml(warn)}</div>`;
+        head += `<div style="color:var(--msg-amber-1); background:var(--msg-orange-2); border:1px solid var(--msg-orange-3); padding:8px; border-radius:5px; margin-bottom:10px; font-size:12px;">${escapeHtml(warn)}</div>`;
     }
-    html += escapeHtml(session.stdout);
-    if (session.note) html += `\n<span style="color:var(--msg-amber-1);">${escapeHtml(session.note)}</span>`;
-    el.outputConsole.innerHTML = html;
-    if (session.finished === false && phase === "waiting") attachTerminalInput();
+    const note = session.note || "";
+    const waiting = session.finished === false && phase === "waiting";
+    const r = renderedOut;
+    if (!waiting && r.session === session && !el.outputConsole.querySelector(".term-input-row") && r.head === head && r.note === note && r.node && r.node.parentNode === el.outputConsole && session.stdout.length >= r.len) {
+        if (session.stdout.length > r.len) r.node.appendData(session.stdout.slice(r.len));
+    } else {
+        el.outputConsole.innerHTML = head;
+        const node = document.createTextNode(session.stdout);
+        el.outputConsole.appendChild(node);
+        if (note) {
+            el.outputConsole.appendChild(document.createTextNode("\n"));
+            const sp = document.createElement("span");
+            sp.style.color = "var(--msg-amber-1)";
+            sp.textContent = note;
+            el.outputConsole.appendChild(sp);
+        }
+        Object.assign(r, { session, head, note, node });
+        if (waiting) attachTerminalInput();
+    }
+    r.len = session.stdout.length;
     if (nearBottom) el.outputConsole.scrollTop = el.outputConsole.scrollHeight;
 }
 
