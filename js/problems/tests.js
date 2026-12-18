@@ -121,7 +121,7 @@ async function runAllTests() {
     renderTests("Preparing...");
 
     if (toolchain.state !== "ready") {
-        el.outputConsole.innerHTML = `<span style="color:var(--accent-sky);">Loading the C++17 compiler (Clang/LLVM for WebAssembly)...</span>`;
+        el.outputConsole.innerHTML = `<span style="color:var(--accent-sky);">Loading the C++ compiler (Clang/LLVM for WebAssembly)...</span>`;
         renderTests("Loading the compiler...");
         const ok = await ensureToolchain(() => runAllTests());
         if (ok === null) { renderTests("Waiting for your OK to download the compiler"); return; }
@@ -138,7 +138,7 @@ async function runAllTests() {
     if (res.cancelled) { if (phase === "compiling") setPhase("idle"); renderTests(); return; }
     if (!res.internal && file === activeFile && code === el.codeTextarea.value) setDiagnostics(parseClangDiagnostics(res.stderr, file), code);
     if (!res.ok) {
-        showCompileFailure(res.internal ? "Internal compiler failure: " + res.stderr : (res.stderr.trim() || "Compilation failed."), compileMs, "clang++ -std=c++17");
+        showCompileFailure(res.internal ? "Internal compiler failure: " + res.stderr : (res.stderr.trim() || "Compilation failed."), compileMs, "clang++ -std=" + cppStd());
         switchPanel("output");
         setPhase("idle");
         renderTests("Compilation failed");

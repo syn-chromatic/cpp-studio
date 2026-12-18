@@ -12,6 +12,7 @@ const SETTING_ROWS = [
     { k: "autoload", label: "Load compiler on start", help: "Starts loading the compiler as soon as the page opens, so Run is ready sooner. When off, it loads the first time you press Run. On phones it only loads by itself after the first successful load." }
 ];
 function applySettings() {
+    applyStdChange();
     document.body.classList.toggle("fs-s", settings.fontSize === "s");
     document.body.classList.toggle("fs-l", settings.fontSize === "l");
     document.body.classList.toggle("no-brcolors", !settings.bracketColors);
@@ -49,6 +50,25 @@ function compilerCardHtml() {
         + `</div>`;
 }
 
+const STD_HELP = "Which version of C++ to compile, check and suggest for. Features from newer versions are not offered (and won't compile) in older ones. C++17 is the default.";
+// the -std label in the side panel, the status bar and the help texts follow the chosen standard
+function syncStdLabels() {
+    const f = document.getElementById("stdFlagLabel"), b = document.getElementById("stdBadge");
+    if (f) f.textContent = "-std=" + cppStd();
+    if (b) b.textContent = cppStdName();
+}
+let appliedStd = null;
+function applyStdChange() {
+    syncStdLabels();
+    if (appliedStd !== null && appliedStd !== cppStd()) {
+        // nothing from the old standard carries over: errors, suggestions and checks start fresh
+        diagnostics = []; checkedKey = ""; syncDiagnosticsUI();
+        if (typeof semCache === "object" && semCache) { semCache.key = null; semCache.items = null; }
+        if (settings.liveErrors) scheduleCheck(150);
+        showToast("Now using " + cppStdName(), "info");
+    }
+    appliedStd = cppStd();
+}
 const THEME_HELP = "Colours of the whole site. Every theme file in the site's themes folder shows up here; to make a new one, copy a theme file, change its colours and its --theme-name.";
 function initSettings() {
     syncSavedTheme();
@@ -73,6 +93,12 @@ function initSettings() {
                 ? themeList.map((t) => `<button type="button" class="st-theme-item${t.file === (settings.theme || "midnight.css") ? " on" : ""}" role="option" aria-selected="${t.file === (settings.theme || "midnight.css")}" data-file="${escapeHtml(t.file)}">${themeChipsHtml(t.swatches)}<span class="tn">${escapeHtml(t.name)}</span>${t.file === (settings.theme || "midnight.css") ? `<span class="ck">&#10003;</span>` : ""}</button>`).join("")
                 : `<div class="st-theme-loading">Loading themes…</div>`) + `</div>`;
         }
+        // C++ standard, directly under Theme
+        html += `<div class="st-row"><span class="st-name">C++ standard</span><span class="st-fill"></span>`
+            + `<span class="st-std"><select class="st-std-select" aria-label="C++ standard">${CPP_STDS.map(([v, n]) => `<option value="${v}"${v === cppStd() ? " selected" : ""}>${n}${v === "c++17" ? " (default)" : v === "c++2c" ? " (draft)" : ""}</option>`).join("")}</select>`
+            + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></span>`
+            + `<button type="button" class="st-q" data-help="cppStd" aria-label="What does C++ standard do?">?</button></div>`
+            + `<div class="st-help hidden" data-for="cppStd">${escapeHtml(STD_HELP)}</div>`;
         return html + `<div class="st-sep"></div>`;
     };
     const draw = () => {
@@ -109,6 +135,12 @@ function initSettings() {
         if (slot) slot.innerHTML = compilerCardHtml();
     };
     setInterval(() => { if (toolchain.state === "loading") compilerCardRefresh(); }, 400);
+    menu.addEventListener("change", (e) => {
+        if (!e.target.classList.contains("st-std-select")) return;
+        settings.cppStd = e.target.value;
+        saveSettings();
+        applySettings();
+    });
     menu.addEventListener("click", (e) => {
         if (e.target.closest("[data-cc-load]")) { el.preloadBtn.click(); compilerCardRefresh(); return; }
         if (e.target.closest(".st-theme-btn")) {

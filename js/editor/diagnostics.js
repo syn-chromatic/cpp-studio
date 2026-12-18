@@ -36,7 +36,7 @@ function parseClangDiagnostics(stderr, fileName) {
             len,
             message: m[5],
             notes,
-            source: "Clang C++17"
+            source: "Clang " + cppStdName()
         });
     }
     return out;

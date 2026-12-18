@@ -6,12 +6,24 @@ let runClang = null;
 const pchCache = new Map();   // prelude -> { bytes, header }
 const pchFailed = new Set();
 const PCH_MAX_BYTES = 80 * 1024 * 1024;
-const BASE_FLAGS = ["--target=wasm32-wasip1", "-std=c++17", "-Wall", "-Wextra", "-fno-exceptions", "-Iinc"];
-// libc++ has no <bits/stdc++.h> (a GCC-only header many students use), so provide one
-const STDCXX_SHIM = ["cassert","cctype","cerrno","cfloat","climits","clocale","cmath","cstddef","cstdint","cstdio","cstdlib","cstring","ctime","cwchar",
-    "algorithm","array","bitset","chrono","complex","deque","functional","initializer_list","iomanip","ios","iosfwd","iostream","istream","iterator",
-    "limits","list","map","memory","numeric","optional","ostream","queue","random","ratio","set","sstream","stack","string","string_view","tuple",
-    "type_traits","unordered_map","unordered_set","utility","valarray","variant","vector","fstream","any","cinttypes","numeric"].map((h) => "#include <" + h + ">").join("\n") + "\n";
+const STDS = ["c++98", "c++03", "c++11", "c++14", "c++17", "c++20", "c++23", "c++2c"];
+const stdOf = (m) => (STDS.includes(m && m.std) ? m.std : "c++17");
+const flagsFor = (std) => ["--target=wasm32-wasip1", "-std=" + std, "-Wall", "-Wextra", "-fno-exceptions", "-Iinc"];
+// libc++ has no <bits/stdc++.h> (a GCC-only header many students use), so provide one.
+// Like GCC's, it only includes the headers that exist in the chosen standard.
+const SHIM_GROUPS = [
+    [0, ["cassert","cctype","cerrno","cfloat","climits","clocale","cmath","cstddef","cstdio","cstdlib","cstring","ctime","cwchar",
+         "algorithm","bitset","complex","deque","functional","iomanip","ios","iosfwd","iostream","istream","iterator","limits","list",
+         "map","memory","numeric","ostream","queue","set","sstream","stack","string","utility","valarray","vector","fstream"]],
+    [201103, ["array","chrono","cinttypes","cstdint","initializer_list","random","ratio","tuple","type_traits","unordered_map","unordered_set"]],
+    [201703, ["any","optional","string_view","variant"]],
+    [202002, ["bit","compare","concepts","format","numbers","ranges","span"]],
+    [202302, ["expected","print"]]
+];
+const STDCXX_SHIM = SHIM_GROUPS.map(([v, hs]) => {
+    const inc = hs.map((h) => "#include <" + h + ">").join("\n");
+    return v ? "#if __cplusplus >= " + v + "L\n" + inc + "\n#endif" : inc;
+}).join("\n") + "\n";
 
 function extractPrelude(code) {
     const inc = [];
@@ -119,17 +131,18 @@ async function load(m) {
 
 async function buildPch(m) {
     const done = (ok, extra) => self.postMessage(Object.assign({ type: "pchReady", prelude: m.prelude, ok }, extra || {}));
-    if (!runClang || !m.prelude || pchCache.has(m.prelude) || pchFailed.has(m.prelude)) return done(pchCache.has(m.prelude));
+    const std = stdOf(m), key = std + "\n" + m.prelude;   // one PCH per standard
+    if (!runClang || !m.prelude || pchCache.has(key) || pchFailed.has(key)) return done(pchCache.has(key));
     const t0 = Date.now();
     try {
-        const out = await runClang(["clang++", ...BASE_FLAGS, "-x", "c++-header", "pch.h", "-o", "pch.pch"], { "pch.h": m.prelude, inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, { stderr: () => {}, stdout: () => {} });
+        const out = await runClang(["clang++", ...flagsFor(std), "-x", "c++-header", "pch.h", "-o", "pch.pch"], { "pch.h": m.prelude, inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, { stderr: () => {}, stdout: () => {} });
         const bytes = out && out["pch.pch"];
         if (!(bytes instanceof Uint8Array) || bytes.length > PCH_MAX_BYTES) throw new Error("PCH unusable");
         if (pchCache.size >= 3) pchCache.delete(pchCache.keys().next().value);
-        pchCache.set(m.prelude, { bytes, header: m.prelude });
+        pchCache.set(key, { bytes, header: m.prelude });
         done(true, { ms: Date.now() - t0, size: bytes.length });
     } catch (_) {
-        pchFailed.add(m.prelude);
+        pchFailed.add(key);
         done(false);
     }
 }
@@ -141,10 +154,12 @@ async function compile(m) {
     const check = m.mode === "check" || complete;
     const dec = new TextDecoder(), decOut = new TextDecoder();
     let stderr = "", stdout = "";
+    const std = stdOf(m);
     const prelude = check && m.usePch ? extractPrelude(m.code) : "";
-    const entry = prelude ? pchCache.get(prelude) : null;
-    const pchState = !prelude ? "none" : entry ? "used" : pchFailed.has(prelude) ? "none" : "missing";
-    const args = ["clang++", ...BASE_FLAGS];
+    const pchKey = std + "\n" + prelude;
+    const entry = prelude ? pchCache.get(pchKey) : null;
+    const pchState = !prelude ? "none" : entry ? "used" : pchFailed.has(pchKey) ? "none" : "missing";
+    const args = ["clang++", ...flagsFor(std)];
     const files = Object.assign({ inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, m.extra || {}, { [m.file]: m.code }); // other Studio files, so #include "x.cpp" works
     if (check) {
         args.push("-fsyntax-only");
@@ -177,8 +192,8 @@ async function compile(m) {
         }
         // A PCH problem must never produce wrong results: drop it and redo the check without it
         if (check && pchState === "used" && /precompiled|PCH|AST file/i.test(stderr) && !/: error: /.test(stderr)) {
-            pchCache.delete(prelude);
-            pchFailed.add(prelude);
+            pchCache.delete(pchKey);
+            pchFailed.add(pchKey);
             return compile(Object.assign({}, m, { usePch: false }));
         }
         // The toolchain throws an "Exit" error for ordinary compile errors; anything else is an internal failure

@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="css/editor.css?v=dc87a1ac">
     <link rel="stylesheet" href="css/syntax.css?v=d1feb0de">
     <link rel="stylesheet" href="css/intellisense.css?v=12c5f472">
-    <link rel="stylesheet" href="css/settings.css?v=02cf799d">
+    <link rel="stylesheet" href="css/settings.css?v=b83dd779">
     <link rel="stylesheet" href="css/panels.css?v=eb25bcf8">
     <link rel="stylesheet" href="css/problems.css?v=8390c46d">
     <link rel="stylesheet" href="css/statusbar.css?v=40fd87d4">
@@ -65,7 +65,7 @@
         <div class="topbar-right">
 
             <button id="downloadWasmBtn" class="btn btn-wasm" disabled title="Download compiled .wasm binary">.wasm</button>
-            <button id="compileBtn" class="btn btn-compile" title="Compile C++17 to .wasm without running">Compile</button>
+            <button id="compileBtn" class="btn btn-compile" title="Compile to .wasm without running">Compile</button>
             <button id="settingsBtn" class="btn btn-gear" title="Settings" aria-label="Settings"><svg class="gear-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="gear-dot" aria-hidden="true"></span></button>
             <button id="backupBtn" class="btn btn-backup" title="Back up or restore your code and progress"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="lbl">Backup</span></button>
             <button id="stopBtn" class="btn btn-stop hidden" title="Stop the current download, compile or program">Stop</button>
@@ -103,7 +103,7 @@
             <div class="explorer-footer">
                 <div class="meta-row">
                     <span>Standard:</span>
-                    <span style="color: var(--syntax-variable); font-family: var(--font-mono);">-std=c++17</span>
+                    <span id="stdFlagLabel" style="color: var(--syntax-variable); font-family: var(--font-mono);">-std=c++17</span>
                 </div>
                 <div class="meta-row">
                     <span>Target ABI:</span>
@@ -290,7 +290,7 @@
             <span id="cursorPos">Ln 1, Col 1</span>
             <span>Spaces: 4</span>
             <span>wasm32-wasip1</span>
-            <strong>C++17</strong>
+            <strong id="stdBadge">C++17</strong>
         </div>
     </footer>
 
@@ -299,33 +299,33 @@
          ===================================================================== -->
 
     <script src="js/core/project-files.js?v=d8065ee3"></script>
-    <script src="js/core/settings-store.js?v=e3c33c6f"></script>
+    <script src="js/core/settings-store.js?v=c633b860"></script>
     <script src="js/core/state.js?v=157842b1"></script>
     <script src="js/core/utils.js?v=1028324f"></script>
-    <script src="js/ui/status.js?v=73225936"></script>
-    <script src="js/editor/language-data.js?v=d8714031"></script>
-    <script src="js/editor/highlighter.js?v=64e855de"></script>
+    <script src="js/ui/status.js?v=c807ecff"></script>
+    <script src="js/editor/language-data.js?v=0e946c99"></script>
+    <script src="js/editor/highlighter.js?v=79b94de6"></script>
     <script src="js/core/history.js?v=103f6c44"></script>
     <script src="js/core/studio-storage.js?v=460f686c"></script>
     <script src="js/editor/render.js?v=99641507"></script>
-    <script src="js/editor/autocomplete.js?v=8a42b01e"></script>
-    <script src="js/editor/diagnostics.js?v=adbde7bc"></script>
+    <script src="js/editor/autocomplete.js?v=19ded286"></script>
+    <script src="js/editor/diagnostics.js?v=c61cb42a"></script>
     <script src="js/editor/diagnostics-ui.js?v=320236be"></script>
-    <script src="js/editor/formatter.js?v=251f6802"></script>
+    <script src="js/editor/formatter.js?v=9bb125ef"></script>
     <script src="js/editor/editing-helpers.js?v=f2c2d45c"></script>
-    <script src="js/compiler/toolchain.js?v=bf26352b"></script>
-    <script src="js/compiler/live-check.js?v=771bdce3"></script>
+    <script src="js/compiler/toolchain.js?v=b5334096"></script>
+    <script src="js/compiler/live-check.js?v=6f2208dc"></script>
     <script src="js/compiler/watchdog.js?v=300a6394"></script>
     <script src="js/run/runner.js?v=99ac53cc"></script>
-    <script src="js/run/compile-and-run.js?v=01c6bca0"></script>
+    <script src="js/run/compile-and-run.js?v=70549dea"></script>
     <script src="js/settings/themes.js?v=37bbe070"></script>
-    <script src="js/settings/settings-menu.js?v=f810253a"></script>
+    <script src="js/settings/settings-menu.js?v=24641945"></script>
     <script src="js/studio/files.js?v=a9d1e364"></script>
     <script src="js/problems/state.js?v=433f6f5d"></script>
     <script src="js/problems/navigation.js?v=ebb972b6"></script>
     <script src="js/problems/stdin-picker.js?v=d65508c8"></script>
-    <script src="js/problems/tests.js?v=20f16425"></script>
-    <script src="js/problems/mode.js?v=853b90f7"></script>
+    <script src="js/problems/tests.js?v=96627ed2"></script>
+    <script src="js/problems/mode.js?v=0ae77832"></script>
     <script src="js/problems/init.js?v=48a2565e"></script>
     <script src="js/backup/backup.js?v=27e9cfa6"></script>
     <script src="js/app/events.js?v=9a21bde5"></script>

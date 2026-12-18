@@ -68,3 +68,10 @@
 .st-cc-bar { height: 4px; border-radius: 2px; background: var(--st-seg-border); overflow: hidden; }
 .st-cc-bar i { display: block; height: 100%; background: var(--toolchain-pill-status-dot-pulse-bg); }
 .st-cc-btn { justify-self: start; }
+
+/* C++ standard dropdown (native select, so phones get their own picker) */
+.st-std { position: relative; display: inline-flex; align-items: center; }
+.st-std-select { appearance: none; -webkit-appearance: none; padding: 3px 24px 3px 8px; background: var(--st-theme-btn-bg); border: 1px solid var(--st-theme-btn-border); border-radius: 6px; color: var(--st-menu-text); font: 500 12px var(--font-sans); cursor: pointer; }
+.st-std-select:hover, .st-std-select:focus { border-color: var(--st-theme-btn-hover-border); outline: none; }
+.st-std-select option { background: var(--st-menu-bg); color: var(--st-menu-text); }
+.st-std svg { position: absolute; right: 7px; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; pointer-events: none; }

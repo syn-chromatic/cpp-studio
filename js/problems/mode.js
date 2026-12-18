@@ -83,7 +83,7 @@ async function setMode(mode) {
         $("stdinPresets").innerHTML = "";
         const act = document.querySelector(".panel-tab.active");
         if (act && act.dataset.panel === "tests") switchPanel("output");
-        el.outputConsole.innerHTML = `<span style="color:var(--text-muted);">[C++ Studio] Studio mode.<span class="oc-gap"></span>Press <strong style="color:var(--accent-green-hover);">Run (Ctrl+Enter)</strong> to compile and execute C++17 locally in your browser.</span>`;
+        el.outputConsole.innerHTML = `<span style="color:var(--text-muted);">[C++ Studio] Studio mode.<span class="oc-gap"></span>Press <strong style="color:var(--accent-green-hover);">Run (Ctrl+Enter)</strong> to compile and execute ${cppStdName()} locally in your browser.</span>`;
         el.execMetaBar.classList.add("hidden");
         diagnostics = [];
         checkState = "off";

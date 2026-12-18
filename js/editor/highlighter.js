@@ -2,11 +2,24 @@
 // C++ syntax highlighter (lexer + classifier).
 // ---- C++ highlighter: real lexer + context classifier (VS Code Dark+ colours, bracket-pair colours) ----
 const HL = (() => {
-    const CTL = new Set(["if", "else", "for", "while", "do", "switch", "case", "default", "break", "continue", "return", "goto", "try", "catch", "throw", "co_await", "co_return", "co_yield"]);
-    const PRIM = new Set(["int", "long", "short", "char", "bool", "float", "double", "void", "signed", "unsigned", "auto", "wchar_t", "char8_t", "char16_t", "char32_t"]);
-    const KW = new Set(["const", "constexpr", "consteval", "constinit", "static", "extern", "inline", "virtual", "explicit", "mutable", "volatile", "register", "thread_local", "friend", "typedef", "typename", "template", "class", "struct", "union", "enum", "namespace", "using", "public", "private", "protected", "operator", "noexcept", "override", "final", "decltype", "sizeof", "alignof", "alignas", "typeid", "new", "delete", "this", "true", "false", "nullptr", "static_cast", "dynamic_cast", "const_cast", "reinterpret_cast", "static_assert", "concept", "requires", "export", "asm", "and", "or", "not", "xor", "bitand", "bitor", "compl", "and_eq", "or_eq", "xor_eq", "not_eq", "NULL"]);
-    const DECL_MODS = new Set(["const", "constexpr", "consteval", "constinit", "static", "extern", "inline", "virtual", "explicit", "mutable", "volatile", "register", "thread_local", "friend", "typename", "unsigned", "signed"]);
-    const NAMES_TYPE = new Set(["class", "struct", "union", "enum", "typename", "namespace", "concept"]);
+    // first standard (year) in which these are keywords; before that they're ordinary names
+    const KW_SINCE = { co_await: 2020, co_return: 2020, co_yield: 2020, consteval: 2020, constinit: 2020, concept: 2020, requires: 2020, char8_t: 2020,
+        nullptr: 2011, constexpr: 2011, decltype: 2011, static_assert: 2011, noexcept: 2011, alignof: 2011, alignas: 2011, thread_local: 2011,
+        char16_t: 2011, char32_t: 2011 };
+    const ALL_CTL = new Set(["if", "else", "for", "while", "do", "switch", "case", "default", "break", "continue", "return", "goto", "try", "catch", "throw", "co_await", "co_return", "co_yield"]);
+    const ALL_PRIM = new Set(["int", "long", "short", "char", "bool", "float", "double", "void", "signed", "unsigned", "auto", "wchar_t", "char8_t", "char16_t", "char32_t"]);
+    const ALL_KW = new Set(["const", "constexpr", "consteval", "constinit", "static", "extern", "inline", "virtual", "explicit", "mutable", "volatile", "register", "thread_local", "friend", "typedef", "typename", "template", "class", "struct", "union", "enum", "namespace", "using", "public", "private", "protected", "operator", "noexcept", "override", "final", "decltype", "sizeof", "alignof", "alignas", "typeid", "new", "delete", "this", "true", "false", "nullptr", "static_cast", "dynamic_cast", "const_cast", "reinterpret_cast", "static_assert", "concept", "requires", "export", "asm", "and", "or", "not", "xor", "bitand", "bitor", "compl", "and_eq", "or_eq", "xor_eq", "not_eq", "NULL"]);
+    const ALL_DECL_MODS = new Set(["const", "constexpr", "consteval", "constinit", "static", "extern", "inline", "virtual", "explicit", "mutable", "volatile", "register", "thread_local", "friend", "typename", "unsigned", "signed"]);
+    const ALL_NAMES_TYPE = new Set(["class", "struct", "union", "enum", "typename", "namespace", "concept"]);
+    let CTL, PRIM, KW, DECL_MODS, NAMES_TYPE, setsYear = -1;
+    const keep = (set, y) => new Set([...set].filter((w) => !(w in KW_SINCE) || KW_SINCE[w] <= y));
+    function syncStdSets() {
+        const y = typeof cppStdYear === "function" ? cppStdYear() : 2017;
+        if (y === setsYear) return;
+        setsYear = y;
+        CTL = keep(ALL_CTL, y); PRIM = keep(ALL_PRIM, y); KW = keep(ALL_KW, y); DECL_MODS = keep(ALL_DECL_MODS, y); NAMES_TYPE = keep(ALL_NAMES_TYPE, y);
+    }
+    syncStdSets();
     const LIB_TYPES = new Set(("string wstring u16string u32string string_view vector array deque list forward_list map multimap set multiset " +
         "unordered_map unordered_set unordered_multimap unordered_multiset stack queue priority_queue pair tuple optional variant any " +
         "bitset complex function unique_ptr shared_ptr weak_ptr iterator const_iterator reverse_iterator istream ostream iostream " +
@@ -313,6 +326,7 @@ const HL = (() => {
     }
 
     return function highlight(code) {
+        syncStdSets();
         const T = lex(code);
         const info = collect(T);
         const r1 = classify(T, info, true);

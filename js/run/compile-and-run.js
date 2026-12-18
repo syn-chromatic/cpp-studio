@@ -13,7 +13,7 @@ function showCompileFailure(text, compileMs, label) {
     el.execCompileTime.textContent = `Compile: ${compileMs}ms`;
     el.execRunTime.textContent = "Run: 0ms";
     el.execExitCode.textContent = "Exit: 1";
-    el.outputConsole.innerHTML = `<div style="color:var(--danger); font-weight:700; margin-bottom:6px;">[C++17 Compilation Error]</div><div style="color:var(--msg-red-1); background:var(--msg-red-2); border:1px solid var(--msg-red-3); padding:10px; border-radius:5px;">${escapeHtml(text)}</div>`;
+    el.outputConsole.innerHTML = `<div style="color:var(--danger); font-weight:700; margin-bottom:6px;">[${cppStdName()} Compilation Error]</div><div style="color:var(--msg-red-1); background:var(--msg-red-2); border:1px solid var(--msg-red-3); padding:10px; border-radius:5px;">${escapeHtml(text)}</div>`;
 }
 
 async function compileAndRun(compileOnly = false) {
@@ -35,7 +35,7 @@ async function compileAndRun(compileOnly = false) {
     const stdinStr = el.stdinInput.value;
 
     if (toolchain.state !== "ready") {
-        el.outputConsole.innerHTML = `<span style="color:var(--accent-sky);">Loading the C++17 compiler (Clang/LLVM for WebAssembly)...</span>`;
+        el.outputConsole.innerHTML = `<span style="color:var(--accent-sky);">Loading the C++ compiler (Clang/LLVM for WebAssembly)...</span>`;
         const ok = await ensureToolchain(() => compileAndRun(compileOnly));
         if (ok === null) {
             el.outputConsole.innerHTML = `<span style="color:var(--msg-amber-1);">Waiting for your OK to download the compiler (see the message above).</span>`;
@@ -57,7 +57,7 @@ async function compileAndRun(compileOnly = false) {
 
     setPhase("compiling");
     updateProgressUI({ step: 3, percent: 40, text: `Stage 3/4: Compiling and linking ${file}...` });
-    el.outputConsole.innerHTML = `<span style="color:var(--accent-sky);">Compiling ${escapeHtml(file)} with clang++ -std=c++17 -Wall -Wextra -O2...</span>`;
+    el.outputConsole.innerHTML = `<span style="color:var(--accent-sky);">Compiling ${escapeHtml(file)} with clang++ -std=${cppStd()} -Wall -Wextra -O2...</span>`;
     const t0 = performance.now();
     const res = await compileRequest("build", file, code);
     const compileMs = Math.round(performance.now() - t0);
@@ -76,7 +76,7 @@ async function compileAndRun(compileOnly = false) {
         const text = res.internal
             ? "Internal compiler failure: " + res.stderr + (/memory|RangeError|allocation/i.test(res.stderr) ? "\n\nThe device ran out of memory while compiling. Close other tabs/apps or use a desktop browser." : "")
             : (res.stderr.trim() || "Compilation failed.");
-        showCompileFailure(text, compileMs, "clang++ -std=c++17");
+        showCompileFailure(text, compileMs, "clang++ -std=" + cppStd());
         setPhase("idle");
         return;
     }

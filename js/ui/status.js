@@ -43,7 +43,7 @@ function syncBuild() {
     const tags = [];
     if (metaOn && !el.execWasmSizeBadge.classList.contains("hidden")) tags.push(`<span class="bld-tag" style="color:var(--syntax-variable)">${escapeHtml(el.execWasmSizeBadge.textContent)}</span>`);
     if (states[1] === "done" || metaOn) tags.push(`<span class="bld-tag" style="color:var(--msg-indigo-1)">Clang/LLVM Wasm (wasm32-wasip1)</span>`);
-    if (metaOn || states[2] !== "") tags.push(`<span class="bld-tag" style="color:var(--msg-gray-3)">-std=c++17 -O2</span>`);
+    if (metaOn || states[2] !== "") tags.push(`<span class="bld-tag" style="color:var(--msg-gray-3)">-std=${cppStd()} -O2</span>`);
     $("bldTags").innerHTML = tags.join("");
 }
 

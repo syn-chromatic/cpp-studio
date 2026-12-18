@@ -15,12 +15,12 @@ function schedulePchBuild(prelude) {
         if (toolchain.state !== "ready" || !toolchain.worker || pchBuilding || checkBusy || (phase !== "idle" && phase !== "waiting")) return;
         pchBuilding = true;
         setCheckStatus();
-        toolchain.worker.postMessage({ type: "buildPch", prelude });
+        toolchain.worker.postMessage({ type: "buildPch", prelude, std: cppStd() });
     }, 1500);
 }
 
 let checkedKey = ""; // file + code that the current diagnostics were computed for
-function checkKeyNow() { return activeFile + "\u0000" + el.codeTextarea.value; }
+function checkKeyNow() { return cppStd() + "\u0000" + activeFile + "\u0000" + el.codeTextarea.value; }
 // Makes sure the code on screen has been checked: if the last applied check was for a different
 // version (edited while a build/check was busy, a check was dropped, ...), check again.
 function ensureChecked() {

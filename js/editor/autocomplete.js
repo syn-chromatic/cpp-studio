@@ -13,8 +13,8 @@ function openAutocomplete(force = false) {
         const q = lineText.match(/<([^>]*)$/)[1].toLowerCase();
         replaceLen = q.length;
         matches = HEADERS_LIST
-            .filter(h => h.startsWith(q))
-            .map(h => ({ label: `<${h}>`, insert: `${h}>`, back: 0, detail: "C++17 Header" }));
+            .filter(([h, y]) => y <= cppStdYear() && h.startsWith(q))
+            .map(([h]) => ({ label: `<${h}>`, insert: `${h}>`, back: 0, detail: "Header" }));
     } else {
         // real completion from the compiler: members after "." "->" "::", and every visible name otherwise
         const word = (/([A-Za-z_]\w*)$/.exec(lineText) || ["", ""])[1];
@@ -32,7 +32,7 @@ function openAutocomplete(force = false) {
             return;
         }
         replaceLen = q.length;
-        matches = INTELLISENSE_ITEMS.filter(item => !q || item.label.toLowerCase().includes(q)).map((m) => ({ ...m, replaceLen }));
+        matches = INTELLISENSE_ITEMS.filter(item => (item.std || 0) <= cppStdYear() && (!q || item.label.toLowerCase().includes(q))).map((m) => ({ ...m, replaceLen }));
         if (word.length >= 1 && !/::/.test(q)) { semanticSuggest(pos, word, false, matches); return; }
     }
 
@@ -81,7 +81,7 @@ function parseCompletions(out) {
 }
 function semanticSuggest(pos, word, member, snippetItems) {
     const code = el.codeTextarea.value, start = pos - word.length;
-    const key = activeFile + "\u0000" + start + "\u0000" + code.slice(0, start) + "\u0000" + code.slice(pos);
+    const key = cppStd() + "\u0000" + activeFile + "\u0000" + start + "\u0000" + code.slice(0, start) + "\u0000" + code.slice(pos);
     const show = (items, loading) => {
         if (el.codeTextarea.selectionStart !== pos) return;
         const w = word.toLowerCase();

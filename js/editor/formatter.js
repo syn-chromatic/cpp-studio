@@ -21,7 +21,8 @@ function loadClangFormat() {
 function clangFormatStyle() {
     const w = settings.tabSize === 2 ? 2 : 4;
     return JSON.stringify({
-        BasedOnStyle: "LLVM", IndentWidth: w, TabWidth: w, UseTab: "Never", ColumnLimit: 100,
+        BasedOnStyle: "LLVM", Standard: { 1998: "c++03", 2003: "c++03", 2011: "c++11", 2014: "c++14", 2017: "c++17", 2020: "c++20" }[cppStdYear()] || "Latest",
+        IndentWidth: w, TabWidth: w, UseTab: "Never", ColumnLimit: 100,
         MaxEmptyLinesToKeep: 1, KeepEmptyLines: { AtStartOfBlock: false, AtStartOfFile: false, AtEndOfFile: false },
         InsertNewlineAtEOF: true, SortIncludes: "Never", BreakBeforeBraces: "Attach", PointerAlignment: "Left",
         IndentCaseLabels: true, AccessModifierOffset: -w, NamespaceIndentation: "None",
