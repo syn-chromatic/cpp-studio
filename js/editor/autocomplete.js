@@ -134,6 +134,7 @@ function semanticSuggest(pos, word, member, snippetItems) {
         if (loading) merged.push({ label: "Loading suggestions…", detail: "", insert: "", replaceLen: 0, inert: true });
         if (!merged.length) { el.intellisensePopup.classList.add("hidden"); return; }
         suggestSections = dotted && items && items.classOrder ? { order: items.classOrder, own: items.ownLabel || "" } : null;
+        if (suggestSections && !items.ownLabel) fetchOwnLabel(items, code, start);
         suggestItems = groupSuggestions(merged); suggestIdx = 0; showSuggest(pos);
     };
     if (semCache.key === key && semCache.items) { show(semCache.items, false); return; }
@@ -151,16 +152,32 @@ function semanticSuggest(pos, word, member, snippetItems) {
         if (!res || !res.ok) return;
         const items = parseCompletions(res.stdout || "");
         semCache = { key, items };
-        // name the object's own section after its type ("ifstream"), found like the hover does
-        const obj = /(\w+)\s*(?:\.|->)\s*$/.exec(code.slice(0, start));
-        if (member && items.classOrder && obj && typeof variableTypeOf === "function") {
-            const at = start - obj[0].length, rows2 = code.slice(0, at).split("\n");
-            const r2 = await compileRequest("complete", activeFile, code, { line: rows2.length, col: new TextEncoder().encode(rows2[rows2.length - 1]).length + 1 });
-            if (r2 && r2.ok) items.ownLabel = variableTypeOf(r2.stdout || "", obj[1]).replace(/^std::/, "");
-        }
         // refresh against whatever has been typed since (now served from the cache)
         if (document.activeElement === el.codeTextarea) openAutocomplete(false);
     }, member ? 60 : 160);
+}
+
+// Names the first section after the object's type ("ifstream"): one more completion request, at the
+// start of the object's name, read like the hover does. The worker drops a waiting request when a newer
+// one comes in (the next suggestion, a hover), so this asks again each time the list shows without it.
+function fetchOwnLabel(items, code, start) {
+    const obj = /(\w+)\s*(?:\.|->)\s*$/.exec(code.slice(0, start));
+    if (!obj || items.labelBusy || typeof variableTypeOf !== "function") return;
+    items.labelBusy = true;
+    const at = start - obj[0].length, rows = code.slice(0, at).split("\n");
+    compileRequest("complete", activeFile, code, { line: rows.length, col: new TextEncoder().encode(rows[rows.length - 1]).length + 1 }).then((r) => {
+        items.labelBusy = false;
+        const label = r && r.ok ? variableTypeOf(r.stdout || "", obj[1]).replace(/^std::/, "") : "";
+        if (!label) {
+            // dropped or still busy (e.g. the compiler's one-time header build): try again while the list is open
+            if ((r && r.cancelled) && (items.labelTries = (items.labelTries || 0) + 1) < 6 && semCache.items === items && !el.intellisensePopup.classList.contains("hidden"))
+                setTimeout(() => fetchOwnLabel(items, code, start), 400);
+            return;
+        }
+        items.ownLabel = label;
+        // redraw only the headings, so a highlighted row stays highlighted
+        if (semCache.items === items && suggestSections && !el.intellisensePopup.classList.contains("hidden")) { suggestSections.own = label; renderAutocompleteList(); }
+    });
 }
 
 // Put the suggestion list right under the word being typed (or above it when there's no room below)

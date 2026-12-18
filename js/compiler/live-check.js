@@ -55,14 +55,12 @@ async function runCheck() {
     } else if (file === activeFile && code === el.codeTextarea.value) {
         clearNotice("check-failed");
         const diags = parseClangDiagnostics(res.stderr, file, code);
-        setDiagnostics(diags, code);
         if (res.pch === "missing" && res.prelude) schedulePchBuild(res.prelude);
-        // compiles cleanly: check that every standard name has its header (see header-check.js)
-        if (!diags.some((d) => d.severity === "error")) {
-            findMissingHeaders(file, code).then((extra) => {
-                if (extra.length && file === activeFile && code === el.codeTextarea.value) setDiagnostics(diags.concat(extra), code);
-            });
-        }
+        // compiles cleanly: also check that every standard name has its header (see header-check.js),
+        // and show both together so those underlines don't blink off and on with every check
+        const extra = diags.some((d) => d.severity === "error") ? [] : await findMissingHeaders(file, code);
+        if (file === activeFile && code === el.codeTextarea.value) setDiagnostics(diags.concat(extra), code);
+        else checkDirty = true;
     } else {
         checkDirty = true;
     }
