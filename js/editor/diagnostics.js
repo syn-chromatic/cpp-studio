@@ -3,24 +3,56 @@
 // =================================================================
 // 5. DIAGNOSTICS (from the real compiler only)
 // =================================================================
-// Parses clang output ("file:L:C: error: msg" + source line + caret line) into exact ranges
-function parseClangDiagnostics(stderr, fileName) {
+// Clang's caret line draws a tab as spaces up to the next multiple of 8 and wide characters (emoji,
+// CJK) as 2 columns. This turns such a column (0-based) into a character position on the real line.
+const wideChar = (cp) => (cp >= 0x1100 && cp <= 0x115f) || (cp >= 0x2e80 && cp <= 0xa4cf) || (cp >= 0xac00 && cp <= 0xd7a3)
+    || (cp >= 0xf900 && cp <= 0xfaff) || (cp >= 0xff00 && cp <= 0xff60) || (cp >= 0x1f300 && cp <= 0x1faff);
+function displayColToIndex(text, dcol) {
+    let c = 0, i = 0;
+    while (i < text.length && c < dcol) {
+        const cp = text.codePointAt(i);
+        c += cp === 9 ? 8 - (c % 8) : wideChar(cp) ? 2 : 1;
+        i += cp > 0xffff ? 2 : 1;
+    }
+    return i + Math.max(0, dcol - c);
+}
+// Clang's "file:L:C" column counts bytes (UTF-8); this gives the character position (0-based)
+function byteColToIndex(text, bcol) {
+    let b = 0, i = 0;
+    while (i < text.length && b < bcol) {
+        const cp = text.codePointAt(i);
+        b += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+        i += cp > 0xffff ? 2 : 1;
+    }
+    return i + Math.max(0, bcol - b);
+}
+
+// Parses clang output ("file:L:C: error: msg" + source line + caret line) into exact ranges.
+// col and len are in characters of the code on screen (so tabs and non-English letters line up).
+function parseClangDiagnostics(stderr, fileName, code) {
     const lines = stderr.split("\n");
+    const src = typeof code === "string" ? code.split("\n") : null;
     const rx = /^(.+?):(\d+):(\d+): (fatal error|error|warning): (.*)$/;
     const noteRx = /^(.+?):(\d+):(\d+): note: (.*)$/;
     const out = [];
     for (let i = 0; i < lines.length; i++) {
         const m = rx.exec(lines[i]);
         if (!m || m[1] !== fileName) continue;
+        const text = src ? src[parseInt(m[2], 10) - 1] || "" : null;
         let col = parseInt(m[3], 10);
+        if (text !== null) col = byteColToIndex(text, col - 1) + 1;
         let len = 1;
         const markerLine = lines[i + 2] || "";
         if (/^\s*\|/.test(markerLine)) {
             const marker = markerLine.replace(/^\s*\|\s?/, "");
             const start = marker.search(/[~^]/);
             if (start >= 0) {
-                col = start + 1;
-                len = marker.slice(start).match(/^[~^]+/)[0].length;
+                const mlen = marker.slice(start).match(/^[~^]+/)[0].length;
+                if (text !== null) {
+                    const a = displayColToIndex(text, start), z = displayColToIndex(text, start + mlen);
+                    col = a + 1;
+                    len = Math.max(1, z - a);
+                } else { col = start + 1; len = mlen; }
             }
         }
         const notes = [];

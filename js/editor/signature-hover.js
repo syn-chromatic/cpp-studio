@@ -19,14 +19,11 @@ function shLineStarts(v) {
 
 // the function name under the mouse, if it's being called: {word, start, objName, objStart, owner}
 function functionAtPoint(clientX, clientY) {
-    const rect = el.codeTextarea.getBoundingClientRect();
-    const x = clientX - rect.left - 12, y = clientY - rect.top - 12;
-    if (x < 0 || y < 0) return null;
+    const p = codePointAt(clientX, clientY);
+    if (!p) return null;
     const v = el.codeTextarea.value, starts = shLineStarts(v);
-    const line = Math.floor(y / 22), col = Math.floor(x / getCharWidth());
-    if (line >= starts.length) return null;
-    const ls = starts[line], le = line + 1 < starts.length ? starts[line + 1] - 1 : v.length;
-    const idx = ls + col;
+    const ls = starts[p.line - 1], le = ls + p.text.length;
+    const idx = ls + p.ch;
     if (idx >= le || !/\w/.test(v[idx])) return null;
     let s = idx, e = idx;
     while (s > ls && /\w/.test(v[s - 1])) s--;
@@ -117,7 +114,7 @@ async function fetchSignatures(info) {
         const r2 = await compileRequest("complete", activeFile, code, shPos(code, info.objStart));
         if (r2 && r2.ok) owner = variableTypeOf(r2.stdout || "", info.objName);
     }
-    const out = { list, owner };
+    const out = { list, owner, name: info.word };
     shCache.set(key, out);
     if (shCache.size > 40) shCache.delete(shCache.keys().next().value);
     return out;

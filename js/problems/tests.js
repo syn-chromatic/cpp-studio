@@ -141,7 +141,7 @@ async function runAllTestsNow() {
     const compileMs = Math.round(performance.now() - t0);
     clearNotice("compile-slow");
     if (res.cancelled) { if (phase === "compiling") setPhase("idle"); renderTests(); return; }
-    if (!res.internal && file === activeFile && code === el.codeTextarea.value) setDiagnostics(parseClangDiagnostics(res.stderr, file), code);
+    if (!res.internal && file === activeFile && code === el.codeTextarea.value) setDiagnostics(parseClangDiagnostics(res.stderr, file, code), code);
     if (!res.ok) {
         showCompileFailure(res.internal ? "Internal compiler failure: " + res.stderr : (res.stderr.trim() || "Compilation failed."), compileMs, "clang++ -std=" + cppStd());
         switchPanel("output");

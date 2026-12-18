@@ -54,7 +54,7 @@ async function runCheck() {
         syncDiagnosticsUI();
     } else if (file === activeFile && code === el.codeTextarea.value) {
         clearNotice("check-failed");
-        setDiagnostics(parseClangDiagnostics(res.stderr, file), code);
+        setDiagnostics(parseClangDiagnostics(res.stderr, file, code), code);
         if (res.pch === "missing" && res.prelude) schedulePchBuild(res.prelude);
     } else {
         checkDirty = true;

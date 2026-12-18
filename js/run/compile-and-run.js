@@ -68,7 +68,7 @@ async function compileAndRun(compileOnly = false) {
     }
 
     if (!res.internal && file === activeFile && code === el.codeTextarea.value) {
-        setDiagnostics(parseClangDiagnostics(res.stderr, file), code);
+        setDiagnostics(parseClangDiagnostics(res.stderr, file, code), code);
     }
     if (checkDirty) scheduleCheck(150);
 

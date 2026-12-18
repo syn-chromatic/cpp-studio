@@ -15,14 +15,35 @@ function getCharWidth() {
     return charWCache.w;
 }
 
-function diagnosticsAtPoint(clientX, clientY, slack) {
+// Mouse point -> {line (1-based), ch (0-based character on that line), text}. Tabs count as the
+// width they're drawn with, so tab-indented lines line up with what's under the mouse.
+let cpLines = { v: null, lines: [] };
+function codePointAt(clientX, clientY) {
     const rect = el.codeTextarea.getBoundingClientRect(); // already includes scroll offset
     const x = clientX - rect.left - 12;
     const y = clientY - rect.top - 12;
-    if (x < 0 || y < 0) return [];
-    const line = Math.floor(y / 22) + 1;
-    const col = Math.floor(x / getCharWidth()) + 1;
-    return diagnostics.filter((d) => d.line === line && col >= d.col - slack && col < d.col + Math.max(1, d.len || 1) + slack);
+    if (x < 0 || y < 0) return null;
+    const v = el.codeTextarea.value;
+    if (cpLines.v !== v) cpLines = { v, lines: v.split("\n") };
+    const line = Math.floor(y / 22);
+    const text = cpLines.lines[line];
+    if (text === undefined) return null;
+    const vis = x / getCharWidth(), tab = parseInt(getComputedStyle(el.codeTextarea).tabSize, 10) || 4;
+    let c = 0, i = 0;
+    for (; i < text.length; i++) {
+        const w = text[i] === "\t" ? tab - (c % tab) : 1;
+        if (vis < c + w) break;
+        c += w;
+    }
+    if (i >= text.length) i = text.length + Math.floor(vis - c); // past the end of the line
+    return { line: line + 1, ch: i, text };
+}
+
+function diagnosticsAtPoint(clientX, clientY, slack) {
+    const p = codePointAt(clientX, clientY);
+    if (!p) return [];
+    const col = p.ch + 1; // diagnostics are in characters (see parseClangDiagnostics)
+    return diagnostics.filter((d) => d.line === p.line && col >= d.col - slack && col < d.col + Math.max(1, d.len || 1) + slack);
 }
 
 let tipHideTimer = 0, tipSwitchTimer = 0;
@@ -60,7 +81,8 @@ function functionCardHtml(fn, idx) {
     const n = fn.list.length;
     const pager = n > 1 ? `<span class="ht-pager"><button type="button" data-sig="-1" aria-label="Previous way to call it">${ICONS.chevLeft}</button>`
         + `<span class="ht-count">${idx + 1} / ${n}</span><button type="button" data-sig="1" aria-label="Next way to call it">${ICONS.chevRight}</button></span>` : "";
-    const top = fn.owner || n > 1 ? `<div class="ht-top">${fn.owner ? `<span class="ht-owner">${escapeHtml(fn.owner)}</span>` : ""}<span class="ht-fill"></span>${pager}</div>` : "";
+    const label = fn.owner ? fn.owner + "::" + fn.name : fn.name; // vector<int>::insert, std::sort, pow
+    const top = `<div class="ht-top">${label ? `<span class="ht-owner">${escapeHtml(label)}</span>` : ""}<span class="ht-fill"></span>${pager}</div>`;
     return `<div class="ht-card"><div class="ht-cap">${ICONS.fn}Function</div><div class="ht-sig">${top}<div class="ht-sigline">${fn.list[idx]}</div></div></div>`;
 }
 function notesHtml(notes) {
