@@ -3,6 +3,7 @@
 function startApp() {
     initEditorState();
     initDiagnosticHover();
+    initHoverCards();
     initEditorInput();
     initSettings();
     applySettings();

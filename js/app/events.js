@@ -44,12 +44,13 @@ function initDiagnosticHover() {
     el.codeTextarea.addEventListener("mousemove", (e) => {
         const hits = diagnosticsAtPoint(e.clientX, e.clientY, 0);
         clearTimeout(tipSwitchTimer);
-        if (!hits.length) { hideDiagTooltipSoon(); return; }
-        const key = hits.map((d) => d.line + ":" + d.col + d.message).join("|");
+        const fn = functionAtPoint(e.clientX, e.clientY);
+        if (!hits.length && !fn) { hideDiagTooltipSoon(); return; }
+        const key = hits.map((d) => d.line + ":" + d.col + d.message).join("|") + "#" + (fn ? fn.start : "");
         if (key === tipKey) { clearTimeout(tipHideTimer); return; }
         const x = e.clientX;
         const y = e.clientY;
-        const swap = () => { hideDiagTooltip(); tipKey = key; showDiagTooltip(hits, x, y); };
+        const swap = () => { hideDiagTooltip(); tipKey = key; showHover(hits, fn, x, y, key); };
         if (!el.diagTooltip.classList.contains("hidden")) {
             // a popup is open and the mouse crossed another error (often on the way into the popup):
             // switch only if the mouse stays on that error
@@ -78,7 +79,7 @@ function initDiagnosticHover() {
         touchStart = null;
         if (!tap) return;
         const hits = diagnosticsAtPoint(t.clientX, t.clientY, 0);
-        if (hits.length) { e.preventDefault(); tipKey = "touch"; showDiagTooltip(hits, t.clientX, t.clientY); }
+        if (hits.length) { e.preventDefault(); tipKey = "touch"; showHover(hits, functionAtPoint(t.clientX, t.clientY), t.clientX, t.clientY, "touch"); }
         else hideDiagTooltip();
     }, { passive: false });
 }

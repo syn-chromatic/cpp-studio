@@ -103,11 +103,22 @@ To add a theme: put its `.css` file in `themes/` and add its file name to `theme
 file itself. Midnight is always loaded underneath the chosen theme, so a theme only needs the
 variables it changes; anything it leaves out stays as in Midnight.
 
+## Hover
+
+Hovering a function call shows what it takes, with arrows to go through every way to call it
+(overloads). It comes from Clang's code completion, the same request the suggestion list uses, so it
+knows the standard library, your own functions and your other Studio files. If there's an error at
+the same spot, it shows in its own card underneath; Clang's notes are folded away, and identical
+notes are shown once, as a small pile with "(N times)".
+
 ## Quick fixes
 
-When Clang reports an error that has a safe fix, the error popup shows it as a button
-(for example **Add #include <iostream>**), and when there are two or more, a one-line bar above
-the code offers **Fix all**. Nothing is ever changed without a click, and **Fix all** only applies
+When Clang reports an error that has a safe fix, the error popup shows a **Fix** button with what
+it does next to it (for example "adds #include <iostream>"), and a bar above the code lists every fix,
+each with an ⓘ that explains it, plus **Fix all**. With one error the bar waits 2 seconds after the
+check, so it doesn't jump in while you type; with two or more it shows straight away. The wording is
+from a hand-written table and is only used when Clang's edit is exactly what the text says; anything
+else shows Clang's own message. Nothing is ever changed without a click, and **Fix all** only applies
 fixes that are certain: includes for standard names with one right header, and Clang's own fixes
 that are not "did you mean ...?" guesses. Everything else (ambiguous names like `abs`, alternatives
 like `=` vs `==`) waits for you to pick.

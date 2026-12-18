@@ -38,10 +38,14 @@ function hideDiagTooltip() {
     clearTimeout(tipTimer);
     clearTimeout(tipSwitchTimer);
     tipKey = "";
+    tipState = null;
     el.diagTooltip.classList.add("hidden");
 }
 
-function showDiagTooltip(hits, clientX, clientY) {
+// The popup is a stack of cards: "Function" (what the hovered call takes) on top, then one card per
+// error or warning, with Clang's notes folded away (identical notes shown once, as a small pile).
+let tipState = null; // {hits, fn: {list, owner} | null, x, y, idx, open: Set of card numbers}
+function showDiagTooltip(hits, clientX, clientY, fn) {
     const seen = new Set();
     const unique = hits.filter((d) => {
         const k = d.severity + d.message;
@@ -49,24 +53,68 @@ function showDiagTooltip(hits, clientX, clientY) {
         seen.add(k);
         return true;
     });
-    const hasErr = unique.some((d) => d.severity === "error");
-    const tip = el.diagTooltip;
-    tip.className = "diag-tooltip " + (hasErr ? "err" : "warn");
-    tip.innerHTML = unique.map((d) =>
-        `<div class="dt-item"><span class="dt-sev ${d.severity === "error" ? "err" : "warn"}">${d.severity}</span>${escapeHtml(d.message)}` +
-        (d.notes || []).map((n) => `<div class="dt-note">note: ${escapeHtml(n)}</div>`).join("") +
-        (typeof fixButtonsFor === "function" ? fixButtonsFor(d) : "") +
-        `<div class="dt-src">${escapeHtml(d.source)} &middot; Ln ${d.line}, Col ${d.col}</div></div>`
-    ).join("");
+    tipState = { hits: unique, fn: fn && fn.list && fn.list.length ? fn : null, x: clientX, y: clientY, idx: 0, open: new Set() };
+    renderTip();
+}
+function functionCardHtml(fn, idx) {
+    const n = fn.list.length;
+    const pager = n > 1 ? `<span class="ht-pager"><button type="button" data-sig="-1" aria-label="Previous way to call it">${ICONS.chevLeft}</button>`
+        + `<span class="ht-count">${idx + 1} / ${n}</span><button type="button" data-sig="1" aria-label="Next way to call it">${ICONS.chevRight}</button></span>` : "";
+    const top = fn.owner || n > 1 ? `<div class="ht-top">${fn.owner ? `<span class="ht-owner">${escapeHtml(fn.owner)}</span>` : ""}<span class="ht-fill"></span>${pager}</div>` : "";
+    return `<div class="ht-card"><div class="ht-cap">${ICONS.fn}Function</div><div class="ht-sig">${top}<div class="ht-sigline">${fn.list[idx]}</div></div></div>`;
+}
+function notesHtml(notes) {
+    const groups = new Map();
+    notes.forEach((t) => groups.set(t, (groups.get(t) || 0) + 1));
+    return `<div class="ht-notes">` + [...groups].map(([t, c]) =>
+        `<div class="ht-note${c > 1 ? " pile" + Math.min(c - 1, 2) : ""}"><div class="ht-note-in">${escapeHtml(t)}`
+        + (c > 1 ? `<span class="ht-times">(${c} times)</span>` : "") + `</div></div>`).join("") + `</div>`;
+}
+function diagCardHtml(d, k, open) {
+    const err = d.severity === "error", notes = d.notes || [];
+    return `<div class="ht-card ht-diag ${err ? "err" : "warn"}"><div class="ht-cap">${err ? ICONS.alertCircle : ICONS.warn}${err ? "Error" : "Warning"}</div>`
+        + `<div class="ht-body">${escapeHtml(d.message)}` + (typeof fixButtonsFor === "function" ? fixButtonsFor(d) : "")
+        + `<div class="dt-src">${escapeHtml(d.source)} &middot; Ln ${d.line}, Col ${d.col}</div></div>`
+        + (notes.length ? `<button type="button" class="ht-notes-row" data-notes="${k}" aria-expanded="${open}">${ICONS.notes}`
+            + `<span>${notes.length} note${notes.length === 1 ? "" : "s"} from Clang</span><span class="ht-fill"></span>${open ? "Hide" : "Show"}${open ? ICONS.chevUp : ICONS.chevDown}</button>`
+            + (open ? notesHtml(notes) : "") : "")
+        + `</div>`;
+}
+function renderTip() {
+    const st = tipState, tip = el.diagTooltip;
+    if (!st || (!st.fn && !st.hits.length)) { hideDiagTooltip(); return; }
+    tip.className = "diag-tooltip";
+    tip.innerHTML = (st.fn ? functionCardHtml(st.fn, st.idx) : "") + st.hits.map((d, k) => diagCardHtml(d, k, st.open.has(k))).join("");
     const s = tip.parentElement.getBoundingClientRect();
-    let left = clientX - s.left + 12;
-    let top = clientY - s.top + 20;
+    let left = st.x - s.left + 12;
+    let top = st.y - s.top + 20;
     const w = tip.offsetWidth;
     const h = tip.offsetHeight;
     if (left + w > s.width - 4) left = Math.max(4, s.width - w - 4);
-    if (top + h > s.height - 4) top = Math.max(4, clientY - s.top - h - 10);
+    if (top + h > s.height - 4) top = Math.max(4, st.y - s.top - h - 10);
     tip.style.left = left + "px";
     tip.style.top = top + "px";
+}
+// errors show at once; the function card joins when Clang has answered (if the mouse is still there)
+function showHover(hits, fnInfo, x, y, key) {
+    if (hits.length) showDiagTooltip(hits, x, y, null);
+    if (!fnInfo || typeof fetchSignatures !== "function") return;
+    fetchSignatures(fnInfo).then((r) => {
+        if (tipKey !== key || !r || !r.list.length) return;
+        if (tipState && !el.diagTooltip.classList.contains("hidden")) { tipState.fn = r; renderTip(); }
+        else showDiagTooltip(hits, x, y, r);
+    });
+}
+function initHoverCards() {
+    el.diagTooltip.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) e.preventDefault(); }); // keep the editor focused
+    el.diagTooltip.addEventListener("click", (e) => {
+        const st = tipState;
+        if (!st) return;
+        const sig = e.target.closest("[data-sig]");
+        if (sig && st.fn) { const n = st.fn.list.length; st.idx = (st.idx + Number(sig.dataset.sig) + n) % n; renderTip(); return; }
+        const nb = e.target.closest("[data-notes]");
+        if (nb) { const k = Number(nb.dataset.notes); if (st.open.has(k)) st.open.delete(k); else st.open.add(k); renderTip(); }
+    });
 }
 
 const diagSig = (list) => JSON.stringify(list.map((d) => [d.line, d.col, d.len, d.severity, d.message]));
