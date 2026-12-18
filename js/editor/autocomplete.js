@@ -178,12 +178,44 @@ function renderAutocompleteList() {
         else if (bottom > pop.scrollTop + pop.clientHeight) pop.scrollTop = bottom - pop.clientHeight;
     }
 
-    el.intellisensePopup.querySelectorAll(".intellisense-item").forEach(btn => {
-        btn.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            applyAutocomplete(parseInt(btn.dataset.idx, 10));
-        });
+    wireSuggestPopup();
+}
+
+// Mouse/pen: choose on press (keeps the editor focused). Touch: choose only on a tap (finger lifted
+// without moving), so dragging to scroll the list never picks the item the drag started on.
+let suggestWired = false;
+function wireSuggestPopup() {
+    if (suggestWired) return;
+    suggestWired = true;
+    const pop = el.intellisensePopup;
+    const itemAt = (t) => t && t.closest && t.closest(".intellisense-item");
+    pop.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") return;
+        const it = itemAt(e.target);
+        if (!it) return;
+        e.preventDefault();
+        applyAutocomplete(parseInt(it.dataset.idx, 10));
     });
+    let start = null;
+    pop.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        start = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, scroll: pop.scrollTop, moved: false } : null;
+    }, { passive: true });
+    pop.addEventListener("touchmove", (e) => {
+        if (!start) return;
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - start.x) > 8 || Math.abs(t.clientY - start.y) > 8) start.moved = true;
+    }, { passive: true });
+    pop.addEventListener("touchend", (e) => {
+        const s = start;
+        start = null;
+        if (!s || s.moved || Math.abs(pop.scrollTop - s.scroll) > 2) return;
+        const it = itemAt(e.target);
+        if (!it) return;
+        e.preventDefault(); // a tap: no mouse events afterwards, so the editor keeps focus (keyboard stays open)
+        applyAutocomplete(parseInt(it.dataset.idx, 10));
+    });
+    pop.addEventListener("touchcancel", () => { start = null; });
 }
 
 function applyAutocomplete(idx) {

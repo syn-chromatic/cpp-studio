@@ -85,3 +85,6 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+
+/* scrolling the list with a finger scrolls only the list, never the page behind it */
+#intellisensePopup { overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
