@@ -36,7 +36,18 @@ function parseClangDiagnostics(stderr, fileName, code) {
     const noteRx = /^(.+?):(\d+):(\d+): note: (.*)$/;
     const out = [];
     for (let i = 0; i < lines.length; i++) {
-        const m = rx.exec(lines[i]);
+        let m = rx.exec(lines[i]);
+        if (m && m[1] !== fileName && /^inc\//.test(m[1])) {
+            // a too-new header (see the compiler worker): show it on the #include line in your file
+            const via = /^In file included from (.+?):(\d+):$/.exec(lines[i - 1] || "");
+            if (via && via[1] === fileName && src) {
+                const ln = +via[2], t = src[ln - 1] || "", h = "<" + m[1].slice(4) + ">";
+                const at = Math.max(0, t.indexOf(h));
+                out.push({ severity: "error", line: ln, col: at + 1, len: at >= 0 && t.includes(h) ? h.length : 1, message: m[5],
+                    notes: [], fixits: [], source: "Clang " + cppStdName() });
+            }
+            continue;
+        }
         if (!m || m[1] !== fileName) continue;
         const text = src ? src[parseInt(m[2], 10) - 1] || "" : null;
         let col = parseInt(m[3], 10);

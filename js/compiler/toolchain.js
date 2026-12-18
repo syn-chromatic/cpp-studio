@@ -24,7 +24,7 @@ let nextReqId = 1;
 
 function makeWorker(srcId) {
     // the worker scripts live in js/workers/
-    return new Worker({"compilerWorkerSrc": "js/workers/compiler-worker.js?v=050dcd0c", "runnerWorkerSrc": "js/workers/runner-worker.js?v=e1e3a878"}[srcId]);
+    return new Worker({"compilerWorkerSrc": "js/workers/compiler-worker.js?v=ff3f720b", "runnerWorkerSrc": "js/workers/runner-worker.js?v=e1e3a878"}[srcId]);
 }
 
 function flagSet(on) {
@@ -239,6 +239,6 @@ function compileRequest(mode, file, code, opts) {
         if (!toolchain.worker || toolchain.state !== "ready") { resolve({ cancelled: true, reason: "not loaded" }); return; }
         const id = nextReqId++;
         pendingReq.set(id, { resolve, mode, file, startedAt: performance.now(), slowShown: false });
-        toolchain.worker.postMessage(Object.assign({ type: "compile", id, mode, file, code, std: cppStd(), usePch: !IS_MOBILE, extra: extraFiles(file) }, opts || {}));
+        toolchain.worker.postMessage(Object.assign({ type: "compile", id, mode, file, code, std: cppStd(), opt: buildOptFlag(), usePch: !IS_MOBILE, extra: extraFiles(file) }, opts || {}));
     });
 }

@@ -9,6 +9,29 @@ const PCH_MAX_BYTES = 80 * 1024 * 1024;
 const STDS = ["c++98", "c++03", "c++11", "c++14", "c++17", "c++20", "c++23", "c++2c"];
 const stdOf = (m) => (STDS.includes(m && m.std) ? m.std : "c++17");
 const flagsFor = (std) => ["--target=wasm32-wasip1", "-std=" + std, "-Wall", "-Wextra", "-fno-exceptions", "-Iinc"];
+// Headers newer than the chosen standard. libc++ ships them all and leaves them empty in older
+// standards, so "#include <print>" in C++17 would quietly compile; Microsoft's compiler (which the
+// university judge uses) fails instead. So when YOUR file includes one, a small stand-in header with
+// that name stops the build with a clear error. It only does that for an include written in your own
+// file (__INCLUDE_LEVEL__ 1): the standard library's own headers include some newer ones internally
+// (<string> uses <string_view> even in C++11), and those go on to the real header via #include_next.
+// The header list (which standard added each header) is data/std-symbols.json's "since" table.
+const STD_YEAR = { "c++98": 1998, "c++03": 2003, "c++11": 2011, "c++14": 2014, "c++17": 2017, "c++20": 2020, "c++23": 2023, "c++2c": 2026 };
+const STD_NAME = { "c++98": "C++98", "c++03": "C++03", "c++11": "C++11", "c++14": "C++14", "c++17": "C++17", "c++20": "C++20", "c++23": "C++23", "c++2c": "C++26" };
+let headerSince = null;
+const headerSinceReady = fetch(new URL("../../data/std-symbols.json", self.location.href))
+    .then((r) => (r.ok ? r.json() : null)).then((d) => { headerSince = (d && d.since) || {}; }).catch(() => { headerSince = {}; });
+function newerHeaderGuards(std) {
+    const year = STD_YEAR[std] || 2017, out = {};
+    for (const [h, since] of Object.entries(headerSince || {})) {
+        if (since <= year || !/^[a-z_]+$/.test(h)) continue;
+        const nice = since === 2026 ? "C++26" : "C++" + String(since).slice(2);
+        out[h] = `#if __INCLUDE_LEVEL__ == 1\n#error <${h}> is a ${nice} header and is not available in ${STD_NAME[std]}\n#else\n#include_next <${h}>\n#endif\n`;
+    }
+    return out;
+}
+const incFiles = (std) => Object.assign(newerHeaderGuards(std), { bits: { "stdc++.h": STDCXX_SHIM } });
+
 // libc++ has no <bits/stdc++.h> (a GCC-only header many students use), so provide one.
 // Like GCC's, it only includes the headers that exist in the chosen standard.
 const SHIM_GROUPS = [
@@ -130,12 +153,13 @@ async function load(m) {
 }
 
 async function buildPch(m) {
+    await headerSinceReady;
     const done = (ok, extra) => self.postMessage(Object.assign({ type: "pchReady", prelude: m.prelude, ok }, extra || {}));
     const std = stdOf(m), key = std + "\n" + m.prelude;   // one PCH per standard
     if (!runClang || !m.prelude || pchCache.has(key) || pchFailed.has(key)) return done(pchCache.has(key));
     const t0 = Date.now();
     try {
-        const out = await runClang(["clang++", ...flagsFor(std), "-x", "c++-header", "pch.h", "-o", "pch.pch"], { "pch.h": m.prelude, inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, { stderr: () => {}, stdout: () => {} });
+        const out = await runClang(["clang++", ...flagsFor(std), "-x", "c++-header", "pch.h", "-o", "pch.pch"], { "pch.h": m.prelude, inc: incFiles(std) }, { stderr: () => {}, stdout: () => {} });
         const bytes = out && out["pch.pch"];
         if (!(bytes instanceof Uint8Array) || bytes.length > PCH_MAX_BYTES) throw new Error("PCH unusable");
         if (pchCache.size >= 3) pchCache.delete(pchCache.keys().next().value);
@@ -148,6 +172,7 @@ async function buildPch(m) {
 }
 
 async function compile(m) {
+    await headerSinceReady;
     const reply = (obj, transfer) => self.postMessage(Object.assign({ type: "compiled", id: m.id }, obj), transfer || []);
     if (!runClang) return reply({ ok: false, internal: true, stderr: "Compiler is not loaded." });
     const complete = m.mode === "complete";
@@ -160,13 +185,13 @@ async function compile(m) {
     const entry = prelude ? pchCache.get(pchKey) : null;
     const pchState = !prelude ? "none" : entry ? "used" : pchFailed.has(pchKey) ? "none" : "missing";
     const args = ["clang++", ...flagsFor(std)];
-    const files = Object.assign({ inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, m.extra || {}, { [m.file]: m.code }); // other Studio files, so #include "x.cpp" works
+    const files = Object.assign({ inc: incFiles(std) }, m.extra || {}, { [m.file]: m.code }); // other Studio files, so #include "x.cpp" works
     if (check) {
         args.push("-fsyntax-only", "-fdiagnostics-parseable-fixits"); // fix-its: exact "replace these characters with this" lines
         if (entry) { args.push("-include-pch", "pch.pch"); files["pch.pch"] = entry.bytes; files["pch.h"] = entry.header; }
         if (complete) args.push("-Xclang", "-code-completion-at=" + m.file + ":" + m.line + ":" + m.col);
     } else {
-        args.push("-O2", "-Wl,-z,stack-size=8388608");
+        args.push(["-O0", "-O1", "-O2"].includes(m.opt) ? m.opt : "-O2", "-Wl,-z,stack-size=8388608");
         if (m.maxMemoryMb) args.push("-Wl,--max-memory=" + (m.maxMemoryMb * 1024 * 1024));
     }
     args.push(m.file);
