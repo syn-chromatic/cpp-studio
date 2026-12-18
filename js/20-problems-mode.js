@@ -145,9 +145,10 @@ let presetFrom = -1;      // last preset put in the box (for "Custom · from Tes
 const normInput = (t) => (t || "").replace(/\r\n/g, "\n").replace(/\s+$/, "");
 function stdinLabelHtml(isFile) {
     const c = (t) => `<code style="color:var(--syntax-variable);">${t}</code>`;
+    // short label; the full explanation is the hover tooltip
     return isFile
-        ? `<span class="sl-long">Contents of ${c("in.txt")} (your program reads this file; its ${c("out.txt")} is shown in Output):</span><span class="sl-short">Input (${c("in.txt")})</span>`
-        : `<span class="sl-long">STDIN is passed to ${c("std::cin")}:</span><span class="sl-short">Input (${c("std::cin")})</span>`;
+        ? `<span title="Your program reads in.txt; its out.txt is shown in Output">Input (${c("in.txt")})</span>`
+        : `<span title="This text is passed to std::cin">Input (${c("std::cin")})</span>`;
 }
 function renderStdinPresets() {
     const p = currentProblem;
