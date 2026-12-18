@@ -252,7 +252,9 @@ function renderAutocompleteList() {
     // keep the highlighted item visible (scroll only the popup, never the page)
     const pop = el.intellisensePopup, sel = pop.querySelector(".intellisense-item.selected");
     if (sel) {
-        const top = sel.offsetTop, bottom = top + sel.offsetHeight;
+        // the first item of a section brings its heading into view too
+        const head = sel.previousElementSibling && sel.previousElementSibling.classList.contains("is-sec") ? sel.previousElementSibling : null;
+        const top = head ? head.offsetTop : sel.offsetTop, bottom = sel.offsetTop + sel.offsetHeight;
         if (top < pop.scrollTop) pop.scrollTop = top;
         else if (bottom > pop.scrollTop + pop.clientHeight) pop.scrollTop = bottom - pop.clientHeight;
     }
