@@ -366,8 +366,22 @@ function fixButtonsFor(d) {
         : splitFixButton(f, f.act)).join("") + `</div>`;
 }
 
+// Switching to other code (a problem, a Studio file, the other mode) drops the old fixes at once:
+// they belong to code that is no longer on screen.
+let qfDoc = "";
+function quickFixDocCheck() {
+    const doc = inProblems() ? "p:" + editorUid : "s:" + activeFile;
+    if (doc === qfDoc) return;
+    qfDoc = doc;
+    quickFixes = []; quickFixesFor = ""; qfOpen = false;
+    clearTimeout(qfWaitTimer);
+    const bar = document.getElementById("qfBar");
+    if (bar) { bar.classList.add("hidden"); bar.innerHTML = ""; }
+}
+
 // called whenever the diagnostics on screen change
 function refreshQuickFixes() {
+    quickFixDocCheck();
     const needData = !stdSymbols && diagnostics.some((d) => QF_NAME_RX.some(([rx]) => rx.test(d.message)));
     if (needData) { loadStdSymbols().then(() => refreshQuickFixes()); }
     if (!diagnostics.length) { quickFixes = []; qfCheckedAt = performance.now(); }

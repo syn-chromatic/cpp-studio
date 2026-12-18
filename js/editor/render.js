@@ -24,6 +24,7 @@ function patchLines(box, items) {
 }
 
 function renderEditor() {
+    if (typeof quickFixDocCheck === "function") quickFixDocCheck();
     const code = el.codeTextarea.value;
     const lines = code.split("\n");
 
