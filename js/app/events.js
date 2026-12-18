@@ -276,6 +276,15 @@ function initSplitResizer() {
             editorPane.style.height = pct + "%";
         }
     });
+    // the drag sets a width on desktop and a height on phones: each only belongs to its own layout,
+    // so switching layout (resizing the window) puts the other one aside and brings this one back
+    const narrow = window.matchMedia("(max-width: 768px)");
+    let desktopWidth = "", phoneHeight = "";
+    const onLayout = () => {
+        if (narrow.matches) { desktopWidth = editorPane.style.width || desktopWidth; editorPane.style.width = ""; editorPane.style.height = phoneHeight; }
+        else { phoneHeight = editorPane.style.height || phoneHeight; editorPane.style.height = ""; editorPane.style.width = desktopWidth; }
+    };
+    narrow.addEventListener("change", onLayout);
     const stopDrag = () => { dragging = false; resizer.classList.remove("active"); };
     resizer.addEventListener("pointerup", stopDrag);
     resizer.addEventListener("pointercancel", stopDrag);
