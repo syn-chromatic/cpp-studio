@@ -49,13 +49,24 @@ css/                    styles, one file per part of the interface
   settings.css            the Settings menu
   statusbar.css           the blue bar at the bottom
   responsive.css          changes for tablets and phones (loaded last)
-js/                     the app, one file per feature, loaded in number order
+js/                     the app, in folders by purpose (load order: the <script> list in index.html)
+  core/                   constants and shared state, helpers, undo history, saving Studio files
+  ui/                     Build tab summary, notices, status
+  editor/                 drawing the editor, highlighter, suggestions, errors, editing helpers, Format
+  compiler/               loading Clang, live error checking, the stuck-download/compile watchdog
+  run/                    running programs, the Run and Compile buttons
+  studio/                 the Studio file explorer
+  settings/               the settings menu
+  problems/               Problems mode: state, navigation, input picker, tests, switching modes
+  backup/                 Backup export and import
+  app/                    wiring of buttons and keys, responsive layout, and start.js (starts everything)
   workers/                the compiler and program-runner (run in the background)
 problems/               the problems and tests (see problems/README.md)
 ```
 
-The scripts in `js/` share one scope and run in the order they are listed in `index.html`;
-`21-start.js` starts everything once the page has loaded.
+The scripts in `js/` share one scope and run in the order they are listed in `index.html`.
+Code in a file may only *call* functions from later files inside functions or event handlers,
+never while the page is loading. `app/start.js` runs every setup step, in order, once the page is ready.
 
 ## Themes
 

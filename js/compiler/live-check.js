@@ -1,5 +1,5 @@
 "use strict";
-
+// Live error checking while you type.
 // ---- live error checking (clang -fsyntax-only in the background) ----
 let checkTimer = null;
 let checkBusy = false;

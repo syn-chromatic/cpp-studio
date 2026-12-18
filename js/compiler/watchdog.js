@@ -1,5 +1,5 @@
 "use strict";
-
+// Notices when a download, compile or run looks stuck.
 // ---- stuck detection ----
 function tick() {
     const now = performance.now();

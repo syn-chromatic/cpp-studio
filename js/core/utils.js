@@ -1,5 +1,5 @@
 "use strict";
-
+// Small helpers: escaping, sizes, toasts, panel switching, the progress bar.
 // =================================================================
 // 3. UTILITY HELPERS
 // =================================================================

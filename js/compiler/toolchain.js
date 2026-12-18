@@ -1,5 +1,5 @@
 "use strict";
-
+// Loading the Clang toolchain worker and sending it requests.
 // =================================================================
 // 7. COMPILER TOOLCHAIN (real Clang/LLD in a Web Worker) & WATCHDOG
 // =================================================================

@@ -1,5 +1,5 @@
 "use strict";
-
+// User settings (defaults, load, indent unit).
 // ---- user settings ----
 const SETTINGS_KEY = "cppstudio.settings.v1";
 const SETTINGS_DEF = { fontSize: "m", tabSize: 4, autoClose: true, smartBackspace: true, suggestions: true, liveErrors: true, bracketColors: true, autoload: true };

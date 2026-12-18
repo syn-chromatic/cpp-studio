@@ -1,5 +1,5 @@
 "use strict";
-
+// C++ keywords, snippet suggestions and the header list.
 // =================================================================
 // 4. SYNTAX HIGHLIGHTING, LINE NUMBERS & INTELLISENSE EDITOR
 // =================================================================

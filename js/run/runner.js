@@ -1,5 +1,5 @@
 "use strict";
-
+// Running the program in a worker, with terminal-style input.
 // =================================================================
 // 8. RUNNING THE PROGRAM (Web Worker + terminal-style input)
 // =================================================================

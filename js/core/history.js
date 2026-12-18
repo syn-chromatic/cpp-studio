@@ -1,5 +1,5 @@
 "use strict";
-
+// Undo/redo history for text boxes, and the small confirm popup.
 // =================================================================
 // 10. FILE SWITCHING, RESIZER & EVENT WIRING
 // =================================================================

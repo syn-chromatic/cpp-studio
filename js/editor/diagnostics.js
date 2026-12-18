@@ -1,5 +1,5 @@
 "use strict";
-
+// Parsing Clang's error and warning messages.
 // =================================================================
 // 5. DIAGNOSTICS (from the real compiler only)
 // =================================================================

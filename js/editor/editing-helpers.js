@@ -1,5 +1,5 @@
 "use strict";
-
+// VS Code-style editing: brackets, Enter, Tab, Backspace, comments, moving lines.
 // ---- VS Code-style editing helpers (keyboard and phone keyboards alike) ----
 const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
 function edit(start, end, text, caretA, caretB, ownStep) {

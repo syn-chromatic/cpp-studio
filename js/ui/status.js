@@ -1,5 +1,5 @@
 "use strict";
-
+// Build tab summary, notices, run phase and the live-check status.
 // ---- compact Build tab: reads the (hidden) progress HUD + exec meta and draws the summary ----
 const BLD_STEPS = ["Download", "Start compiler", "Compile and link", "Run"];
 function syncBuild() {

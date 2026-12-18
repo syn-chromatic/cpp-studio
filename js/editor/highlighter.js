@@ -1,5 +1,5 @@
 "use strict";
-
+// C++ syntax highlighter (lexer + classifier).
 // ---- C++ highlighter: real lexer + context classifier (VS Code Dark+ colours, bracket-pair colours) ----
 const HL = (() => {
     const CTL = new Set(["if", "else", "for", "while", "do", "switch", "case", "default", "break", "continue", "return", "goto", "try", "catch", "throw", "co_await", "co_return", "co_yield"]);

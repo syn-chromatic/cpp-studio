@@ -1,5 +1,5 @@
 "use strict";
-
+// Squiggle tooltips, the Problems list and error counts.
 // ---- hover / tap tooltip for underlined code ----
 let tipTimer = null;
 let tipKey = "";

@@ -1,5 +1,5 @@
 "use strict";
-
+// Constants, shared app state, the el.* element map and the Studio files restored from storage.
 // =================================================================
 // 2. STATE & DOM REFERENCES
 // =================================================================
