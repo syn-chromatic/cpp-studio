@@ -30,7 +30,7 @@ function initSettings() {
     document.body.appendChild(menu);
     let themeOpen = false;
     const themeRow = () => {
-        const cur = (themeList || []).find((t) => t.file === settings.theme)
+        const cur = (themeList || []).find((t) => t.file === (settings.theme || "midnight.css"))
             || { name: settings.themeName || "Midnight", swatches: settings.themeSwatches || [] };
         const chev = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>`;
         let html = `<div class="st-row"><span class="st-name">Theme</span><span class="st-fill"></span>`

@@ -73,8 +73,15 @@ never while the page is loading. `app/start.js` runs every setup step, in order,
 Pick a theme in **Settings → Theme**. Every file in `themes/` is a theme:
 
 - `midnight.css`: dark, the default
+- `ember.css`: warm charcoal with ember-orange highlights
+- `forest.css`: deep green-black with moss green and amber
+- `rosewood.css`: dark plum with rose and gold
+- `amber-crt.css`: retro terminal, everything in amber phosphor
+- `cream-dark.css`: cream panels around a dark "glass" editor and output with orange code (inspired by WaveTrx)
 - `cream-light.css`: all cream, paper-white editor (inspired by WaveTrx)
-- `cream-dark.css`: cream panels around a dark "glass" editor and output with orange code
+- `matcha.css`: soft sage green, light
+
+The order in the Theme dropdown is the order in `themes/index.json`.
 
 Every theme file has the same variables, in four sections:
 

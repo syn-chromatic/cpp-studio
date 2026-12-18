@@ -1,5 +1,10 @@
 [
     "midnight.css",
+    "ember.css",
+    "forest.css",
+    "rosewood.css",
+    "amber-crt.css",
+    "cream-dark.css",
     "cream-light.css",
-    "cream-dark.css"
+    "matcha.css"
 ]
