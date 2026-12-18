@@ -102,6 +102,13 @@ To add a theme: put its `.css` file in `themes/` and add its file name to `theme
 file itself. Midnight is always loaded underneath the chosen theme, so a theme only needs the
 variables it changes; anything it leaves out stays as in Midnight.
 
+## Keyboard shortcuts
+
+Shift+Alt+F formats, Alt+S comments the selected lines, Alt+D uncomments them and Ctrl+S saves
+(instead of the browser's "Save page as"). They can be turned off in Settings → Keyboard shortcuts,
+and Settings → Shortcut map lists them with the built-in Ctrl+Enter, Ctrl+/ and Ctrl+Space. Keys are
+matched by position, so they work with any keyboard layout.
+
 ## Hover
 
 Hovering a function call shows what it takes, with arrows to go through every way to call it

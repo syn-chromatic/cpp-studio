@@ -9,7 +9,8 @@ const SETTING_ROWS = [
     { k: "suggestions", label: "Suggestions", help: "Shows matching functions, variables and snippets while you type. Ctrl+Space still opens the list when this is off." },
     { k: "liveErrors", label: "Check errors as I type", help: "Underlines mistakes a moment after you stop typing. When off, errors only show when you press Run." },
     { k: "bracketColors", label: "Bracket colours", help: "Colours matching ( ) [ ] { } by how deeply they are nested, so you can see which ones belong together." },
-    { k: "autoload", label: "Load compiler on start", help: "Starts loading the compiler as soon as the page opens, so Run is ready sooner. When off, it loads the first time you press Run. On phones it only loads by itself after the first successful load." }
+    { k: "autoload", label: "Load compiler on start", help: "Starts loading the compiler as soon as the page opens, so Run is ready sooner. When off, it loads the first time you press Run. On phones it only loads by itself after the first successful load." },
+    { k: "shortcuts", label: "Keyboard shortcuts", help: "Shift+Alt+F formats, Alt+S comments the selected lines, Alt+D uncomments them, Ctrl+S saves. When off, these keys do what the browser normally does. Ctrl+Enter, Ctrl+/ and Ctrl+Space always work." }
 ];
 function applySettings() {
     applyStdChange();
@@ -109,7 +110,7 @@ function initSettings() {
                 ? `<span class="st-seg">${r.opts.map(([v, t]) => `<button type="button" data-k="${r.k}" data-v="${v}" class="${String(settings[r.k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</span>`
                 : `<button type="button" class="st-tg${settings[r.k] ? " on" : ""}" data-k="${r.k}" role="switch" aria-checked="${!!settings[r.k]}" aria-label="${escapeHtml(r.label)}"></button>`;
             return `<div class="st-row"><span class="st-name">${escapeHtml(r.label)}</span><span class="st-fill"></span>${ctl}<button type="button" class="st-q" data-help="${r.k}" aria-label="What does ${escapeHtml(r.label)} do?">?</button></div><div class="st-help hidden" data-for="${r.k}">${escapeHtml(r.help)}</div>`;
-        }).join("");
+        }).join("") + `<button type="button" class="st-map-btn" data-shortcut-map>${ICONS.keyboard}Shortcut map</button>`;
     };
     const place = () => {
         const r = btn.getBoundingClientRect();
@@ -144,6 +145,7 @@ function initSettings() {
         applySettings();
     });
     menu.addEventListener("click", (e) => {
+        if (e.target.closest("[data-shortcut-map]")) { close(); openShortcutMap(); return; }
         if (e.target.closest("[data-cc-load]")) { el.preloadBtn.click(); compilerCardRefresh(); return; }
         if (e.target.closest("[data-cc-stop]")) {
             if (phase === "loading") stopCurrent(); else { abortToolchain("cancelled"); showToast("Download cancelled", "info"); }

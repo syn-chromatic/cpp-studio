@@ -92,6 +92,7 @@ const ICONS = {
     plus: `<svg ${ICON_ATTRS}><path d="M12 5v14M5 12h14"/></svg>`,
     chevRight: `<svg ${ICON_ATTRS}><path d="M9 6l6 6-6 6"/></svg>`,
     info: `<svg ${ICON_ATTRS} stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.4h.01" stroke-width="2.6"/></svg>`,
+    close: `<svg ${ICON_ATTRS}><path d="M6 6l12 12M18 6L6 18"/></svg>`,
     fn: `<svg ${ICON_ATTRS} stroke-width="2"><path d="M8 20.5c2.2 0 2.9-1.4 3.4-3.9l2.2-9.2C14.1 5 14.8 3.5 17 3.5"/><path d="M8.5 10.5h7"/></svg>`,
     alertCircle: `<svg ${ICON_ATTRS} stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5"/><path d="M12 16.6h.01" stroke-width="2.6"/></svg>`,
     notes: `<svg ${ICON_ATTRS} stroke-width="2"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>`,

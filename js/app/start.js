@@ -4,6 +4,7 @@ function startApp() {
     initEditorState();
     initDiagnosticHover();
     initHoverCards();
+    initShortcuts();
     initEditorInput();
     initSettings();
     applySettings();

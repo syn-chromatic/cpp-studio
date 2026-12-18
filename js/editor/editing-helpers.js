@@ -56,21 +56,27 @@ function indentLines(out) {
     });
     edit(start, end, changed.join("\n"), Math.max(start, a + firstShift), Math.max(start, b + total), true);
 }
-function toggleComment() {
+// Comment lines: "toggle" (Ctrl+/: uncomment if every line is commented, else comment),
+// "add" (Alt+S: always adds //, like VS Code) or "remove" (Alt+D: takes one // off each line that has it)
+function commentLines(mode) {
     const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
     const { start, end } = selectedLines(v, a, b);
     const lines = v.slice(start, end).split("\n");
     const used = lines.filter((l) => l.trim());
-    const allCommented = used.length && used.every((l) => /^\s*\/\//.test(l));
+    if (!used.length) return;
+    const allCommented = used.every((l) => /^\s*\/\//.test(l));
+    const remove = mode === "remove" || (mode === "toggle" && allCommented);
+    if (remove && !used.some((l) => /^\s*\/\//.test(l))) return; // nothing to uncomment
     const minIndent = Math.min(...used.map((l) => (l.match(/^ */) || [""])[0].length), 999);
     let delta0 = 0, total = 0;
     const out = lines.map((l, i) => {
         if (!l.trim()) return l;
-        if (allCommented) { const r = l.replace(/^(\s*)\/\/ ?/, "$1"); const d = r.length - l.length; if (i === 0) delta0 = d; total += d; return r; }
+        if (remove) { const r = l.replace(/^(\s*)\/\/ ?/, "$1"); const d = r.length - l.length; if (i === 0) delta0 = d; total += d; return r; }
         const r = l.slice(0, minIndent) + "// " + l.slice(minIndent); if (i === 0) delta0 = 3; total += 3; return r;
     });
     edit(start, end, out.join("\n"), Math.max(start, a + delta0), Math.max(start, b + total), true);
 }
+const toggleComment = () => commentLines("toggle");
 function moveLines(dir, copy) {
     const ta = el.codeTextarea, v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
     const { start, end } = selectedLines(v, a, b);

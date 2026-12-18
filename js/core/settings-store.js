@@ -2,7 +2,7 @@
 // User settings (defaults, load, indent unit).
 // ---- user settings ----
 const SETTINGS_KEY = "cppstudio.settings.v1";
-const SETTINGS_DEF = { cppStd: "c++17", buildMode: "release", fontSize: "m", tabSize: 4, autoClose: true, smartBackspace: true, suggestions: true, liveErrors: true, bracketColors: true, autoload: true };
+const SETTINGS_DEF = { cppStd: "c++17", buildMode: "release", fontSize: "m", tabSize: 4, autoClose: true, smartBackspace: true, suggestions: true, liveErrors: true, bracketColors: true, autoload: true, shortcuts: true };
 const settings = Object.assign({}, SETTINGS_DEF, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; } catch (_) { return {}; } })());
 // C++ standards on offer: [clang flag value, name, year]. The default is C++17.
 const CPP_STDS = [["c++98", "C++98", 1998], ["c++03", "C++03", 2003], ["c++11", "C++11", 2011], ["c++14", "C++14", 2014],
