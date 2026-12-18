@@ -70,15 +70,27 @@ never while the page is loading. `app/start.js` runs every setup step, in order,
 
 ## Themes
 
-All colours live in `themes/midnight.css`, in three sections:
+Pick a theme in **Settings → Theme**. Every file in `themes/` is a theme:
 
-1. **Palette**: the core colours (backgrounds, text, borders, accents). Most of the interface
+- `midnight.css`: dark, the default
+- `cream-light.css`: all cream, paper-white editor (inspired by WaveTrx)
+- `cream-dark.css`: cream panels around a dark "glass" editor and output with orange code
+
+Every theme file has the same variables, in four sections:
+
+1. **Theme info**: the name shown in the dropdown (`--theme-name`), `light` or `dark`
+   (`--theme-kind`), and the three colour chips next to the name (`--theme-swatch-panels`,
+   `-editor`, `-accent`). The chips can point at the theme's own colours with `var(--...)`.
+   All of these are optional: without them the file name and the theme's main colours are used.
+2. **Palette**: the core colours (backgrounds, text, borders, accents). Most of the interface
    points at these, so changing the palette alone re-colours nearly everything.
-2. **Syntax**: the code colours (keywords, types, functions, strings, brackets, …).
-3. **Interface, by area**: one setting for each coloured part, grouped under headings
+3. **Syntax**: the code colours (keywords, types, functions, strings, brackets, …).
+4. **Interface, by area**: one setting for each coloured part, grouped under headings
    (Top bar, Files, Code editor, Suggestions, Panels, Build tab, Problems mode, Popups,
    Backup, Settings, Status bar, Messages). A value of `var(--...)` follows the palette;
    put a colour there instead to change just that one part.
 
-To make a new theme, copy `themes/midnight.css` (for example to `themes/paper.css`), change the
-values, and point `<link id="themeCss" ...>` in `index.html` at the new file.
+To add a theme: put its `.css` file in `themes/` and add its file name to `themes/index.json`
+(one line per theme). That's all: the Settings menu reads each theme's name and chips from the
+file itself. Midnight is always loaded underneath the chosen theme, so a theme only needs the
+variables it changes; anything it leaves out stays as in Midnight.

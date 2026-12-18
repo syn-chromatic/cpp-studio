@@ -33,3 +33,24 @@
 .st-seg button { border: 0; background: transparent; color: var(--st-seg-button-text); font: 600 11px var(--font-sans); padding: 3px 9px; cursor: pointer; }
 
 .st-seg button.on { background: var(--st-seg-button-on-bg); color: var(--st-seg-button-on-text); }
+
+/* Theme row: [chips  Name  v] with the list opening below it */
+.st-theme-btn { display: inline-flex; align-items: center; gap: 7px; max-width: 160px; padding: 3px 7px 3px 5px; background: var(--st-theme-btn-bg); border: 1px solid var(--st-theme-btn-border); border-radius: 6px; color: var(--st-menu-text); font: 500 12px var(--font-sans); cursor: pointer; }
+.st-theme-btn:hover, .st-theme-btn.open { border-color: var(--st-theme-btn-hover-border); }
+.st-theme-btn .tn, .st-theme-item .tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-theme-btn svg { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.st-theme-btn.open svg { transform: rotate(180deg); }
+.st-theme-list { margin: 0 0 6px; padding: 3px 0; background: var(--st-theme-list-bg); border: 1px solid var(--st-theme-list-border); border-radius: 7px; }
+.st-theme-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 9px; border: 0; background: transparent; color: var(--st-menu-text); font: 12.5px var(--font-sans); text-align: left; cursor: pointer; }
+.st-theme-item:hover { background: var(--st-theme-item-hover-bg); }
+.st-theme-item.on { box-shadow: inset 2px 0 var(--st-theme-item-on-bar); }
+.st-theme-item .ck { margin-left: auto; color: var(--st-theme-item-check); }
+.st-theme-loading { padding: 6px 9px; font-size: 12px; color: var(--st-q-text); }
+.st-sep { height: 1px; background: var(--st-menu-border); margin: 2px 0; }
+
+/* theme chips: one glossy capsule with a hairline between the colours */
+.theme-chips { position: relative; display: inline-flex; flex: none; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1px var(--theme-chips-ring), 0 1px 2px var(--theme-chips-shadow); }
+.theme-chips:empty { display: none; }
+.theme-chips b { display: block; width: 11px; height: 14px; }
+.theme-chips b + b { box-shadow: inset 1px 0 0 var(--theme-chips-ring); }
+.theme-chips::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--theme-chips-gloss-top), var(--theme-chips-gloss-mid) 48%, transparent 52%); pointer-events: none; }

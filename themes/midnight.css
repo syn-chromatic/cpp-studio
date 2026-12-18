@@ -16,6 +16,18 @@
 :root {
 
     /* ------------------------------------------------------------------
+       Theme info: read by the build to list this theme in Settings
+       ------------------------------------------------------------------ */
+    --theme-name: "Midnight";                       /* name shown in the Theme dropdown */
+    --theme-kind: dark;                             /* light or dark: the overall look, listed with the theme */
+
+    /* The three colour chips next to the name in the dropdown (left to right).
+       They point at this theme's own colours, so they stay in sync. */
+    --theme-swatch-panels: var(--bg-sidebar);       /* side panels and bars */
+    --theme-swatch-editor: var(--bg-editor);        /* the code editor */
+    --theme-swatch-accent: var(--accent-blue);      /* the main highlight colour */
+
+    /* ------------------------------------------------------------------
        1. Palette and fonts
        ------------------------------------------------------------------ */
     --bg-editor: #1e1e1e;
@@ -280,6 +292,7 @@
     --out-clear-hover-text: var(--text-bright);
     --out-clear-text: #b4b8c0;
     --output-console-text: #e6edf3;
+    --output-console-bg: var(--bg-panel);
     --panel-tab-row-start-before-bg: rgba(255,255,255,0.13);
     --panel-tab-row-start-before-bg-wide: rgba(255,255,255,0.13);
     --panel-tabs-wrapped-background-2-wide: #2a2a2c;
@@ -291,6 +304,7 @@
     --stdin-presets-button-hover-border: var(--accent-link);
     --stdin-presets-button-text: var(--text-light);
     --stdin-presets-text: #94a3b8;
+    --stdin-label-code-text: var(--syntax-variable);
     --stdin-picker-bg: #2a2a2a;
     --stdin-picker-border: #4a4a4a;
     --stdin-picker-text: #e0e0e0;
@@ -525,8 +539,18 @@
     --st-tg-on-after-bg: var(--text-bright);
     --st-tg-on-bg: rgba(255,159,28,0.6);
     --st-title-text: #8a8d95;
-
-    /* --- Page, scrollbars and shared bits --- */
+    --st-theme-btn-bg: var(--bg-deep);
+    --st-theme-btn-border: var(--border-popup);
+    --st-theme-btn-hover-border: var(--accent-orange);
+    --st-theme-list-bg: var(--bg-deep);
+    --st-theme-list-border: var(--border-popup);
+    --st-theme-item-hover-bg: var(--bg-popup-hover);
+    --st-theme-item-on-bar: var(--accent-orange);
+    --st-theme-item-check: var(--accent-orange);
+    --theme-chips-ring: rgba(128, 128, 128, 0.6);
+    --theme-chips-shadow: rgba(0, 0, 0, 0.3);
+    --theme-chips-gloss-top: rgba(255, 255, 255, 0.4);
+    --theme-chips-gloss-mid: rgba(255, 255, 255, 0.07);/* --- Page, scrollbars and shared bits --- */
     --bldBarFill-bg: var(--accent-sky);
     --clear-input-btn-bg: #2a2a2a;
     --clear-input-btn-border: #4a4a4a;

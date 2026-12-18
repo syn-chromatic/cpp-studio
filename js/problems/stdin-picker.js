@@ -18,7 +18,7 @@ let presetList = [];      // [{label, get: () => Promise<string>, text?}]
 let presetFrom = -1;      // last preset put in the box (for "Custom · from Test 5" and the arrows)
 const normInput = (t) => (t || "").replace(/\r\n/g, "\n").replace(/\s+$/, "");
 function stdinLabelHtml(isFile) {
-    const c = (t) => `<code style="color:var(--syntax-variable);">${t}</code>`;
+    const c = (t) => `<code style="color:var(--stdin-label-code-text);">${t}</code>`;
     // short label; the full explanation is the hover tooltip
     return isFile
         ? `<span title="Your program reads in.txt; its out.txt is shown in Output">Input (${c("in.txt")})</span>`

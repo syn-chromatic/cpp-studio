@@ -5,7 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23ff9f1c%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2717%27 font-family=%27monospace%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%231a1205%27%3EC%2B%2B%3C/text%3E%3C/svg%3E">
     <title>C++ Studio</title>
-    <link id="themeCss" rel="stylesheet" href="themes/midnight.css?v=53134c47">
+    <!-- Midnight is always loaded underneath; the chosen theme (themeCss) loads on top of it,
+         so a theme only needs the colours it changes. -->
+    <link rel="stylesheet" href="themes/midnight.css?v=c6760dda">
+    <link id="themeCss" rel="stylesheet" href="themes/midnight.css?v=c6760dda">
+    <script>
+        // Apply the saved theme before anything is drawn (back to Midnight if that theme file is gone)
+        (function () {
+            try {
+                var s = JSON.parse(localStorage.getItem("cppstudio.settings.v1") || "{}"), l = document.getElementById("themeCss");
+                l.setAttribute("data-default", l.getAttribute("href"));
+                if (s.themeKind) document.documentElement.setAttribute("data-theme-kind", s.themeKind);
+                if (s.themeHref && /^themes\/[\w.-]+\.css$/.test(s.themeHref) && s.theme !== "midnight.css") {
+                    l.addEventListener("error", function () { l.setAttribute("href", l.getAttribute("data-default")); }, { once: true });
+                    l.setAttribute("href", s.themeHref);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="css/base.css?v=e6158b93">
     <link rel="stylesheet" href="css/topbar.css?v=fcdb1ce1">
     <link rel="stylesheet" href="css/build.css?v=89787fb2">
@@ -14,8 +31,8 @@
     <link rel="stylesheet" href="css/editor.css?v=dc87a1ac">
     <link rel="stylesheet" href="css/syntax.css?v=d1feb0de">
     <link rel="stylesheet" href="css/intellisense.css?v=803eef70">
-    <link rel="stylesheet" href="css/settings.css?v=a86819e7">
-    <link rel="stylesheet" href="css/panels.css?v=2e543678">
+    <link rel="stylesheet" href="css/settings.css?v=0b506961">
+    <link rel="stylesheet" href="css/panels.css?v=eb25bcf8">
     <link rel="stylesheet" href="css/problems.css?v=8390c46d">
     <link rel="stylesheet" href="css/statusbar.css?v=40fd87d4">
     <link rel="stylesheet" href="css/backup.css?v=b8f72ab4">
@@ -238,7 +255,7 @@
             <div id="panelStdin" class="panel-view hidden">
                 <div class="stdin-wrapper">
                     <div style="display:flex; justify-content:space-between; align-items:center; color:var(--msg-blue-1); font-size:12px;">
-                        <span id="stdinLabel"><span title="This text is passed to std::cin">Input (<code style="color:var(--syntax-variable);">std::cin</code>)</span></span>
+                        <span id="stdinLabel"><span title="This text is passed to std::cin">Input (<code style="color:var(--stdin-label-code-text);">std::cin</code>)</span></span>
                         <button id="clearStdinBtn" class="icon-btn clear-input-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3"/><path d="M18 13.3l-6.3 -6.3"/></svg>Clear input</button>
                     </div>
                     <div id="stdinPresets" class="stdin-presets"></div>
@@ -301,11 +318,12 @@
     <script src="js/compiler/watchdog.js?v=300a6394"></script>
     <script src="js/run/runner.js?v=99ac53cc"></script>
     <script src="js/run/compile-and-run.js?v=01c6bca0"></script>
-    <script src="js/settings/settings-menu.js?v=cba23b24"></script>
+    <script src="js/settings/themes.js?v=37bbe070"></script>
+    <script src="js/settings/settings-menu.js?v=5b87ab67"></script>
     <script src="js/studio/files.js?v=a9d1e364"></script>
     <script src="js/problems/state.js?v=433f6f5d"></script>
     <script src="js/problems/navigation.js?v=ebb972b6"></script>
-    <script src="js/problems/stdin-picker.js?v=7bbd0071"></script>
+    <script src="js/problems/stdin-picker.js?v=d65508c8"></script>
     <script src="js/problems/tests.js?v=20f16425"></script>
     <script src="js/problems/mode.js?v=853b90f7"></script>
     <script src="js/problems/init.js?v=48a2565e"></script>
