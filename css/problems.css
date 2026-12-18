@@ -162,3 +162,9 @@ body.mode-problems .panel-tab { padding: 0 8px; }
 .pp-bar { display: none; }
 
 .pp-top button { display: inline-flex; align-items: center; justify-content: center; }
+
+/* desktop: a little bigger numbers (phones keep the compact size) */
+@media (min-width: 901px) {
+    .pcell { min-width: 34px; height: 26px; font-size: 13px; }
+    .lab-btn { height: 28px; }
+}
