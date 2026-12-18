@@ -17,7 +17,7 @@ let testRun = null;
 let progress = {};
 
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { storageFailed(); } };
 const PCODE = "cppstudio.pcode.";          // + problem uid -> {code, fp, t}
 const PROG_KEY = "cppstudio.progress.v2";   // {uid: "solved" | "attempted"}
 function fingerprint(p) { // changes when the statement, examples, I/O or limits change
@@ -57,7 +57,14 @@ function starterFor(p) {
 
 function problemKey(lab, id) { return uidOf(lab, id); }
 function statusOf(lab, id) { return progress[problemKey(lab, id)] || "new"; }
-function saveProgress() { lsSet(PROG_KEY, JSON.stringify(progress)); }
+// merge with what another tab may have saved: "solved" always beats "attempted"
+function mergeProgress(other) {
+    Object.keys(other || {}).forEach((u) => { if ((RANK[other[u]] || 0) > (RANK[progress[u]] || 0)) progress[u] = other[u]; });
+}
+function saveProgress() {
+    try { mergeProgress(JSON.parse(lsGet(PROG_KEY) || "{}")); } catch (_) {}
+    lsSet(PROG_KEY, JSON.stringify(progress));
+}
 let editorUid = null; // which problem's code is in the editor right now (null while Studio code is there)
 function saveProblemCode() {
     if (currentProblem && appMode === "problems" && editorUid === currentProblem.uid) lsSet(PCODE + currentProblem.uid, JSON.stringify({ code: el.codeTextarea.value, fp: currentProblem._fp, t: Date.now() }));
@@ -377,6 +384,7 @@ async function setMode(mode) {
             }
         }
         clearNotice("problems-load");
+        saveStudioIfChanged(); // don't leave the last keystrokes only in memory
         studioState = { file: activeFile, code: el.codeTextarea.value, stdin: el.stdinInput.value, editorWidth: $("editorPane").style.width };
         if (!window.matchMedia("(max-width: 900px)").matches) $("editorPane").style.width = "44%";
         appMode = "problems";
@@ -564,7 +572,7 @@ function applyImport() {
     } else {
         if (studioState && files.includes(studioState.file)) studioState.code = projectBuffers[studioState.file];
         renderExplorer();
-        lsSet(STUDIO_KEY, JSON.stringify({ files: projectBuffers, active: studioState ? studioState.file : activeFile }));
+        saveStudio();
     }
     // Problems: the backup's code wins; progress keeps the better of the two (solved beats attempted)
     let nCode = 0;
@@ -649,6 +657,22 @@ function initProblems() {
         else if (b.dataset.case !== undefined) getCase(parseInt(b.dataset.case, 10)).then((c) => setStdin(c.input));
     });
     // every edit (typing, auto-indent, brackets, Format, suggestions, undo/redo...) saves; loading a problem doesn't
+    // another tab saved progress or this problem's code: take it in
+    window.addEventListener("storage", (e) => {
+        if (!e.key || !e.newValue) return;
+        if (e.key === PROG_KEY) {
+            try { mergeProgress(JSON.parse(e.newValue)); } catch (_) { return; }
+            if (problemsIndex) renderNav();
+        } else if (appMode === "problems" && currentProblem && editorUid === currentProblem.uid && e.key === PCODE + currentProblem.uid) {
+            const v = getSavedCode(currentProblem.uid);
+            if (v && v.code !== el.codeTextarea.value) {
+                const a = el.codeTextarea.selectionStart;
+                el.codeTextarea.value = v.code;
+                el.codeTextarea.setSelectionRange(Math.min(a, v.code.length), Math.min(a, v.code.length));
+                handleCodeInput();
+            }
+        }
+    });
     el.codeTextarea.addEventListener("codechange", () => {
         if (appMode !== "problems" || !currentProblem || editorUid !== currentProblem.uid) return;
         const saved = getSavedCode(currentProblem.uid), code = el.codeTextarea.value;

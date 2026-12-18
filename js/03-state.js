@@ -28,6 +28,7 @@ try {
             delete projectBuffers["main.cpp"];
             names.forEach((k) => { projectBuffers[k] = st.files[k]; });
             activeFile = projectBuffers[st.active] !== undefined ? st.active : names[0];
+            window.__studioLoaded = Object.assign({}, projectBuffers);
         }
     }
 } catch (_) {}
