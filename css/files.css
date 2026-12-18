@@ -1,0 +1,134 @@
+/* C++ Studio: Files (explorer). Colours come from the theme (themes/). */
+
+.explorer {
+            width: 195px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+.explorer-header {
+            height: 34px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+.explorer-body {
+            flex: 1;
+            padding: 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+.folder-label {
+            padding: 4px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--folder-label-text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+.file-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px 6px 18px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.12s;
+        }
+
+.file-item:hover {
+            background-color: var(--bg-hover);
+        }
+
+.file-item.active {
+            background-color: var(--file-item-active-bg);
+            color: var(--file-item-active-text);
+        }
+
+.file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.fx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 12px !important; border-bottom: 1px solid var(--border-color); }
+
+.fx-title { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: var(--fx-title-text); }
+
+.fx-new { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; padding: 4px 9px; border-radius: 6px; background: var(--fx-new-bg); border: 1px solid var(--fx-new-border); color: var(--fx-new-text); font: 600 12px var(--font-sans); cursor: pointer; }
+
+.fx-new:hover { background: var(--fx-new-hover-bg); color: var(--fx-new-hover-text); }
+
+.explorer-body { padding: 6px !important; }
+
+.fx-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 4px 4px 9px; border-radius: 5px; font: 12.5px var(--font-mono); color: var(--fx-row-text); cursor: pointer; user-select: none; }
+
+.fx-row:hover { background: var(--fx-row-hover-bg); color: var(--fx-row-hover-text); }
+
+.fx-row.active { background: var(--fx-row-active-bg); box-shadow: inset 2px 0 0 var(--fx-row-active-shadow); color: var(--fx-row-active-text); }
+
+.fx-row .file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.fx-burg { flex: 0 0 auto; width: 26px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 5px; background: transparent; color: var(--fx-burg-text); cursor: pointer; }
+
+.fx-burg:hover, .fx-burg.open { background: var(--fx-burg-hover-bg); color: var(--fx-burg-hover-text); }
+
+.fx-input { flex: 1; min-width: 0; background: var(--fx-input-bg); color: var(--fx-input-text); border: 1px solid var(--fx-input-border); border-radius: 4px; padding: 3px 6px; font: 12.5px var(--font-mono); outline: none; }
+
+.new-file-btn { display: flex; align-items: center; gap: 8px; margin: 8px 8px 0; padding: 8px 10px; border: 0; border-radius: 6px; background: var(--new-file-btn-bg); color: var(--new-file-btn-text); font-size: 13px; font-weight: 700; cursor: pointer; }
+
+.new-file-btn:hover { background: var(--new-file-btn-hover-bg); color: var(--new-file-btn-hover-text); }
+
+.file-del { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: -4px -6px -4px 0; border-radius: 5px; color: var(--file-del-text); background: var(--file-del-bg); opacity: 0.75; }
+
+.file-item:hover .file-del, .file-item.active .file-del { opacity: 1; }
+
+.file-del:hover { background: var(--file-del-hover-bg); color: var(--file-del-hover-text); }
+
+.new-file-input { margin: 2px 0 0 18px; width: calc(100% - 18px); background: var(--new-file-input-bg); color: var(--new-file-input-text); border: 1px solid var(--new-file-input-border); border-radius: 3px; padding: 4px 6px; font-family: var(--font-mono); font-size: 12px; outline: none; }
+
+.file-badge {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--file-badge-text);
+        }
+
+.explorer-footer {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+body.mode-problems .explorer, body.mode-problems #presetSelect { display: none; }
+
+.explorer-handle { display: none !important; }
+
+.files-btn { display: none; align-items: center; gap: 6px; flex: 0 0 auto; align-self: stretch; margin: 0; padding: 0 11px; border-radius: 0; background: var(--files-btn-bg); border: 1px solid var(--files-btn-border); border-top: 2px solid var(--files-btn-border-top); border-bottom: 0; color: var(--files-btn-text); font: 600 12px var(--font-sans); cursor: pointer; }
+
+.files-btn:hover { background: var(--files-btn-hover-bg); }
+
+body.explorer-open .files-btn { background: var(--explorer-open-files-btn-bg); }

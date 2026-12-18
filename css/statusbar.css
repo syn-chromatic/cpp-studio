@@ -1,0 +1,41 @@
+/* C++ Studio: Status bar. Colours come from the theme (themes/). */
+
+.statusbar {
+            height: 24px;
+            background-color: var(--accent-blue);
+            color: var(--statusbar-text);
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+.statusbar.error-state {
+            background-color: var(--statusbar-error-state-bg);
+        }
+
+.status-left, .status-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+.status-btn {
+            background: transparent;
+            border: none;
+            color: var(--status-btn-text);
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+.status-btn:hover {
+            background-color: var(--status-btn-hover-bg);
+        }

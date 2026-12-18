@@ -1,0 +1,87 @@
+/* C++ Studio: Suggestions (IntelliSense). Colours come from the theme (themes/). */
+
+.act-btn.is-off { opacity: 0.35; cursor: default; }
+
+.act-btn.is-off:hover { background: var(--act-btn-is-off-hover-bg); }
+
+.intellisense-popup {
+            position: absolute;
+            z-index: 50;
+            width: 340px;
+            max-width: calc(100% - 8px);
+            max-height: 220px;
+            overflow-y: auto;
+            background-color: var(--intellisense-popup-bg);
+            border: 1px solid var(--intellisense-popup-border);
+            border-radius: 5px;
+            box-shadow: 0 8px 24px var(--intellisense-popup-shadow);
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+.intellisense-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            text-align: left;
+            cursor: pointer;
+        }
+
+.intellisense-item.selected {
+            background-color: var(--intellisense-item-selected-bg);
+            box-shadow: inset 2px 0 0 var(--intellisense-item-selected-shadow);
+        }
+
+.intellisense-label {
+            color: var(--intellisense-label-text);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+.intellisense-item .is-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.is-ic { width: 16px; height: 16px; border-radius: 3px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; font: 700 10px var(--font-sans); }
+
+.k-fn .intellisense-label { color: var(--k-fn-intellisense-label-text); }
+
+.k-fn .is-ic { background: var(--k-fn-is-ic-bg); color: var(--k-fn-is-ic-text); }
+
+.k-var .intellisense-label { color: var(--k-var-intellisense-label-text); }
+
+.k-var .is-ic { background: var(--k-var-is-ic-bg); color: var(--k-var-is-ic-text); }
+
+.k-type .intellisense-label { color: var(--k-type-intellisense-label-text); }
+
+.k-type .is-ic { background: var(--k-type-is-ic-bg); color: var(--k-type-is-ic-text); }
+
+.k-snip .intellisense-label { color: var(--k-snip-intellisense-label-text); }
+
+.k-snip .is-ic { background: var(--k-snip-is-ic-bg); color: var(--k-snip-is-ic-text); }
+
+.k-hdr .intellisense-label { color: var(--k-hdr-intellisense-label-text); }
+
+.k-hdr .is-ic { background: var(--k-hdr-is-ic-bg); color: var(--k-hdr-is-ic-text); }
+
+.is-loading { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: var(--is-loading-text); font: italic 11.5px var(--font-sans); border-top: 1px solid var(--is-loading-border-top); }
+
+.is-loading:first-child { border-top: 0; }
+
+.is-spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--is-spin-border); border-top-color: var(--is-spin-border-top); animation: bldSpin 0.8s linear infinite; flex: 0 0 auto; }
+
+.is-sec { padding: 6px 10px 3px; font: 600 10px var(--font-sans); letter-spacing: 0.6px; text-transform: uppercase; color: var(--is-sec-text); }
+
+.is-sec:not(:first-child) { border-top: 1px solid var(--is-sec-first-child-border-top); margin-top: 2px; }
+
+.intellisense-detail {
+            color: var(--text-muted);
+            font-size: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }

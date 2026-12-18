@@ -1,0 +1,55 @@
+/* C++ Studio: Syntax highlighting. Colours come from the theme (themes/). */
+
+.oc-gap { display: block; height: 0.55em; }
+
+.tok-kw { color: var(--tok-kw-text); }
+
+.tok-type { color: var(--tok-type-text); }
+
+.tok-std { color: var(--tok-std-text); }
+
+.tok-fn { color: var(--tok-fn-text); }
+
+.tok-str { color: var(--tok-str-text); }
+
+.tok-num { color: var(--tok-num-text); }
+
+.tok-cmt { color: var(--tok-cmt-text); font-style: italic; }
+
+.tok-prep { color: var(--tok-prep-text); }
+
+.hl-kw { color: var(--hl-kw-text); }
+
+.hl-ctl { color: var(--hl-ctl-text); }
+
+.hl-type { color: var(--hl-type-text); }
+
+.hl-fn { color: var(--hl-fn-text); }
+
+.hl-var { color: var(--hl-var-text); }
+
+.hl-const, .hl-enum { color: var(--hl-const-text); }
+
+.hl-macro { color: var(--hl-macro-text); }
+
+.hl-str { color: var(--hl-str-text); }
+
+.hl-esc { color: var(--hl-esc-text); }
+
+.hl-ph { color: var(--hl-ph-text); }
+
+.hl-num { color: var(--hl-num-text); }
+
+.hl-cmt { color: var(--hl-cmt-text); }
+
+.hl-dir { color: var(--hl-dir-text); }
+
+.hl-b0 { color: var(--hl-b0-text); }
+
+.hl-b1 { color: var(--hl-b1-text); }
+
+.hl-b2 { color: var(--hl-b2-text); }
+
+.hl-bad { color: var(--hl-bad-text); }
+
+body.no-brcolors .hl-b0, body.no-brcolors .hl-b1, body.no-brcolors .hl-b2 { color: inherit; }

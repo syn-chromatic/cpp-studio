@@ -28,3 +28,46 @@ The compiler (about 100 MB) is downloaded from jsDelivr the first time you press
 ## Adding or editing problems
 
 Everything is plain files in `problems/`. See `problems/README.md`.
+
+## Project structure
+
+```
+index.html              the page (markup only)
+themes/midnight.css     the theme: every colour on the site (see "Themes")
+css/                    styles, one file per part of the interface
+  base.css                page, scrollbars, shared pieces
+  topbar.css              top bar, Studio/Problems switch, buttons
+  files.css               the Files explorer
+  editor.css              code editor, tabs, Format/Copy/Reset
+  syntax.css              code colours (uses the theme's syntax colours)
+  intellisense.css        the suggestions list
+  panels.css              Output, Stdin, console, resizer
+  build.css               the Build tab
+  problems.css            Problems mode (lab map, statement, tests)
+  popups.css              confirm popups, file menu, notices, tooltips
+  backup.css              the Backup panel
+  settings.css            the Settings menu
+  statusbar.css           the blue bar at the bottom
+  responsive.css          changes for tablets and phones (loaded last)
+js/                     the app, one file per feature, loaded in number order
+  workers/                the compiler and program-runner (run in the background)
+problems/               the problems and tests (see problems/README.md)
+```
+
+The scripts in `js/` share one scope and run in the order they are listed in `index.html`;
+`21-start.js` starts everything once the page has loaded.
+
+## Themes
+
+All colours live in `themes/midnight.css`, in three sections:
+
+1. **Palette**: the core colours (backgrounds, text, borders, accents). Most of the interface
+   points at these, so changing the palette alone re-colours nearly everything.
+2. **Syntax**: the code colours (keywords, types, functions, strings, brackets, …).
+3. **Interface, by area**: one setting for each coloured part, grouped under headings
+   (Top bar, Files, Code editor, Suggestions, Panels, Build tab, Problems mode, Popups,
+   Backup, Settings, Status bar, Messages). A value of `var(--...)` follows the palette;
+   put a colour there instead to change just that one part.
+
+To make a new theme, copy `themes/midnight.css` (for example to `themes/paper.css`), change the
+values, and point `<link id="themeCss" ...>` in `index.html` at the new file.

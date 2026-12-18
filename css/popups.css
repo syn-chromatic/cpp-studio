@@ -1,0 +1,115 @@
+/* C++ Studio: Popups and menus. Colours come from the theme (themes/). */
+
+.file-menu { position: fixed; z-index: 92; width: 160px; background: var(--file-menu-bg); border: 1px solid var(--file-menu-border); border-radius: 8px; padding: 4px; box-shadow: 0 10px 24px var(--file-menu-shadow); }
+
+.file-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--file-menu-button-text); font: 12.5px var(--font-sans); text-align: left; cursor: pointer; }
+
+.file-menu button:hover { background: var(--file-menu-button-hover-bg); }
+
+.file-menu button.danger { color: var(--file-menu-button-danger-text); }
+
+.file-menu button.danger:hover { background: var(--button-danger-hover-bg); }
+
+.file-menu button:disabled { opacity: 0.38; cursor: default; background: transparent; }
+
+.file-menu .sep { height: 1px; background: var(--file-menu-sep-bg); margin: 4px 2px; }
+
+.confirm-pop.danger .cp-ok { background: var(--confirm-pop-danger-cp-ok-bg); color: var(--confirm-pop-danger-cp-ok-text); border-color: var(--confirm-pop-danger-cp-ok-border); }
+
+.confirm-pop.danger .cp-ok:hover { background: var(--danger-cp-ok-hover-bg); }
+
+.confirm-pop { position: fixed; z-index: 90; width: 250px; background: var(--confirm-pop-bg); border: 1px solid var(--confirm-pop-border); border-radius: 9px; padding: 12px; box-shadow: 0 10px 26px var(--confirm-pop-shadow); font-size: 13px; color: var(--confirm-pop-text); }
+
+.confirm-pop .cp-msg { line-height: 1.45; margin-bottom: 10px; }
+
+.confirm-pop .cp-msg b { color: var(--confirm-pop-cp-msg-b-text); }
+
+.confirm-pop .cp-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.confirm-pop button { border-radius: 6px; padding: 6px 13px; font: 600 12px var(--font-sans); cursor: pointer; }
+
+.confirm-pop .cp-cancel { background: transparent; color: var(--confirm-pop-cp-cancel-text); border: 1px solid var(--confirm-pop-cp-cancel-border); }
+
+.confirm-pop .cp-cancel:hover { background: var(--confirm-pop-cp-cancel-hover-bg); }
+
+.confirm-pop .cp-ok { background: var(--confirm-pop-cp-ok-bg); color: var(--confirm-pop-cp-ok-text); border: 1px solid var(--confirm-pop-cp-ok-border); }
+
+.confirm-pop .cp-ok:hover { background: var(--confirm-pop-cp-ok-hover-bg); }
+
+.toast-container {
+            position: fixed;
+            top: 54px;
+            right: 16px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+.toast {
+            background-color: var(--toast-bg);
+            border: 1px solid var(--toast-border);
+            border-left: 3px solid var(--accent-blue);
+            color: var(--toast-text);
+            padding: 8px 14px;
+            border-radius: 5px;
+            font-size: 12px;
+            box-shadow: 0 6px 20px var(--toast-shadow);
+            animation: slideIn 0.18s ease-out;
+        }
+
+.toast.success { border-left-color: var(--toast-success-border-left); }
+
+.toast.error { border-left-color: var(--toast-error-border-left); }
+
+.notice-stack { flex-shrink: 0; max-height: 40vh; overflow-y: auto; }
+
+.notice {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 12px;
+            font-size: 12px;
+            line-height: 1.5;
+            border-bottom: 1px solid var(--border-color);
+            border-left: 3px solid var(--notice-border-left);
+            background: var(--notice-bg);
+            color: var(--notice-text);
+        }
+
+.notice.warn { border-left-color: var(--notice-warn-border-left); background: var(--notice-warn-bg); color: var(--notice-warn-text); }
+
+.notice.error { border-left-color: var(--notice-error-border-left); background: var(--notice-error-bg); color: var(--notice-error-text); }
+
+.notice-detail { opacity: 0.75; font-family: var(--font-mono); font-size: 11px; word-break: break-word; }
+
+.notice-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+
+.diag-tooltip {
+            position: absolute;
+            z-index: 60;
+            max-width: min(440px, 92%);
+            background: var(--diag-tooltip-bg);
+            border: 1px solid var(--diag-tooltip-border);
+            border-left: 3px solid var(--diag-tooltip-border-left);
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--diag-tooltip-text);
+            box-shadow: 0 8px 24px var(--diag-tooltip-shadow);
+            pointer-events: none;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+.diag-tooltip.warn { border-left-color: var(--diag-tooltip-warn-border-left); }
+
+.status-pop { position: fixed; z-index: 80; max-width: 240px; background: var(--status-pop-bg); color: var(--status-pop-text); border: 1px solid var(--status-pop-border); border-radius: 8px; padding: 9px 12px; font-size: 12px; line-height: 1.4; box-shadow: 0 8px 22px var(--status-pop-shadow); }
+
+.status-pop button { margin-top: 7px; display: block; width: 100%; border: 0; border-radius: 6px; padding: 6px; background: var(--status-pop-button-bg); color: var(--status-pop-button-text); font-weight: 700; font-size: 12px; cursor: pointer; }
+
+.status-pop.hidden { display: none; }

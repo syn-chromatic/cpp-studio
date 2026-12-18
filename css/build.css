@@ -1,0 +1,203 @@
+/* C++ Studio: Build tab. Colours come from the theme (themes/). */
+
+.top-progress-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: transparent;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+.top-progress-track.active {
+            opacity: 1;
+        }
+
+.top-progress-fill {
+            position: relative;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--top-progress-fill-bg), var(--top-progress-fill-background-2), var(--top-progress-fill-background-3));
+            box-shadow: 0 0 10px var(--top-progress-fill-shadow);
+            transition: width 0.2s ease-out;
+        }
+
+.top-progress-fill::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, var(--top-progress-fill-after-bg), transparent);
+            animation: shimmer 1.4s infinite;
+        }
+
+#panelBuild .progress-hud, #panelBuild .exec-meta-bar { display: none !important; }
+
+.bld { padding: 14px 16px 16px; }
+
+.bld-head { display: flex; align-items: center; gap: 10px; }
+
+.bld-icon { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+
+.bld-icon.idle { background: var(--bld-icon-idle-bg); }
+
+.bld-icon.idle::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bld-icon-idle-after-bg); }
+
+.bld-icon.ok { background: var(--bld-icon-ok-bg); color: var(--bld-icon-ok-text); }
+
+.bld-icon.ok::after { content: "\2713"; }
+
+.bld-icon.bad { background: var(--bld-icon-bad-bg); color: var(--bld-icon-bad-text); }
+
+.bld-icon.bad::after { content: "\2715"; }
+
+.bld-icon.busy { border: 2.5px solid var(--bld-icon-busy-border); border-top-color: var(--bld-icon-busy-border-top); animation: bldSpin 0.9s linear infinite; }
+
+.bld-txt { min-width: 0; }
+
+.bld-title { font-size: 14px; font-weight: 600; color: var(--bld-title-text); }
+
+.bld-sub { font-family: var(--font-mono); font-size: 12px; color: var(--bld-sub-text); margin-top: 2px; }
+
+.bld-sub:empty { display: none; }
+
+.bld-bar { height: 4px; border-radius: 2px; background: var(--bld-bar-bg); margin-top: 12px; overflow: hidden; }
+
+.bld-bar.hidden { display: none; }
+
+.bld-toggle { display: block; margin-top: 14px; background: none; border: 0; padding: 0; color: var(--bld-toggle-text); font: 12px var(--font-sans); cursor: pointer; }
+
+.bld-toggle:hover { color: var(--bld-toggle-hover-text); }
+
+.bld-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
+
+.bld-toggle { line-height: 16px; }
+
+.bld-toggle > span { display: block; }
+
+.bld-chev { display: block; flex: 0 0 auto; transition: transform .15s; }
+
+.bld-chev { transform: translateY(-1.5px); }
+
+.bld-toggle.open .bld-chev { transform: translateY(-1px) rotate(90deg); }
+
+.bld-details.hidden { display: none; }
+
+.bld-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 11.5px; color: var(--bld-steps-text); }
+
+.bld-steps span b { font-weight: 400; margin-right: 5px; }
+
+.bld-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+
+.bld-tags:empty { display: none; }
+
+.bld-tag { font-family: var(--font-mono); font-size: 11.5px; border: 1px solid var(--bld-tag-border); background: var(--bld-tag-bg); border-radius: 6px; padding: 4px 9px; white-space: nowrap; }
+
+.progress-hud {
+            background-color: var(--progress-hud-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+.hud-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+.hud-stage-title {
+            font-weight: 600;
+            color: var(--hud-stage-title-text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+.hud-telemetry {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--hud-telemetry-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+.hud-bar-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--hud-bar-track-bg);
+            border: 1px solid var(--hud-bar-track-border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+.hud-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--hud-bar-fill-bg), var(--hud-bar-fill-background-2), var(--hud-bar-fill-background-3));
+            border-radius: 999px;
+            transition: width 0.2s ease-out;
+        }
+
+.pipeline-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+
+.step-pill {
+            background-color: var(--step-pill-bg);
+            border: 1px solid var(--step-pill-border);
+            border-radius: 4px;
+            padding: 4px 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--step-pill-text);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.15s;
+        }
+
+.step-pill.active {
+            background-color: var(--step-pill-active-bg);
+            border-color: var(--step-pill-active-border);
+            color: var(--step-pill-active-text);
+            font-weight: 600;
+        }
+
+.step-pill.done {
+            background-color: var(--step-pill-done-bg);
+            border-color: var(--step-pill-done-border);
+            color: var(--step-pill-done-text);
+        }
+
+.step-pill.error {
+            background-color: var(--step-pill-error-bg);
+            border-color: var(--step-pill-error-border);
+            color: var(--step-pill-error-text);
+        }
+
+.exec-meta-bar {
+            background-color: var(--exec-meta-bar-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            flex-shrink: 0;
+        }
