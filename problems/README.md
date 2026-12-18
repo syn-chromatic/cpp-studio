@@ -29,7 +29,7 @@ problems/
 ```
 
 - `io.type`: `"stdio"` (cin/cout) or `"file"` (the program reads `in.txt` and writes `out.txt`).
-- `tests.origin`: `"original"` (tests copied from acm.vgtu.lt) or `"generated"` (written for this site). `"generated"` shows the "Custom tests" notice to students; put the sentence to show in `tests.note`.
+- `tests.origin` and `tests.note`: where the tests came from (`"original"` or `"generated"`), kept as a record only; the site doesn't show them.
 - `tests.cases[].source`: `"original"`, `"example"` (taken from the statement) or `"generated"`.
 - `statement` blocks are shown in order. `{"example": N}` shows `examples[N-1]`. Text like `10^6` is shown with superscripts.
 - `compare`: output comparison; currently `"lines"` (ignore trailing spaces and trailing blank lines).
@@ -37,7 +37,7 @@ problems/
 ## Adding a problem
 
 1. Create `problems/labN/<id>/problem.json` and a `tests/` folder with `NN.in` / `NN.out` files.
-2. Add `{ "id": "<id>", "path": "labN/<id>", "io": "stdio", "tests": "original" }` to the lab in `index.json` (`io` and `tests` there only drive the markers on the problem map).
+2. Add `{ "id": "<id>", "path": "labN/<id>", "io": "stdio", "tests": "original" }` to the lab in `index.json` (`io` drives the in.txt / out.txt marker on the problem map; `tests` is a record only).
 
 - `hide_preset` (optional, on a test case): `true` hides it from the "Insert default input" buttons, used when its input is empty or identical to an example.
 
