@@ -70,3 +70,20 @@ function updateProgressUI({ step = 0, percent = 0, text = "", loadedMB = null, t
     }
     syncBuild();
 }
+
+// Drawn icons (same on every device; text symbols like ▶ or ← differ per font).
+// Sized by CSS (.bi); centred on the label's capital letters (see css/base.css).
+const ICON_ATTRS = 'class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+const ICONS = {
+    left: `<svg ${ICON_ATTRS}><path d="M19 12H5M11 18l-6-6 6-6"/></svg>`,
+    right: `<svg ${ICON_ATTRS}><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+    chevLeft: `<svg ${ICON_ATTRS}><path d="M15 6l-6 6 6 6"/></svg>`,
+    gear: `<svg ${ICON_ATTRS}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    busy: `<svg ${ICON_ATTRS}><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>`,
+    keyboard: `<svg ${ICON_ATTRS}><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/></svg>`,
+    chevRight: `<svg ${ICON_ATTRS}><path d="M9 6l6 6-6 6"/></svg>`
+};
+// the status bar's left label: a drawn icon + text, kept on one line
+function setStatusIndicator(icon, text) {
+    el.statusIndicator.innerHTML = ICONS[icon] + `<span>${escapeHtml(text)}</span>`;
+}

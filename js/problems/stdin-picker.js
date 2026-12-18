@@ -40,11 +40,11 @@ function renderStdinPresets() {
     const box = $("stdinPresets");
     if (!presetList.length) { box.innerHTML = `<span>This problem reads no input.</span>`; return; }
     box.innerHTML = `<span class="sp-label">Default input</span>
-        <button type="button" class="sp-arrow" data-step="-1" aria-label="Previous input">&#8249;</button>
+        <button type="button" class="sp-arrow" data-step="-1" aria-label="Previous input">${ICONS.chevLeft}</button>
         <span class="sp-pick"><span class="sp-show" aria-hidden="true"></span><svg class="sp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>
             <select class="sp-select" aria-label="Default input">${presetList.map((it, i) => `<option value="${i}">${escapeHtml(it.label)}</option>`).join("")}
             <option value="none">No input</option><option value="custom" hidden>Custom</option></select></span>
-        <button type="button" class="sp-arrow" data-step="1" aria-label="Next input">&#8250;</button>`;
+        <button type="button" class="sp-arrow" data-step="1" aria-label="Next input">${ICONS.chevRight}</button>`;
     syncPresetPicker();
     // fetch the tests' inputs in the background so the picker can recognise them in the box
     Promise.all(presetList.map((it) => it.get().catch(() => null))).then(() => { if (currentProblem === p) syncPresetPicker(); });

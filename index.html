@@ -23,8 +23,8 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="css/base.css?v=e6158b93">
-    <link rel="stylesheet" href="css/topbar.css?v=9146f327">
+    <link rel="stylesheet" href="css/base.css?v=cd6c0c74">
+    <link rel="stylesheet" href="css/topbar.css?v=1c8b1d9a">
     <link rel="stylesheet" href="css/build.css?v=89787fb2">
     <link rel="stylesheet" href="css/files.css?v=61ba0a3f">
     <link rel="stylesheet" href="css/popups.css?v=e7fc6de0">
@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="css/intellisense.css?v=12c5f472">
     <link rel="stylesheet" href="css/settings.css?v=374d62af">
     <link rel="stylesheet" href="css/panels.css?v=eb25bcf8">
-    <link rel="stylesheet" href="css/problems.css?v=8390c46d">
+    <link rel="stylesheet" href="css/problems.css?v=9756df20">
     <link rel="stylesheet" href="css/statusbar.css?v=40fd87d4">
     <link rel="stylesheet" href="css/backup.css?v=b8f72ab4">
     <link rel="stylesheet" href="css/responsive.css?v=9bceda6f">
@@ -67,9 +67,9 @@
             <button id="downloadWasmBtn" class="btn btn-wasm" disabled title="Download compiled .wasm binary">.wasm</button>
             <button id="compileBtn" class="btn btn-compile" title="Compile to .wasm without running">Compile</button>
             <button id="settingsBtn" class="btn btn-gear" title="Settings" aria-label="Settings"><svg class="gear-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="gear-dot" aria-hidden="true"></span></button>
-            <button id="backupBtn" class="btn btn-backup" title="Back up or restore your code and progress"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span class="lbl">Backup</span></button>
-            <button id="runTestsBtn" class="btn btn-run" title="Compile once and run every test of this problem"><span class="ic-play">&#9654;</span><span class="ic-stop"></span> <span class="long">Run all tests</span><span class="short">Tests</span></button>
-            <button id="runBtn" class="btn btn-run" title="Compile & run on this device (Ctrl+Enter)"><span class="ic-play">&#9654;</span><span class="ic-stop"></span> Run <span class="kbd-hint">(Ctrl+Enter)</span></button>
+            <button id="backupBtn" class="btn btn-backup" title="Back up or restore your code and progress"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 1)"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></g></svg><span class="lbl">Backup</span></button>
+            <button id="runTestsBtn" class="btn btn-run" title="Compile once and run every test of this problem"><svg class="bi ic-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3v18l15.5-9z" fill="currentColor" stroke-width="1.5"/></svg><svg class="bi ic-stop" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.8" fill="currentColor" stroke="none"/></svg><span class="long">Run all tests</span><span class="short">Tests</span></button>
+            <button id="runBtn" class="btn btn-run" title="Compile & run on this device (Ctrl+Enter)"><svg class="bi ic-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3v18l15.5-9z" fill="currentColor" stroke-width="1.5"/></svg><svg class="bi ic-stop" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.8" fill="currentColor" stroke="none"/></svg><span class="bt">Run</span><span class="kbd-hint">(Ctrl+Enter)</span></button>
         </div>
 
         <!-- Glowing Slim Progress Bar -->
@@ -85,7 +85,7 @@
     <div id="problemNav" class="problem-nav">
         <div class="pn-row"><div id="labTabs" class="pn-row"></div>
             <div class="pn-legend"><span><b style="color:var(--msg-green-1)">&#9632;</b> solved</span><span><b style="color:var(--accent-yellow)">&#9632;</b> attempted</span><span><b style="color:var(--msg-gray-1)">&#9632;</b> new</span><span><b style="color:var(--accent-yellow)">&#9679;</b> custom tests</span><span><b style="color:var(--accent-link)">&#9632;</b> in.txt / out.txt</span></div></div>
-        <div class="grid-wrap"><button id="gridPrev" class="grid-arrow" aria-label="Scroll problems left">&#8249;</button><div id="problemGrid" class="problem-grid"></div><button id="gridNext" class="grid-arrow" aria-label="Scroll problems right">&#8250;</button></div>
+        <div class="grid-wrap"><button id="gridPrev" class="grid-arrow" aria-label="Scroll problems left"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div id="problemGrid" class="problem-grid"></div><button id="gridNext" class="grid-arrow" aria-label="Scroll problems right"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     </div>
 
     <!-- =====================================================================
@@ -255,7 +255,7 @@
                 <div class="stdin-wrapper">
                     <div style="display:flex; justify-content:space-between; align-items:center; color:var(--msg-blue-1); font-size:12px;">
                         <span id="stdinLabel"><span title="This text is passed to std::cin">Input (<code style="color:var(--stdin-label-code-text);">std::cin</code>)</span></span>
-                        <button id="clearStdinBtn" class="icon-btn clear-input-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3"/><path d="M18 13.3l-6.3 -6.3"/></svg>Clear input</button>
+                        <button id="clearStdinBtn" class="icon-btn clear-input-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3"/><path d="M18 13.3l-6.3 -6.3"/></svg><span>Clear input</span></button>
                     </div>
                     <div id="stdinPresets" class="stdin-presets"></div>
                     <textarea id="stdinInput" class="stdin-textarea" placeholder="Leave this empty to type input interactively in the Output console, like a terminal (Ctrl+D = end of input)."></textarea>
@@ -269,7 +269,7 @@
          ===================================================================== -->
     <footer id="statusBar" class="statusbar">
         <div class="status-left">
-            <span id="statusIndicator" style="font-weight: 600;">&#9881; Ready</span>
+            <span id="statusIndicator" style="font-weight: 600;"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Ready</span></span>
             <span id="checkStatus">Error checking: off</span>
 
             <div class="mini-meter">
@@ -280,8 +280,8 @@
             </div>
 
             <button id="statusProblemsBtn" class="status-btn" title="View Problems">
-                <span>&#10005; <strong id="statusErrCount">0</strong></span>
-                <span>&#9888; <strong id="statusWarnCount">0</strong></span>
+                <span class="sb-count"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M7 7l10 10"/></svg><strong id="statusErrCount">0</strong></span>
+                <span class="sb-count"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 2.6 20h18.8z"/><path d="M12 10v4.4M12 17.3v.1"/></svg><strong id="statusWarnCount">0</strong></span>
             </button>
         </div>
 
@@ -300,8 +300,8 @@
     <script src="js/core/project-files.js?v=d8065ee3"></script>
     <script src="js/core/settings-store.js?v=c633b860"></script>
     <script src="js/core/state.js?v=75400f32"></script>
-    <script src="js/core/utils.js?v=1028324f"></script>
-    <script src="js/ui/status.js?v=bfb495c8"></script>
+    <script src="js/core/utils.js?v=6618514c"></script>
+    <script src="js/ui/status.js?v=25a9e675"></script>
     <script src="js/editor/language-data.js?v=0e946c99"></script>
     <script src="js/editor/highlighter.js?v=79b94de6"></script>
     <script src="js/core/history.js?v=103f6c44"></script>
@@ -315,14 +315,14 @@
     <script src="js/compiler/toolchain.js?v=b5334096"></script>
     <script src="js/compiler/live-check.js?v=98c44d96"></script>
     <script src="js/compiler/watchdog.js?v=300a6394"></script>
-    <script src="js/run/runner.js?v=99ac53cc"></script>
+    <script src="js/run/runner.js?v=a292afb9"></script>
     <script src="js/run/compile-and-run.js?v=70549dea"></script>
     <script src="js/settings/themes.js?v=37bbe070"></script>
     <script src="js/settings/settings-menu.js?v=c750a725"></script>
     <script src="js/studio/files.js?v=a9d1e364"></script>
     <script src="js/problems/state.js?v=433f6f5d"></script>
-    <script src="js/problems/navigation.js?v=ebb972b6"></script>
-    <script src="js/problems/stdin-picker.js?v=d65508c8"></script>
+    <script src="js/problems/navigation.js?v=f61294f1"></script>
+    <script src="js/problems/stdin-picker.js?v=44f001a0"></script>
     <script src="js/problems/tests.js?v=be8cb305"></script>
     <script src="js/problems/mode.js?v=0ae77832"></script>
     <script src="js/problems/init.js?v=27f65011"></script>

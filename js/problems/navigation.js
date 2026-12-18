@@ -47,7 +47,7 @@ function renderStatement() {
         ? `<span class="tests-badge custom" title="${escapeHtml(p.tests.note)}">&#9888; Custom tests: not the original acm.vgtu.lt tests</span>`
         : `<span class="tests-badge" title="These are the tests shown on the original acm.vgtu.lt site.">Original tests</span>`;
     $("problemPane").innerHTML =
-        `<div class="pp-top"><button id="ppPrev"${nb.prev ? "" : " disabled"}>&larr;</button><span>Lab ${p.lab} &middot; ${nb.pos} / ${nb.total}</span><button id="ppNext"${nb.next ? "" : " disabled"}>&rarr;</button></div>` +
+        `<div class="pp-top"><button id="ppPrev"${nb.prev ? "" : " disabled"} aria-label="Previous problem">${ICONS.left}</button><span>Lab ${p.lab} &middot; ${nb.pos} / ${nb.total}</span><button id="ppNext"${nb.next ? "" : " disabled"} aria-label="Next problem">${ICONS.right}</button></div>` +
         `<h1>${escapeHtml(p.title)}</h1>` +
         `<div class="pp-meta">Input file name: <b>${escapeHtml(p.io.input)}</b><br>Output file name: <b>${escapeHtml(p.io.output)}</b><br>Time limit: <b>${escapeHtml(p.limits.time)}</b> &nbsp; Memory limit: <b>${escapeHtml(p.limits.memory)}</b></div>` +
         badge + `<div style="height:1px;background:var(--bg-input);margin:14px 0"></div>` + parts.join("");

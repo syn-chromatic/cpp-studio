@@ -111,7 +111,7 @@ function setPhase(next) {
         running: "⟳ Running...",
         waiting: "⌨ Waiting for input..."
     };
-    el.statusIndicator.textContent = labels[next];
+    setStatusIndicator(next === "idle" ? "gear" : next === "waiting" ? "keyboard" : "busy", labels[next].replace(/^\S+\s/, ""));
     if (next !== "compiling" && typeof ensureChecked === "function") setTimeout(ensureChecked, 0);
     const actTab = document.querySelector(".panel-tab.active");
     const ap = actTab ? actTab.dataset.panel : "output";

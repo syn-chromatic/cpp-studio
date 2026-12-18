@@ -149,7 +149,7 @@ function finishRun(m) {
         updateProgressUI({ step: 4, percent: 95, text: "Waiting for input - type in the Output console" });
         setRunMeta(`<span style="color:var(--msg-amber-1);">&#9000; Waiting for input</span>`, "Exit: -", runMs);
         renderRunOutput();
-        el.statusIndicator.textContent = "⌨ Waiting for input...";
+        setStatusIndicator("keyboard", "Waiting for input...");
         return;
     }
     if (m.trap) {

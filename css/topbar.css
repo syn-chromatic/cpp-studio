@@ -236,9 +236,9 @@
 }
 
 /* Run / Tests while busy: red stop buttons with a square, same size so nothing moves */
-.btn-run .ic-play { display: inline-block; width: 11px; text-align: center; }
-.btn-run .ic-stop { display: none; width: 9px; height: 9px; border-radius: 1.5px; background: currentColor; margin: 0 1px; }
+.btn-run .bi { --ic: 12px; }   /* same frame for both, so the button never changes width */
+.btn-run .ic-stop { display: none; }
 .btn-run.is-stop .ic-play { display: none; }
-.btn-run.is-stop .ic-stop { display: inline-block; }
+.btn-run.is-stop .ic-stop { display: block; }
 .btn-run.is-stop { background-color: var(--btn-stop-bg); border-color: var(--btn-stop-border); color: var(--btn-stop-text); opacity: 1; }
 .btn-run.is-stop:hover { background-color: var(--btn-stop-hover-disabled-bg); }

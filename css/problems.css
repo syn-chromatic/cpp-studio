@@ -142,3 +142,5 @@ body.mode-problems .panel-tab { padding: 0 8px; }
 #runTestsBtn .short { display: none; }
 
 .pp-bar { display: none; }
+
+.pp-top button { display: inline-flex; align-items: center; justify-content: center; }

@@ -261,3 +261,18 @@ body {
 .td-actions button { background: transparent; border: 1px solid var(--border-color); color: var(--td-actions-button-text); border-radius: 5px; min-height: 26px; padding: 0 10px; font-size: 12px; cursor: pointer; }
 
 @keyframes sqSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(0.75); } 100% { transform: rotate(360deg) scale(1); } }
+
+/* ---- Drawn icons, and icons lined up with their labels on every device ----
+   .bi icons are SVG drawings (not font symbols), so they look the same everywhere.
+   Labels next to icons are trimmed to the height of their capital letters (cap height to baseline),
+   so the button's normal centring puts the icon exactly on the middle of the letters, whatever the font. */
+.bi { width: var(--ic, 14px); height: var(--ic, 14px); flex: none; display: block; }
+:is(.btn, .icon-btn, .act-btn, .fx-new, .files-btn, .bld-toggle, .st-cc-btn) > span:not(.theme-chips),
+.sb-count > strong, .pp-top > span { text-box: trim-both cap alphabetic; }
+.sb-count { display: inline-flex; align-items: center; gap: 4px; }
+.sb-count .bi { --ic: 12px; }
+.grid-arrow .bi, .sp-arrow .bi { --ic: 16px; }
+#ppPrev .bi, #ppNext .bi { --ic: 15px; }
+#statusIndicator { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; }
+#statusIndicator .bi { --ic: 13px; }
+#statusIndicator > span { text-box: trim-both cap alphabetic; }
