@@ -19,9 +19,40 @@ function applySettings() {
     renderEditor();
 }
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
+// ---- compiler status on the gear (turns while loading, then a dot) and in the menu's Compiler card ----
+let gearLastState = null;
+function syncGearStatus() {
+    const btn = document.getElementById("settingsBtn");
+    if (!btn) return;
+    const st = toolchain.state === "ready" || toolchain.state === "loading" || toolchain.state === "failed" ? toolchain.state : "unloaded";
+    btn.classList.remove("cs-unloaded", "cs-loading", "cs-ready", "cs-failed", "cs-just");
+    btn.classList.add("cs-" + st);
+    if (st === "ready" && gearLastState === "loading") { void btn.offsetWidth; btn.classList.add("cs-just"); }
+    gearLastState = st;
+    const words = { unloaded: "compiler not loaded", loading: "loading the compiler", ready: "compiler ready", failed: "compiler failed to load" }[st];
+    btn.title = "Settings (" + words + ")";
+    btn.setAttribute("aria-label", "Settings, " + words);
+    if (typeof compilerCardRefresh === "function") compilerCardRefresh();
+}
+let compilerCardRefresh = null;
+function compilerCardHtml() {
+    const st = toolchain.state === "ready" || toolchain.state === "loading" || toolchain.state === "failed" ? toolchain.state : "unloaded";
+    const mb = (b) => Math.round(b / 1048576);
+    const pct = Math.max(0, Math.min(100, Math.round((toolchain.loaded / CLANG_TOTAL_BYTES) * 100)));
+    const ver = CLANG_VERSION.split("-")[0];
+    const name = { unloaded: "Compiler not loaded", loading: "Loading compiler", ready: "Compiler ready", failed: "Couldn't load the compiler" }[st];
+    const meta = st === "loading" ? (toolchain.loaded >= CLANG_TOTAL_BYTES - 1024 ? "starting…" : `${pct}% · ${mb(toolchain.loaded)} of ${mb(CLANG_TOTAL_BYTES)} MB`)
+        : st === "ready" ? `Clang ${escapeHtml(ver)} · in your browser` : st === "failed" ? "try again" : `~${mb(CLANG_TOTAL_BYTES)} MB, cached after`;
+    return `<div class="st-cc"><div class="st-cc-row"><span class="st-cc-dot ${st}"></span><span class="st-cc-name">${name}</span><span class="st-cc-meta">${meta}</span></div>`
+        + (st === "loading" ? `<div class="st-cc-bar"><i style="width:${pct}%"></i></div>` : "")
+        + (st === "unloaded" || st === "failed" ? `<button type="button" class="btn btn-xs st-cc-btn" data-cc-load>${st === "failed" ? "Retry" : "Load compiler"}</button>` : "")
+        + `</div>`;
+}
+
 const THEME_HELP = "Colours of the whole site. Every theme file in the site's themes folder shows up here; to make a new one, copy a theme file, change its colours and its --theme-name.";
 function initSettings() {
     syncSavedTheme();
+    syncGearStatus();
     const btn = document.getElementById("settingsBtn");
     if (!btn) return;
     const menu = document.createElement("div");
@@ -45,7 +76,7 @@ function initSettings() {
         return html + `<div class="st-sep"></div>`;
     };
     const draw = () => {
-        menu.innerHTML = `<div class="st-title">Settings</div>` + themeRow() + SETTING_ROWS.map((r) => {
+        menu.innerHTML = `<div class="st-title">Compiler</div><div class="st-cc-slot">${compilerCardHtml()}</div><div class="st-title">Settings</div>` + themeRow() + SETTING_ROWS.map((r) => {
             const ctl = r.opts
                 ? `<span class="st-seg">${r.opts.map(([v, t]) => `<button type="button" data-k="${r.k}" data-v="${v}" class="${String(settings[r.k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</span>`
                 : `<button type="button" class="st-tg${settings[r.k] ? " on" : ""}" data-k="${r.k}" role="switch" aria-checked="${!!settings[r.k]}" aria-label="${escapeHtml(r.label)}"></button>`;
@@ -71,7 +102,15 @@ function initSettings() {
         draw();
         if (keep) { menu.querySelector(`.st-help[data-for="${keep}"]`).classList.remove("hidden"); menu.querySelector(`[data-help="${keep}"]`).classList.add("on"); }
     };
+    // keep the Compiler card current while the menu is open (download progress, ready, failed)
+    compilerCardRefresh = () => {
+        if (menu.classList.contains("hidden")) return;
+        const slot = menu.querySelector(".st-cc-slot");
+        if (slot) slot.innerHTML = compilerCardHtml();
+    };
+    setInterval(() => { if (toolchain.state === "loading") compilerCardRefresh(); }, 400);
     menu.addEventListener("click", (e) => {
+        if (e.target.closest("[data-cc-load]")) { el.preloadBtn.click(); compilerCardRefresh(); return; }
         if (e.target.closest(".st-theme-btn")) {
             themeOpen = !themeOpen;
             redraw();

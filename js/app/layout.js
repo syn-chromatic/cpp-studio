@@ -116,37 +116,6 @@ function initHeaderFit() {
     fitHeader();
 }
 
-// the compiler status pill's popover
-function initStatusPopover() {
-    const pill = document.querySelector(".toolchain-pill");
-    const pop = document.createElement("div"); pop.className = "status-pop hidden"; document.body.appendChild(pop);
-    let popTimer = 0;
-    const fillPop = () => {
-        const st = toolchain.state;
-        const pct = el.headerPctBadge.textContent;
-        pop.textContent = el.toolchainLabel.textContent + (st === "loading" ? " (" + pct + ")" : "");
-        if (st === "idle" || st === "failed" || (st !== "ready" && st !== "loading")) {
-            const b = document.createElement("button");
-            b.textContent = st === "failed" ? "Retry load" : "Load compiler";
-            b.addEventListener("click", (e) => { e.stopPropagation(); closePop(); el.preloadBtn.click(); });
-            pop.appendChild(b);
-        }
-    };
-    const closePop = () => { pop.classList.add("hidden"); clearInterval(popTimer); };
-    pill.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (!pop.classList.contains("hidden")) { closePop(); return; }
-        fillPop();
-        const r = pill.getBoundingClientRect();
-        pop.classList.remove("hidden");
-        pop.style.top = (r.bottom + 8) + "px";
-        pop.style.left = Math.max(6, Math.min(r.left, window.innerWidth - pop.offsetWidth - 6)) + "px";
-        clearInterval(popTimer);
-        popTimer = setInterval(() => { if (toolchain.state === "loading" || toolchain.state === "ready") fillPop(); }, 400);
-    });
-    document.addEventListener("click", closePop);
-}
-
 // ‹ › scroll arrows of the problem grid
 function initProblemGridArrows() {
     const gridEl = $("problemGrid"), gp = $("gridPrev"), gn = $("gridNext");

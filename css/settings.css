@@ -54,3 +54,17 @@
 .theme-chips b { display: block; width: 11px; height: 14px; }
 .theme-chips b + b { box-shadow: inset 1px 0 0 var(--theme-chips-ring); }
 .theme-chips::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--theme-chips-gloss-top), var(--theme-chips-gloss-mid) 48%, transparent 52%); pointer-events: none; }
+
+/* Compiler card at the top of the settings menu */
+.st-cc { display: grid; gap: 6px; margin: 2px 0 8px; padding: 8px 10px; background: var(--st-help-bg); border: 1px solid var(--st-help-border); border-radius: 8px; }
+.st-cc-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.st-cc-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--toolchain-pill-status-dot-bg); }
+.st-cc-dot.unloaded { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+.st-cc-dot.loading { background: var(--toolchain-pill-status-dot-pulse-bg); }
+.st-cc-dot.ready { background: var(--toolchain-pill-status-dot-ready-bg); }
+.st-cc-dot.failed { background: var(--toolchain-pill-status-dot-failed-bg); }
+.st-cc-name { font-weight: 600; white-space: nowrap; }
+.st-cc-meta { margin-left: auto; color: var(--st-q-text); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-cc-bar { height: 4px; border-radius: 2px; background: var(--st-seg-border); overflow: hidden; }
+.st-cc-bar i { display: block; height: 100%; background: var(--toolchain-pill-status-dot-pulse-bg); }
+.st-cc-btn { justify-self: start; }

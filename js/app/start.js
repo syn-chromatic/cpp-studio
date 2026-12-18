@@ -17,7 +17,6 @@ function startApp() {
     initExplorerDrawer();
     initPanelTabRows();
     initHeaderFit();
-    initStatusPopover();
     initProblemGridArrows();
     initModeHint();
 }

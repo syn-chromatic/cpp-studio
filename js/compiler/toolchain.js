@@ -48,6 +48,7 @@ function setToolchainUI() {
     el.preloadBtn.disabled = s === "loading" || s === "ready" || phase === "compiling" || phase === "running";
     el.preloadBtn.textContent = s === "ready" ? "Loaded" : s === "failed" ? "Retry load" : "Load compiler";
     setCheckStatus();
+    syncGearStatus();
 }
 
 function describeLoadError(msg) {
