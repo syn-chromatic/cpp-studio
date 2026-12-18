@@ -60,7 +60,7 @@ function showDiagTooltip(hits, clientX, clientY) {
 
 const diagSig = (list) => JSON.stringify(list.map((d) => [d.line, d.col, d.len, d.severity, d.message]));
 function setDiagnostics(list, code) {
-    checkedKey = activeFile + "\u0000" + code;
+    checkedKey = checkKeyFor(activeFile, code);
     // Same result as before: leave the screen alone (keeps an open error popup open)
     if (checkState === "done" && diagSig(list) === diagSig(diagnostics) && diagnosticsLineCount === code.split("\n").length) {
         setCheckStatus();

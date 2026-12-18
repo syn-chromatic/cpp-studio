@@ -20,7 +20,9 @@ function schedulePchBuild(prelude) {
 }
 
 let checkedKey = ""; // file + code that the current diagnostics were computed for
-function checkKeyNow() { return cppStd() + "\u0000" + activeFile + "\u0000" + el.codeTextarea.value; }
+// standard + file + code: one key format everywhere, so a finished check is recognised as current
+function checkKeyFor(file, code) { return cppStd() + "\u0000" + file + "\u0000" + code; }
+function checkKeyNow() { return checkKeyFor(activeFile, el.codeTextarea.value); }
 // Makes sure the code on screen has been checked: if the last applied check was for a different
 // version (edited while a build/check was busy, a check was dropped, ...), check again.
 function ensureChecked() {
