@@ -63,9 +63,11 @@ let semCache = { key: "", items: null }, semTimer = 0, semPendingKey = "";
 function parseCompletions(out) {
     const seen = new Map();
     out.split("\n").forEach((line) => {
-        const m = /^COMPLETION: (\S+)(?: : (.*))?$/.exec(line);
-        if (!m) return;
-        const name = m[1], pat = m[2] || "";
+        // "name (InBase) : pattern" marks members inherited from a base class (fin.get comes from istream);
+        // "Hidden" ones are shadowed by another member, "Inaccessible" ones are private or protected: both skipped
+        const m = /^COMPLETION: (\S+)(?: \(([^)]*)\))?(?: : (.*))?$/.exec(line);
+        if (!m || /\b(?:Hidden|Inaccessible)\b/.test(m[2] || "")) return;
+        const name = m[1], pat = (m[3] || "").replace(/^(\[#.*?#\])\[#[\w:<>, ]*::#\]/, "$1");
         if (name === "Pattern" || /^(_|operator\b|~)/.test(name) || name.startsWith("operator")) return;
         const ret = (/^\[#(.*?)#\]/.exec(pat) || [, ""])[1];
         const isFn = /\(/.test(pat.replace(/^\[#.*?#\]/, "")) && !/::$/.test(pat);

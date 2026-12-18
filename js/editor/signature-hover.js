@@ -75,9 +75,9 @@ function signatureHtml(pat) {
 function parseSignatures(out, word) {
     const list = [], seen = new Set();
     out.split("\n").forEach((line) => {
-        const m = /^COMPLETION: (\S+) : (.*)$/.exec(line);
-        if (!m || m[1] !== word) return;
-        const pat = m[2];
+        const m = /^COMPLETION: (\S+)(?: \(([^)]*)\))? : (.*)$/.exec(line);
+        if (!m || m[1] !== word || /\b(?:Hidden|Inaccessible)\b/.test(m[2] || "")) return;
+        const pat = m[3].replace(/^(\[#.*?#\])\[#[\w:<>, ]*::#\]/, "$1"); // drop "[#std::istream::#]" (where an inherited one comes from)
         if (!/\(/.test(pat.replace(/^\[#.*?#\]/, ""))) return;
         if (seen.has(pat)) return;
         seen.add(pat);
@@ -89,7 +89,7 @@ function parseSignatures(out, word) {
 // the declared type of a variable, from a completion list: "std::vector<int>"
 function variableTypeOf(out, name) {
     for (const line of out.split("\n")) {
-        const m = /^COMPLETION: (\S+) : \[#(.*?)#\](\S+)$/.exec(line);
+        const m = /^COMPLETION: (\S+)(?: \([^)]*\))? : \[#(.*?)#\](\S+)$/.exec(line);
         if (m && m[1] === name && m[3] === name) return shClean(m[2]).replace(/^const\s+/, "").replace(/\s*(?:&&|&|\*)\s*$/, "").trim();
     }
     return "";
