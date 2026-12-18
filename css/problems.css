@@ -43,15 +43,26 @@ body.mode-problems .panel-tab.mode-only-problems { display: flex; }
 
 body.mode-problems #runTestsBtn { display: inline-flex; }
 
-.problem-nav { flex-direction: column; gap: 9px; padding: 9px 14px 11px; background: linear-gradient(var(--problem-nav-bg), var(--problem-nav-background-2)); border-bottom: 1px solid var(--border-color); }
+/* One row: lab dropdown, problem buttons (scroll sideways when they don't fit), legend behind ⓘ */
+.problem-nav { flex-direction: row; align-items: center; gap: 8px; padding: 5px 12px; background: linear-gradient(var(--problem-nav-bg), var(--problem-nav-background-2)); border-bottom: 1px solid var(--border-color); }
 
-.pn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.lab-pick { position: relative; flex: none; }
+.lab-btn { display: inline-flex; align-items: stretch; height: 26px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer;
+    background: var(--lab-tab-active-bg); color: var(--lab-tab-active-text); box-shadow: inset 0 0 0 1px var(--pcell-current-border); font: 700 12.5px var(--font-sans); }
+.lab-btn .lb-name { display: inline-flex; align-items: center; padding: 0 10px; white-space: nowrap; }
+.lab-btn .lb-count { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; background: rgba(0, 0, 0, .24); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.lab-btn .lb-count .bi { --ic: 12px; }
+.lab-btn.full .lb-count { background: var(--lab-tab-lab-count-full-bg); color: var(--lab-tab-lab-count-full-text); }
+.lab-btn:hover { filter: brightness(1.12); }
+.lab-btn[aria-expanded="true"] .lb-count .bi { transform: rotate(180deg); }
+.lab-menu { position: absolute; z-index: 70; left: 0; top: calc(100% + 4px); min-width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 4px;
+    background: var(--bg-popup); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 10px 24px var(--shadow); }
 
-.lab-tab { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--lab-tab-text); border: 0; border-radius: 7px; padding: 5px 8px 5px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lab-tab { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: transparent; color: var(--lab-tab-text); border: 0; border-radius: 6px; padding: 5px 8px 5px 10px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 
 .lab-tab:hover { background: var(--lab-tab-hover-bg); color: var(--lab-tab-hover-text); }
 
-.lab-tab .lab-count { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--lab-tab-lab-count-bg); color: var(--lab-tab-lab-count-text); }
+.lab-tab .lab-count { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--lab-tab-lab-count-bg); color: var(--lab-tab-lab-count-text); }
 
 .lab-tab.active { background: var(--lab-tab-active-bg); color: var(--lab-tab-active-text); }
 
@@ -59,13 +70,20 @@ body.mode-problems #runTestsBtn { display: inline-flex; }
 
 .lab-tab .lab-count.full { background: var(--lab-tab-lab-count-full-bg); color: var(--lab-tab-lab-count-full-text); }
 
-.pn-legend { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-muted); }
+.pn-info-wrap { position: relative; flex: none; }
+.pn-info { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; }
+.pn-info .bi { --ic: 16px; }
+.pn-info:hover, .pn-info[aria-expanded="true"] { color: var(--text-light); background: var(--lab-tab-hover-bg); }
+.pn-legend { position: absolute; z-index: 70; right: 0; top: calc(100% + 4px); display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; white-space: nowrap;
+    font-size: 12px; color: var(--text-light); background: var(--bg-popup); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 10px 24px var(--shadow); }
 
-.problem-grid { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.problem-grid { display: flex; flex-wrap: nowrap; gap: 4px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; }
+.problem-grid::-webkit-scrollbar { display: none; }
 
-.grid-wrap { display: flex; align-items: center; gap: 6px; }
+.grid-wrap { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; }
 
-.grid-arrow { display: none; flex: 0 0 auto; width: 34px; height: 32px; align-items: center; justify-content: center; border: 1px solid var(--grid-arrow-border); border-radius: 8px; background: var(--grid-arrow-bg); color: var(--grid-arrow-text); border-color: var(--grid-arrow-border-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.grid-arrow { display: flex; flex: 0 0 auto; width: 24px; height: 24px; align-items: center; justify-content: center; border: 1px solid var(--grid-arrow-border); border-radius: 6px; background: var(--grid-arrow-bg); color: var(--grid-arrow-text); border-color: var(--grid-arrow-border-2); line-height: 1; cursor: pointer; padding: 0; }
+.grid-arrow .bi { --ic: 14px; }
 
 .grid-arrow:active { background: var(--grid-arrow-active-bg); }
 
@@ -73,9 +91,9 @@ body.mode-problems #runTestsBtn { display: inline-flex; }
 
 body.mode-problems .tab-actions > span { display: none; }
 
-.pcell { position: relative; min-width: 42px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--pcell-border); background: var(--pcell-bg); color: var(--pcell-text); font: 600 12px var(--font-sans); cursor: pointer; transition: background .12s, border-color .12s, transform .12s; }
+.pcell { flex: 0 0 auto; position: relative; min-width: 30px; height: 24px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--pcell-border); background: var(--pcell-bg); color: var(--pcell-text); font: 600 11.5px var(--font-sans); cursor: pointer; transition: background .12s, border-color .12s, transform .12s; }
 
-.pcell:hover { background: var(--pcell-hover-bg); border-color: var(--pcell-hover-border); transform: translateY(-1px); }
+.pcell:hover { background: var(--pcell-hover-bg); border-color: var(--pcell-hover-border); }
 
 .pcell.solved { background: var(--pcell-solved-bg); border-color: var(--pcell-solved-border); color: var(--pcell-solved-text); }
 
@@ -83,9 +101,9 @@ body.mode-problems .tab-actions > span { display: none; }
 
 .pcell.current { background: var(--pcell-current-bg); border-color: var(--pcell-current-border); color: var(--pcell-current-text); box-shadow: 0 0 0 2px var(--pcell-current-shadow); }
 
-.pcell .mk-custom { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--pcell-mk-custom-bg); }
+.pcell .mk-custom { position: absolute; top: 2px; right: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--pcell-mk-custom-bg); }
 
-.pcell .mk-file { position: absolute; top: 3px; left: 3px; width: 5px; height: 5px; background: var(--pcell-mk-file-bg); }
+.pcell .mk-file { position: absolute; top: 2px; left: 2px; width: 4px; height: 4px; background: var(--pcell-mk-file-bg); }
 
 .pcell.current .mk-file { background: var(--pcell-current-mk-file-bg); }
 

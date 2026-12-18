@@ -121,7 +121,12 @@ function initHeaderFit() {
 // ‹ › scroll arrows of the problem grid
 function initProblemGridArrows() {
     const gridEl = $("problemGrid"), gp = $("gridPrev"), gn = $("gridNext");
-    const syncArrows = () => { gp.disabled = gridEl.scrollLeft <= 2; gn.disabled = gridEl.scrollLeft + gridEl.clientWidth >= gridEl.scrollWidth - 2; };
+    // arrows only when the row doesn't fit
+    const syncArrows = () => {
+        const fits = gridEl.scrollWidth <= gridEl.clientWidth + 2;
+        gp.classList.toggle("hidden", fits); gn.classList.toggle("hidden", fits);
+        gp.disabled = gridEl.scrollLeft <= 2; gn.disabled = gridEl.scrollLeft + gridEl.clientWidth >= gridEl.scrollWidth - 2;
+    };
     gp.addEventListener("click", () => gridEl.scrollBy({ left: -gridEl.clientWidth * 0.75, behavior: "smooth" }));
     gn.addEventListener("click", () => gridEl.scrollBy({ left: gridEl.clientWidth * 0.75, behavior: "smooth" }));
     gridEl.addEventListener("scroll", syncArrows);

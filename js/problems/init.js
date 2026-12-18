@@ -11,10 +11,32 @@ function initProblems() {
         if (!$("runTestsBtn").classList.contains("is-stop")) { runAllTests(); return; }
         if (testRun && !testRun.finished) cancelTests(); else stopCurrent();
     });
-    $("labTabs").addEventListener("click", (e) => {
+    // lab dropdown and the marks legend (both close on a click elsewhere or Escape)
+    const labMenu = $("labTabs"), labBtn = $("labBtn"), legend = $("pnLegend"), infoBtn = $("pnInfoBtn");
+    infoBtn.innerHTML = ICONS.info;
+    const closePops = () => {
+        labMenu.classList.add("hidden"); labBtn.setAttribute("aria-expanded", "false");
+        legend.classList.add("hidden"); infoBtn.setAttribute("aria-expanded", "false");
+    };
+    labBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = labMenu.classList.contains("hidden");
+        closePops();
+        if (open) { labMenu.classList.remove("hidden"); labBtn.setAttribute("aria-expanded", "true"); }
+    });
+    infoBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = legend.classList.contains("hidden");
+        closePops();
+        if (open) { legend.classList.remove("hidden"); infoBtn.setAttribute("aria-expanded", "true"); }
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".lab-pick") && !e.target.closest(".pn-info-wrap")) closePops(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePops(); });
+    labMenu.addEventListener("click", (e) => {
         const b = e.target.closest("[data-lab]");
         if (!b) return;
         curLab = parseInt(b.dataset.lab, 10);
+        closePops();
         renderNav();
     });
     $("problemGrid").addEventListener("click", (e) => {

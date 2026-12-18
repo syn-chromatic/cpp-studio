@@ -4,11 +4,17 @@
 function renderNav() {
     if (!problemsIndex) return;
     const labs = problemsIndex.labs;
+    const solvedIn = (l) => l.problems.filter((p) => statusOf(l.id, p.id) === "solved").length;
     $("labTabs").innerHTML = labs.map((l) => {
-        const solved = l.problems.filter((p) => statusOf(l.id, p.id) === "solved").length;
-        return `<button class="lab-tab${l.id === curLab ? " active" : ""}" data-lab="${l.id}">${escapeHtml(l.title)}<span class="lab-count${solved === l.problems.length ? " full" : ""}">${solved}/${l.problems.length}</span></button>`;
+        const solved = solvedIn(l);
+        return `<button type="button" role="option" aria-selected="${l.id === curLab}" class="lab-tab${l.id === curLab ? " active" : ""}" data-lab="${l.id}">${escapeHtml(l.title)}<span class="lab-count${solved === l.problems.length ? " full" : ""}">${solved}/${l.problems.length}</span></button>`;
     }).join("");
     const lab = labs.find((l) => l.id === curLab);
+    // the lab button: name, then the solved count in its darker half
+    const solvedHere = solvedIn(lab);
+    $("labBtnName").textContent = lab.title;
+    $("labBtnCount").innerHTML = `${solvedHere}/${lab.problems.length}${ICONS.chevDown}`;
+    $("labBtn").classList.toggle("full", solvedHere === lab.problems.length);
     $("problemGrid").innerHTML = lab.problems.map((p) => {
         const st = statusOf(lab.id, p.id);
         const cur = currentProblem && currentProblem.lab === lab.id && currentProblem.id === p.id;
