@@ -688,7 +688,8 @@
         .intellisense-popup {
             position: absolute;
             z-index: 50;
-            width: 310px;
+            width: 340px;
+            max-width: calc(100% - 8px);
             max-height: 220px;
             overflow-y: auto;
             background-color: #252526;
@@ -712,16 +713,23 @@
             cursor: pointer;
         }
         .intellisense-item.selected {
-            background-color: #04395e;
-            color: #ffffff;
+            background-color: #2f3542;
+            box-shadow: inset 2px 0 0 #8aa4d6;
         }
         .intellisense-label {
-            color: #7dd3fc;
+            color: #d4d4d4;
             font-weight: 600;
+            white-space: nowrap;
         }
-        .intellisense-item.selected .intellisense-label {
-            color: #ffffff;
-        }
+        .intellisense-item .is-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .is-ic { width: 16px; height: 16px; border-radius: 3px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; font: 700 10px var(--font-sans); }
+        .k-fn .intellisense-label { color: #dcdcaa; } .k-fn .is-ic { background: rgba(220,220,170,0.16); color: #dcdcaa; }
+        .k-var .intellisense-label { color: #9cdcfe; } .k-var .is-ic { background: rgba(156,220,254,0.16); color: #9cdcfe; }
+        .k-type .intellisense-label { color: #4ec9b0; } .k-type .is-ic { background: rgba(78,201,176,0.16); color: #4ec9b0; }
+        .k-snip .intellisense-label { color: #c586c0; } .k-snip .is-ic { background: rgba(197,134,192,0.16); color: #c586c0; }
+        .k-hdr .intellisense-label { color: #ce9178; } .k-hdr .is-ic { background: rgba(206,145,120,0.16); color: #ce9178; }
+        .is-sec { padding: 6px 10px 3px; font: 600 10px var(--font-sans); letter-spacing: 0.6px; text-transform: uppercase; color: #7d7d7d; }
+        .is-sec:not(:first-child) { border-top: 1px solid #333; margin-top: 2px; }
         .intellisense-detail {
             color: var(--text-muted);
             font-size: 10px;
@@ -1697,7 +1705,12 @@ let queue = Promise.resolve();
 const pchCache = new Map();   // prelude -> { bytes, header }
 const pchFailed = new Set();
 const PCH_MAX_BYTES = 80 * 1024 * 1024;
-const BASE_FLAGS = ["--target=wasm32-wasip1", "-std=c++17", "-Wall", "-Wextra", "-fno-exceptions"];
+const BASE_FLAGS = ["--target=wasm32-wasip1", "-std=c++17", "-Wall", "-Wextra", "-fno-exceptions", "-Iinc"];
+// libc++ has no <bits/stdc++.h> (a GCC-only header many students use), so provide one
+const STDCXX_SHIM = ["cassert","cctype","cerrno","cfloat","climits","clocale","cmath","cstddef","cstdint","cstdio","cstdlib","cstring","ctime","cwchar",
+    "algorithm","array","bitset","chrono","complex","deque","functional","initializer_list","iomanip","ios","iosfwd","iostream","istream","iterator",
+    "limits","list","map","memory","numeric","optional","ostream","queue","random","ratio","set","sstream","stack","string","string_view","tuple",
+    "type_traits","unordered_map","unordered_set","utility","valarray","variant","vector","fstream","any","cinttypes","numeric"].map((h) => "#include <" + h + ">").join("\n") + "\n";
 
 function extractPrelude(code) {
     const inc = [];
@@ -1790,7 +1803,7 @@ async function buildPch(m) {
     if (!runClang || !m.prelude || pchCache.has(m.prelude) || pchFailed.has(m.prelude)) return done(pchCache.has(m.prelude));
     const t0 = Date.now();
     try {
-        const out = await runClang(["clang++", ...BASE_FLAGS, "-x", "c++-header", "pch.h", "-o", "pch.pch"], { "pch.h": m.prelude }, { stderr: () => {}, stdout: () => {} });
+        const out = await runClang(["clang++", ...BASE_FLAGS, "-x", "c++-header", "pch.h", "-o", "pch.pch"], { "pch.h": m.prelude, inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, { stderr: () => {}, stdout: () => {} });
         const bytes = out && out["pch.pch"];
         if (!(bytes instanceof Uint8Array) || bytes.length > PCH_MAX_BYTES) throw new Error("PCH unusable");
         if (pchCache.size >= 3) pchCache.delete(pchCache.keys().next().value);
@@ -1805,17 +1818,19 @@ async function buildPch(m) {
 async function compile(m) {
     const reply = (obj, transfer) => self.postMessage(Object.assign({ type: "compiled", id: m.id }, obj), transfer || []);
     if (!runClang) return reply({ ok: false, internal: true, stderr: "Compiler is not loaded." });
-    const check = m.mode === "check";
-    const dec = new TextDecoder();
-    let stderr = "";
+    const complete = m.mode === "complete";
+    const check = m.mode === "check" || complete;
+    const dec = new TextDecoder(), decOut = new TextDecoder();
+    let stderr = "", stdout = "";
     const prelude = check && m.usePch ? extractPrelude(m.code) : "";
     const entry = prelude ? pchCache.get(prelude) : null;
     const pchState = !prelude ? "none" : entry ? "used" : pchFailed.has(prelude) ? "none" : "missing";
     const args = ["clang++", ...BASE_FLAGS];
-    const files = { [m.file]: m.code };
+    const files = Object.assign({ inc: { bits: { "stdc++.h": STDCXX_SHIM } } }, m.extra || {}, { [m.file]: m.code }); // other Studio files, so #include "x.cpp" works
     if (check) {
         args.push("-fsyntax-only");
         if (entry) { args.push("-include-pch", "pch.pch"); files["pch.pch"] = entry.bytes; files["pch.h"] = entry.header; }
+        if (complete) args.push("-Xclang", "-code-completion-at=" + m.file + ":" + m.line + ":" + m.col);
     } else {
         args.push("-O2", "-Wl,-z,stack-size=8388608");
         if (m.maxMemoryMb) args.push("-Wl,--max-memory=" + (m.maxMemoryMb * 1024 * 1024));
@@ -1825,15 +1840,22 @@ async function compile(m) {
     try {
         const out = await runClang(args, files, {
             stderr: (b) => { if (b) stderr += dec.decode(b, { stream: true }); },
-            stdout: () => {}
+            stdout: (b) => { if (b && complete) stdout += decOut.decode(b, { stream: true }); }
         });
         stderr += dec.decode();
+        if (complete) return reply({ ok: true, stdout: stdout + decOut.decode() });
         if (check) return reply({ ok: true, stderr, pch: pchState, prelude });
         const wasm = out && out["main.wasm"];
         if (!(wasm instanceof Uint8Array)) return reply({ ok: false, internal: true, stderr: "Compiler finished but produced no main.wasm." });
         reply({ ok: true, stderr, wasm }, [wasm.buffer]);
     } catch (e) {
         stderr += dec.decode();
+        // completion still prints its results when the (unfinished) code has errors
+        if (complete) {
+            stdout += decOut.decode();
+            if (!stdout && entry) return compile(Object.assign({}, m, { usePch: false }));
+            return reply({ ok: true, stdout });
+        }
         // A PCH problem must never produce wrong results: drop it and redo the check without it
         if (check && pchState === "used" && /precompiled|PCH|AST file/i.test(stderr) && !/: error: /.test(stderr)) {
             pchCache.delete(prelude);
@@ -2933,6 +2955,15 @@ int main() {
                         .filter(h => h.startsWith(q))
                         .map(h => ({ label: `<${h}>`, insert: `${h}>`, back: 0, detail: "C++17 Header" }));
                 } else {
+                    // real completion from the compiler: members after "." "->" "::", and every visible name otherwise
+                    const word = (/([A-Za-z_]\w*)$/.exec(lineText) || ["", ""])[1];
+                    const head = lineText.slice(0, lineText.length - word.length);
+                    const member = /(\.|->|::)\s*$/.test(head) && !/\d\.\s*$/.test(head);
+                    if (/\/\/|^\s*#/.test(head) || insideString(head)) { el.intellisensePopup.classList.add("hidden"); return; }
+                    if (member) {
+                        semanticSuggest(pos, word, true, []);
+                        return;
+                    }
                     const tok = lineText.match(/([a-zA-Z_:]+)$/);
                     const q = tok ? tok[1].toLowerCase() : "";
                     if (!force && q.length < 2) {
@@ -2940,7 +2971,8 @@ int main() {
                         return;
                     }
                     replaceLen = q.length;
-                    matches = INTELLISENSE_ITEMS.filter(item => !q || item.label.toLowerCase().includes(q));
+                    matches = INTELLISENSE_ITEMS.filter(item => !q || item.label.toLowerCase().includes(q)).map((m) => ({ ...m, replaceLen }));
+                    if (word.length >= 1 && !/::/.test(q)) { semanticSuggest(pos, word, false, matches); return; }
                 }
 
                 if (matches.length === 0) {
@@ -2948,32 +2980,134 @@ int main() {
                     return;
                 }
 
-                suggestItems = matches.map(m => ({ ...m, replaceLen }));
+                suggestItems = groupSuggestions(matches.map(m => ({ ...m, replaceLen })));
                 suggestIdx = 0;
 
-                const linesBefore = before.split("\n");
-                const ln = linesBefore.length;
-                const col = linesBefore[linesBefore.length - 1].length;
-                const ctx = document.createElement("canvas").getContext("2d");
-                ctx.font = getComputedStyle(el.highlightLayer).font;
-                const charW = ctx.measureText("MMMMMMMMMM").width / 10;
-                const editorW = el.codeScroller.clientWidth + 50;
-                const topPx = Math.min(240, Math.max(26, ln * 22 - el.codeScroller.scrollTop + 10));
-                const leftPx = Math.max(58, Math.min(editorW - 320, 50 + 12 + col * charW - el.codeScroller.scrollLeft));
-
-                el.intellisensePopup.style.top = topPx + "px";
-                el.intellisensePopup.style.left = leftPx + "px";
-                renderAutocompleteList();
-                el.intellisensePopup.classList.remove("hidden");
+                showSuggest(pos);
             }
 
+            function insideString(head) {
+                let inS = false, q = "";
+                for (let i = 0; i < head.length; i++) {
+                    const c = head[i];
+                    if (inS) { if (c === "\\") i++; else if (c === q) inS = false; }
+                    else if (c === '"' || c === "'") { inS = true; q = c; }
+                }
+                return inS;
+            }
+
+            // ---- semantic completion: clang's own -code-completion-at, so it knows every type and function,
+            // including your other Studio files (#include "helper.cpp") ----
+            let semCache = { key: "", items: null }, semTimer = 0, semPendingKey = "";
+            function parseCompletions(out) {
+                const seen = new Map();
+                out.split("\n").forEach((line) => {
+                    const m = /^COMPLETION: (\S+)(?: : (.*))?$/.exec(line);
+                    if (!m) return;
+                    const name = m[1], pat = m[2] || "";
+                    if (name === "Pattern" || /^(_|operator\b|~)/.test(name) || name.startsWith("operator")) return;
+                    const ret = (/^\[#(.*?)#\]/.exec(pat) || [, ""])[1];
+                    const isFn = /\(/.test(pat.replace(/^\[#.*?#\]/, "")) && !/::$/.test(pat);
+                    const isScope = /::$/.test(pat);
+                    const args = isFn ? (/\((.*)\)/.exec(pat.replace(/\[#[^#]*#\]/g, "")) || [, ""])[1].replace(/<#|#>|\{#|#\}/g, "").replace(/\b__(\w)/g, "$1") : "";
+                    let detail = isScope ? "namespace / class" : isFn ? `${ret ? ret.replace(/std::__\w+::/g, "std::") + " " : ""}${name}(${args})` : (ret ? ret.replace(/std::__\w+::/g, "std::") : "");
+                    const prev = seen.get(name);
+                    if (prev) { prev.over = (prev.over || 0) + 1; return; }
+                    const kind = isFn ? "fn" : isScope || (!ret && !/^\[#/.test(pat)) ? "type" : "var";
+                    seen.set(name, { label: name, detail, insert: isFn ? name + "()" : isScope ? name + "::" : name, back: isFn && args.trim() ? 1 : 0, kind, sem: true });
+                });
+                return [...seen.values()].map((it) => (it.over ? Object.assign(it, { detail: it.detail + `  (+${it.over} overload${it.over > 1 ? "s" : ""})` }) : it));
+            }
+            function semanticSuggest(pos, word, member, snippetItems) {
+                const code = el.codeTextarea.value, start = pos - word.length;
+                const key = activeFile + "\u0000" + start + "\u0000" + code.slice(0, start) + "\u0000" + code.slice(pos);
+                const show = (items, loading) => {
+                    if (el.codeTextarea.selectionStart !== pos) return;
+                    const w = word.toLowerCase();
+                    const dotted = member && /(\.|->)\s*[A-Za-z_]*$/.test(el.codeTextarea.value.slice(0, pos));
+                    const pool = dotted ? (items || []).filter((it) => !/::$/.test(it.insert)) : (items || []);
+                    let sem = pool.filter((it) => it.label.toLowerCase().startsWith(w));
+                    if (w) sem = sem.concat(pool.filter((it) => !it.label.toLowerCase().startsWith(w) && it.label.toLowerCase().includes(w)));
+                    if (!member && w.length < 2) sem = [];
+                    const merged = snippetItems.concat(sem.slice(0, 80).map((it) => ({ ...it, replaceLen: word.length })));
+                    if (!merged.length) {
+                        if (loading && member) { suggestItems = [{ label: "Loading suggestions…", detail: "", insert: "", replaceLen: 0, inert: true }]; suggestIdx = 0; showSuggest(pos); }
+                        else el.intellisensePopup.classList.add("hidden");
+                        return;
+                    }
+                    suggestItems = groupSuggestions(merged); suggestIdx = 0; showSuggest(pos);
+                };
+                if (semCache.key === key && semCache.items) { show(semCache.items, false); return; }
+                if (toolchain.state !== "ready") { show(null, false); return; }
+                show(null, true);
+                if (semPendingKey === key) return; // same spot already being completed
+                clearTimeout(semTimer);
+                semTimer = setTimeout(async () => {
+                    semPendingKey = key;
+                    const rows = code.slice(0, start).split("\n");
+                    const line = rows.length, col = new TextEncoder().encode(rows[rows.length - 1]).length + 1;
+                    const res = await compileRequest("complete", activeFile, code, { line, col });
+                    if (semPendingKey === key) semPendingKey = "";
+                    if (!res || !res.ok) return;
+                    semCache = { key, items: parseCompletions(res.stdout || "") };
+                    // refresh against whatever has been typed since (now served from the cache)
+                    if (document.activeElement === el.codeTextarea) openAutocomplete(false);
+                }, member ? 60 : 160);
+            }
+
+            // Put the suggestion list right under the word being typed (or above it when there's no room below)
+            let sgCharW = 0, sgCharFont = null;
+            function placeSuggest(pos) {
+                const pop = el.intellisensePopup;
+                const before = el.codeTextarea.value.slice(0, pos);
+                const rows = before.split("\n");
+                const ln = rows.length, col = rows[rows.length - 1].length;
+                const cs = getComputedStyle(el.codeTextarea);
+                const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                if (sgCharFont !== font) {
+                    const ctx = document.createElement("canvas").getContext("2d");
+                    ctx.font = font; sgCharW = ctx.measureText("MMMMMMMMMM").width / 10; sgCharFont = font;
+                }
+                const lh = parseFloat(cs.lineHeight) || 22;
+                const ta = el.codeTextarea.getBoundingClientRect(), par = (pop.offsetParent || pop.parentElement).getBoundingClientRect();
+                const sc = el.codeScroller.getBoundingClientRect();
+                const caretTop = ta.top - par.top + (parseFloat(cs.paddingTop) || 0) + (ln - 1) * lh;
+                const caretLeft = ta.left - par.left + (parseFloat(cs.paddingLeft) || 0) + col * sgCharW;
+                const visTop = sc.top - par.top, visBottom = sc.bottom - par.top;
+                const ph = pop.offsetHeight, pw = pop.offsetWidth;
+                const below = caretTop + lh + 2;
+                const top = below + ph <= visBottom || caretTop - ph - 2 < visTop ? below : caretTop - ph - 2;
+                pop.style.top = Math.round(top) + "px";
+                pop.style.left = Math.round(Math.max(4, Math.min(caretLeft - 6, par.width - pw - 4))) + "px";
+            }
+            function showSuggest(pos) {
+                renderAutocompleteList();
+                el.intellisensePopup.classList.remove("hidden");
+                placeSuggest(pos);
+            }
+
+
+            const IS_GROUPS = [["snip", "Snippets", "&lt;&gt;"], ["fn", "Functions", "&#402;"], ["var", "Variables", "x"], ["type", "Types and namespaces", "T"], ["hdr", "Headers", "#"]];
+            const kindOf = (it) => it.inert ? "" : it.kind || (/^<.*>$/.test(it.label) ? "hdr" : "snip");
+            // group the list (Snippets, Functions, Variables, Types) keeping each group's order
+            function groupSuggestions(list) {
+                const order = IS_GROUPS.map((g) => g[0]);
+                return list.map((it, i) => [it, i]).sort((a, b) => (order.indexOf(kindOf(a[0])) - order.indexOf(kindOf(b[0]))) || a[1] - b[1]).map((x) => x[0]);
+            }
             function renderAutocompleteList() {
-                el.intellisensePopup.innerHTML = suggestItems.map((item, i) => `
-                    <button type="button" class="intellisense-item ${i === suggestIdx ? "selected" : ""}" data-idx="${i}">
-                        <span class="intellisense-label">${escapeHtml(item.label)}</span>
+                let html = "", lastKind = null;
+                const groups = new Set(suggestItems.map(kindOf));
+                suggestItems.forEach((item, i) => {
+                    const k = kindOf(item);
+                    const g = IS_GROUPS.find((x) => x[0] === k);
+                    if (k !== lastKind && g && groups.size > 1) html += `<div class="is-sec">${g[1]}</div>`;
+                    lastKind = k;
+                    html += `<button type="button" class="intellisense-item k-${k || "none"} ${i === suggestIdx ? "selected" : ""}" data-idx="${i}">
+                        <span class="is-left">${g ? `<span class="is-ic">${g[2]}</span>` : ""}<span class="intellisense-label">${escapeHtml(item.label)}</span></span>
                         <span class="intellisense-detail">${escapeHtml(item.detail)}</span>
-                    </button>
-                `).join("");
+                    </button>`;
+                });
+                el.intellisensePopup.innerHTML = html;
 
                 // keep the highlighted item visible (scroll only the popup, never the page)
                 const pop = el.intellisensePopup, sel = pop.querySelector(".intellisense-item.selected");
@@ -2993,7 +3127,7 @@ int main() {
 
             function applyAutocomplete(idx) {
                 const item = suggestItems[idx];
-                if (!item) return;
+                if (!item || item.inert) return;
                 const pos = el.codeTextarea.selectionStart;
                 const start = pos - item.replaceLen;
                 const val = el.codeTextarea.value;
@@ -3466,12 +3600,19 @@ int main() {
                 if (ok) showToast("Compiler loaded. Errors are now checked as you type.", "success");
             }
 
+            // other Studio files go along so #include "helper.cpp" works (Problems mode compiles one file)
+            function extraFiles(file) {
+                if (document.body.classList.contains("mode-problems")) return {};
+                const x = {};
+                Object.keys(projectBuffers).forEach((n) => { if (n !== file) x[n] = projectBuffers[n]; });
+                return x;
+            }
             function compileRequest(mode, file, code, opts) {
                 return new Promise((resolve) => {
                     if (!toolchain.worker || toolchain.state !== "ready") { resolve({ cancelled: true, reason: "not loaded" }); return; }
                     const id = nextReqId++;
                     pendingReq.set(id, { resolve, mode, file, startedAt: performance.now(), slowShown: false });
-                    toolchain.worker.postMessage({ type: "compile", id, mode, file, code, usePch: !IS_MOBILE, maxMemoryMb: (opts && opts.maxMemoryMb) || 0 });
+                    toolchain.worker.postMessage(Object.assign({ type: "compile", id, mode, file, code, usePch: !IS_MOBILE, extra: extraFiles(file) }, opts || {}));
                 });
             }
 
