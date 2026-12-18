@@ -18,7 +18,6 @@ The compiler (about 100 MB) is downloaded from jsDelivr the first time you press
 
 ## Notes for students
 
-- **Custom tests**: 20 problems (marked with a yellow dot on the problem map) did not have their original tests available. Their tests were written for this site (the examples from the statement plus extra cases), so a result here can differ from the original acm.vgtu.lt site. The page says so on those problems.
 - **Files**: problems that read `in.txt` and write `out.txt` work. The Stdin tab becomes the contents of `in.txt`, and `out.txt` is shown in the Output tab.
 - **Limits**: the time limit is measured in the browser (wall clock, WebAssembly), so timings are not identical to a real judge. The memory limit is applied as the maximum WebAssembly memory. The stack is 8 MB.
 - **Output check**: trailing spaces and blank lines at the end are ignored; everything else must match exactly.

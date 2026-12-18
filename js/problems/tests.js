@@ -26,8 +26,7 @@ function renderTests(summaryNote) {
     else if (firstBad >= 0) { const r = testResults[firstBad]; verdict = `${ST[r.status][0]} on test ${firstBad + 1}`; vcol = ST[r.status][1]; }
     else if (ran > 0 || testResults.some((r) => r.status === "running")) { verdict = "Running..."; vcol = "#38bdf8"; }
     $("testsBadge").textContent = `${passed}/${total}`;
-    const head = `<div class="tests-summary"><span class="tv" style="color:${vcol}">${escapeHtml(summaryNote || verdict)}</span><span style="color:var(--text-muted)">${passed} / ${total} passed &middot; limit ${escapeHtml(p.limits.time)} &middot; ${escapeHtml(p.limits.memory)}</span>` +
-        (p.tests.origin === "generated" ? `<span class="tests-badge custom" title="${escapeHtml(p.tests.note)}">&#9888; Custom tests</span>` : `<span class="tests-badge">Original tests</span>`) + `</div>`;
+    const head = `<div class="tests-summary"><span class="tv" style="color:${vcol}">${escapeHtml(summaryNote || verdict)}</span><span style="color:var(--text-muted)">${passed} / ${total} passed &middot; limit ${escapeHtml(p.limits.time)} &middot; ${escapeHtml(p.limits.memory)}</span></div>`;
     const rows = p.tests.cases.map((c, i) => {
         const r = testResults[i] || { status: "idle" };
         const st = ST[r.status] || ST.idle;

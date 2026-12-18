@@ -384,7 +384,6 @@
     --pcell-current-text: var(--text-bright);
     --pcell-hover-bg: var(--bg-popup-hover);
     --pcell-hover-border: #463211;
-    --pcell-mk-custom-bg: var(--accent-yellow);
     --pcell-mk-file-bg: var(--accent-link);
     --pcell-solved-bg: rgba(78, 194, 122, 0.16);
     --pcell-solved-border: #2f8f58;
@@ -407,9 +406,6 @@
     --test-detail-bg: #0c0804;
     --test-row-bg: var(--bg-sidebar);
     --test-row-open-border: var(--accent-link);
-    --tests-badge-custom-bg: rgba(204, 167, 0, 0.1);
-    --tests-badge-custom-border: var(--accent-amber);
-    --tests-badge-custom-text: var(--accent-yellow);
 
     /* --- Status bar --- */
     --status-btn-hover-bg: rgba(255, 207, 128, 0.16);

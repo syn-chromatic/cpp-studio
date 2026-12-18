@@ -18,8 +18,8 @@ function renderNav() {
     $("problemGrid").innerHTML = lab.problems.map((p) => {
         const st = statusOf(lab.id, p.id);
         const cur = currentProblem && currentProblem.lab === lab.id && currentProblem.id === p.id;
-        const extra = (p.tests === "generated" ? " - custom tests" : "") + (p.io === "file" ? " - in.txt/out.txt" : "");
-        return `<button class="pcell ${st}${cur ? " current" : ""}" data-id="${escapeHtml(p.id)}" title="${escapeHtml(`Problem ${p.id} - ${st}${extra}`)}">${escapeHtml(p.id)}${p.tests === "generated" ? '<i class="mk-custom"></i>' : ""}${p.io === "file" ? '<i class="mk-file"></i>' : ""}</button>`;
+        const extra = p.io === "file" ? " - in.txt/out.txt" : "";
+        return `<button class="pcell ${st}${cur ? " current" : ""}" data-id="${escapeHtml(p.id)}" title="${escapeHtml(`Problem ${p.id} - ${st}${extra}`)}">${escapeHtml(p.id)}${p.io === "file" ? '<i class="mk-file"></i>' : ""}</button>`;
     }).join("");
     const g = $("problemGrid"), c = g.querySelector(".current");
     if (c && g.scrollWidth > g.clientWidth) g.scrollLeft = c.offsetLeft - (g.clientWidth - c.offsetWidth) / 2;
@@ -48,15 +48,11 @@ function renderStatement() {
         if (!ex) return "";
         return `<div class="pp-ex"><div><div class="pp-lbl">${lblIn}</div><pre class="pp-pre">${escapeHtml(ex.input)}</pre></div><div><div class="pp-lbl">${lblOut}</div><pre class="pp-pre">${escapeHtml(ex.output)}</pre></div></div>`;
     });
-    const custom = p.tests.origin === "generated";
-    const badge = custom
-        ? `<span class="tests-badge custom" title="${escapeHtml(p.tests.note)}">&#9888; Custom tests: not the original acm.vgtu.lt tests</span>`
-        : `<span class="tests-badge" title="These are the tests shown on the original acm.vgtu.lt site.">Original tests</span>`;
     $("problemPane").innerHTML =
         `<div class="pp-top"><button id="ppPrev"${nb.prev ? "" : " disabled"} aria-label="Previous problem">${ICONS.left}</button><span>Lab ${p.lab} &middot; ${nb.pos} / ${nb.total}</span><button id="ppNext"${nb.next ? "" : " disabled"} aria-label="Next problem">${ICONS.right}</button></div>` +
         `<h1>${escapeHtml(p.title)}</h1>` +
         `<div class="pp-meta">Input file name: <b>${escapeHtml(p.io.input)}</b><br>Output file name: <b>${escapeHtml(p.io.output)}</b><br>Time limit: <b>${escapeHtml(p.limits.time)}</b> &nbsp; Memory limit: <b>${escapeHtml(p.limits.memory)}</b></div>` +
-        badge + `<div style="height:1px;background:var(--bg-input);margin:14px 0"></div>` + parts.join("");
+        `<div style="height:1px;background:var(--bg-input);margin:14px 0"></div>` + parts.join("");
     $("ppPrev").onclick = () => { if (nb.prev) openProblem(nb.prev.lab, nb.prev.id); };
     $("ppNext").onclick = () => { if (nb.next) openProblem(nb.next.lab, nb.next.id); };
     $("problemPane").scrollTop = 0;
