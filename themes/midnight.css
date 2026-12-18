@@ -520,6 +520,12 @@
 
     /* --- Page, scrollbars and shared bits --- */
     --bldBarFill-bg: var(--accent-sky);
+    --clear-input-btn-bg: #2a2a2a;
+    --clear-input-btn-border: #4a4a4a;
+    --clear-input-btn-hover-bg: #333333;
+    --clear-input-btn-hover-border: #6a6a6a;
+    --clear-input-btn-hover-text: var(--text-bright);
+    --clear-input-btn-text: #e0e0e0;
     --count-pill-bg: var(--bg-input);
     --count-pill-text: var(--text-light);
     --dt-item-dt-item-border-top: var(--bg-input);
