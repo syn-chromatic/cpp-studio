@@ -162,3 +162,11 @@ body.mode-problems .panel-tab { padding: 0 8px; }
     .pcell { min-width: 34px; height: 26px; font-size: 13px; }
     .lab-btn { height: 28px; }
 }
+
+/* test rows never spill out of a narrow panel */
+.tests-wrap { container-type: inline-size; }
+.test-row { min-width: 0; }
+.test-row > * { flex: none; }
+.test-row > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.test-row > .t-sp { flex: 1 1 0; min-width: 0; }
+@container (max-width: 250px) { .test-row .t-src { display: none; } .test-row { gap: 7px; padding: 6px 8px; } }

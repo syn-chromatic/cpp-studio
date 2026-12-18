@@ -30,7 +30,7 @@ function renderTests(summaryNote) {
     const rows = p.tests.cases.map((c, i) => {
         const r = testResults[i] || { status: "idle" };
         const st = ST[r.status] || ST.idle;
-        let html = `<div class="test-row${openTest === i ? " open" : ""}" data-i="${i}"><span class="t-dot" style="background:${st[1]}"></span><b>${escapeHtml(c.name)}</b><span class="t-src">${escapeHtml(c.source)}</span><span class="t-sp"></span><span style="color:${st[1]}">${st[0]}</span><span class="t-time">${r.ms !== undefined ? r.ms + " ms" : ""}</span></div>`;
+        let html = `<div class="test-row${openTest === i ? " open" : ""}" data-i="${i}"><span class="t-dot" style="background:${st[1]}"></span><b>${escapeHtml(c.name)}</b>${c.source === "example" ? `<span class="t-src">example</span>` : ""}<span class="t-sp"></span><span style="color:${st[1]}">${st[0]}</span><span class="t-time">${r.ms !== undefined ? r.ms + " ms" : ""}</span></div>`;
         if (openTest === i) {
             const cached = p._cache[i];
             if (!cached) { html += `<div class="test-detail"><span style="color:var(--text-muted)">Loading...</span></div>`; getCase(i).then(() => renderTests(summaryNote)).catch((e) => { p._cache[i] = { input: "", output: "(could not load: " + e.message + ")" }; renderTests(summaryNote); }); }

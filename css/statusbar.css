@@ -39,3 +39,21 @@
 .status-btn:hover {
             background-color: var(--status-btn-hover-bg);
         }
+
+/* always one line: the error-check text gives way first (cut with "…"), the rest keeps its size */
+.statusbar { gap: 12px; white-space: nowrap; }
+.status-left { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.status-left > * { flex: none; }
+.status-left > #checkStatus { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.status-right { flex: none; }
+#checkStatus .cs-short { display: none; }
+@media (max-width: 768px) {
+    .statusbar { padding: 0 8px; gap: 8px; }
+    .status-left, .status-right { gap: 8px; }
+    #checkStatus .cs-long { display: none; }
+    #checkStatus .cs-short { display: inline; }
+    .mini-meter { padding: 2px 5px; }
+    .mini-track { width: 34px; }
+    #miniPctText { display: none; }
+    .status-btn { padding: 2px 4px; }
+}

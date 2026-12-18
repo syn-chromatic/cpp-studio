@@ -120,13 +120,15 @@ function setPhase(next) {
     setToolchainUI();
 }
 
+// the status bar's error-check text, with a shorter version for phones (see css/statusbar.css)
 function setCheckStatus() {
-    let text;
-    if (toolchain.state !== "ready") text = "Error checking: off (load the compiler)";
-    else if (checkState === "checking") text = "Checking...";
-    else if (pchBuilding) text = "Preparing faster checks (one-time)...";
-    else if (checkState === "failed") text = "Error checking failed";
-    else if (checkState === "done") text = diagnostics.some((d) => d.severity === "error") ? "Errors found" : "✓ No errors";
-    else text = "Error checking: ready";
-    el.checkStatus.textContent = text;
+    let text, short;
+    if (toolchain.state !== "ready") { text = "Error checking: off (load the compiler)"; short = "Checks off"; }
+    else if (checkState === "checking") { text = "Checking..."; short = "Checking…"; }
+    else if (pchBuilding) { text = "Preparing faster checks (one-time)..."; short = "Preparing…"; }
+    else if (checkState === "failed") { text = "Error checking failed"; short = "Check failed"; }
+    else if (checkState === "done") { const bad = diagnostics.some((d) => d.severity === "error"); text = bad ? "Errors found" : "✓ No errors"; short = bad ? "Errors" : "✓ OK"; }
+    else { text = "Error checking: ready"; short = "Checks on"; }
+    el.checkStatus.innerHTML = `<span class="cs-long">${escapeHtml(text)}</span><span class="cs-short">${escapeHtml(short)}</span>`;
+    el.checkStatus.title = text;
 }
