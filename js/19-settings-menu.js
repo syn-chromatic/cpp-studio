@@ -460,7 +460,7 @@ function initEvents() {
     });
     $("clearStdinBtn").addEventListener("click", () => {
         el.stdinInput.value = "";
-        syncStdinBadge();
+        el.stdinInput.dispatchEvent(new Event("input")); // badge, undo history and the input picker follow
     });
 
     // Resizable split pane (mouse, touch and pen)

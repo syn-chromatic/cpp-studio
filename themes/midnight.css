@@ -291,6 +291,14 @@
     --stdin-presets-button-hover-border: var(--accent-link);
     --stdin-presets-button-text: var(--text-light);
     --stdin-presets-text: #94a3b8;
+    --stdin-picker-bg: #2a2a2a;
+    --stdin-picker-border: #4a4a4a;
+    --stdin-picker-text: #e0e0e0;
+    --stdin-picker-hover-bg: #333333;
+    --stdin-picker-hover-border: #6a6a6a;
+    --stdin-picker-dim-text: #9a9a9a;
+    --stdin-picker-meta-text: #7d8590;
+    --stdin-picker-label-text: #8fa3c0;
     --stdin-textarea-bg: #181818;
     --stdin-textarea-text: #e6edf3;
     --term-caret-text: var(--accent-sky);

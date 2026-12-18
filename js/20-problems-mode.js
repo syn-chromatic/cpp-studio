@@ -138,16 +138,71 @@ async function getCase(i) {
     return p._cache[i];
 }
 
+// ---------- default input picker:  ‹ [ Test 5 · 6 of 14 ▾ ] ›  ----------
+// It always mirrors the text box: a preset whose input matches exactly, "Custom" after edits, "No input" when empty.
+let presetList = [];      // [{label, get: () => Promise<string>, text?}]
+let presetFrom = -1;      // last preset put in the box (for "Custom · from Test 5" and the arrows)
+const normInput = (t) => (t || "").replace(/\r\n/g, "\n").replace(/\s+$/, "");
+function stdinLabelHtml(isFile) {
+    const c = (t) => `<code style="color:var(--syntax-variable);">${t}</code>`;
+    return isFile
+        ? `<span class="sl-long">Contents of ${c("in.txt")} (your program reads this file; its ${c("out.txt")} is shown in Output):</span><span class="sl-short">Input (${c("in.txt")})</span>`
+        : `<span class="sl-long">STDIN is passed to ${c("std::cin")}:</span><span class="sl-short">Input (${c("std::cin")})</span>`;
+}
 function renderStdinPresets() {
     const p = currentProblem;
     const isFile = p.io.type === "file";
     $("stdinTabLabel").textContent = isFile ? "in.txt" : "Stdin";
-    $("stdinLabel").innerHTML = isFile
-        ? 'Contents of <code style="color:var(--syntax-variable);">in.txt</code> (your program reads this file; its <code style="color:var(--syntax-variable);">out.txt</code> is shown in Output):'
-        : 'STDIN is passed to <code style="color:var(--syntax-variable);">std::cin</code>:';
-    const btns = p.examples.map((e, i) => (e.input || "").trim() ? `<button data-ex="${i}">Example ${i + 1}</button>` : "").join("") +
-        p.tests.cases.filter((c) => c.source !== "example" && !c.hide_preset).slice(0, 12).map((c) => `<button data-case="${p.tests.cases.indexOf(c)}">${escapeHtml(c.name)}</button>`).join("");
-    $("stdinPresets").innerHTML = btns ? `<span>Insert default input:</span>${btns}` : `<span>This problem reads no input.</span>`;
+    $("stdinLabel").innerHTML = stdinLabelHtml(isFile);
+    presetList = [];
+    p.examples.forEach((e, i) => { if ((e.input || "").trim()) presetList.push({ label: `Example ${i + 1}`, text: e.input, get: () => Promise.resolve(e.input) }); });
+    p.tests.cases.forEach((c, i) => {
+        if (c.source === "example" || c.hide_preset) return;
+        const item = { label: c.name, get: () => getCase(i).then((x) => (item.text = x.input)) };
+        presetList.push(item);
+    });
+    presetFrom = -1;
+    const box = $("stdinPresets");
+    if (!presetList.length) { box.innerHTML = `<span>This problem reads no input.</span>`; return; }
+    box.innerHTML = `<span class="sp-label">Default input</span>
+        <button type="button" class="sp-arrow" data-step="-1" aria-label="Previous input">&#8249;</button>
+        <span class="sp-pick"><span class="sp-show" aria-hidden="true"></span><svg class="sp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>
+            <select class="sp-select" aria-label="Default input">${presetList.map((it, i) => `<option value="${i}">${escapeHtml(it.label)}</option>`).join("")}
+            <option value="none">No input</option><option value="custom" hidden>Custom</option></select></span>
+        <button type="button" class="sp-arrow" data-step="1" aria-label="Next input">&#8250;</button>`;
+    syncPresetPicker();
+    // fetch the tests' inputs in the background so the picker can recognise them in the box
+    Promise.all(presetList.map((it) => it.get().catch(() => null))).then(() => { if (currentProblem === p) syncPresetPicker(); });
+}
+function syncPresetPicker() {
+    const show = document.querySelector("#stdinPresets .sp-show"), sel = document.querySelector("#stdinPresets .sp-select");
+    if (!show || !sel) return;
+    const v = normInput(el.stdinInput.value);
+    const n = presetList.length;
+    let i = -1;
+    if (v) {
+        if (presetFrom >= 0 && presetList[presetFrom].text !== undefined && normInput(presetList[presetFrom].text) === v) i = presetFrom;
+        else i = presetList.findIndex((it) => it.text !== undefined && normInput(it.text) === v);
+    }
+    const isFile = currentProblem && currentProblem.io.type === "file";
+    const small = window.matchMedia("(max-width: 768px)").matches;
+    if (i >= 0) {
+        presetFrom = i;
+        show.innerHTML = `<span class="sp-name">${escapeHtml(presetList[i].label)}</span><span class="sp-meta"> · ${small ? `${i + 1}/${n}` : `${i + 1} of ${n}`}</span>`;
+        sel.value = String(i);
+    } else if (v) {
+        show.innerHTML = `<span class="sp-dim">Custom</span>${presetFrom >= 0 ? `<span class="sp-meta"> · from ${escapeHtml(presetList[presetFrom].label)}</span>` : ""}`;
+        sel.value = "custom";
+    } else {
+        show.innerHTML = `<span class="sp-dim">No input</span><span class="sp-meta"> · ${isFile ? "empty in.txt" : "type in Output"}</span>`;
+        sel.value = "none";
+    }
+    show.parentElement.title = show.textContent;
+}
+function choosePreset(i) {
+    if (i < 0) { presetFrom = -1; setStdin(""); return; }
+    presetFrom = i;
+    presetList[i].get().then((t) => { if (presetFrom === i) setStdin(t); }).catch((err) => showToast(`Couldn't load ${presetList[i].label}: ${err.message}`, "error"));
 }
 
 function setStdin(text) {
@@ -407,7 +462,7 @@ async function setMode(mode) {
         el.stdinInput.dispatchEvent(new Event("input"));
         stdinHist.reset();
         $("stdinTabLabel").textContent = "Stdin";
-        $("stdinLabel").innerHTML = 'STDIN is passed to <code style="color:var(--syntax-variable);">std::cin</code>:';
+        $("stdinLabel").innerHTML = stdinLabelHtml(false);
         $("stdinPresets").innerHTML = "";
         const act = document.querySelector(".panel-tab.active");
         if (act && act.dataset.panel === "tests") switchPanel("output");
@@ -651,11 +706,21 @@ function initProblems() {
         if (row) { const i = parseInt(row.dataset.i, 10); openTest = openTest === i ? -1 : i; renderTests(); }
     });
     $("stdinPresets").addEventListener("click", (e) => {
-        const b = e.target.closest("button");
-        if (!b || !currentProblem) return;
-        if (b.dataset.ex !== undefined) setStdin(currentProblem.examples[parseInt(b.dataset.ex, 10)].input);
-        else if (b.dataset.case !== undefined) getCase(parseInt(b.dataset.case, 10)).then((c) => setStdin(c.input));
+        const b = e.target.closest(".sp-arrow");
+        if (!b || !currentProblem || !presetList.length) return;
+        const n = presetList.length, step = parseInt(b.dataset.step, 10);
+        const v = normInput(el.stdinInput.value);
+        const cur = v ? presetFrom : -1;    // custom: carry on from the last preset; empty: start at either end
+        choosePreset(cur < 0 ? (step > 0 ? 0 : n - 1) : (cur + step + n) % n);
     });
+    $("stdinPresets").addEventListener("change", (e) => {
+        if (!e.target.classList.contains("sp-select")) return;
+        const v = e.target.value;
+        if (v === "none") choosePreset(-1);
+        else if (v !== "custom") choosePreset(parseInt(v, 10));
+    });
+    el.stdinInput.addEventListener("input", () => { if (appMode === "problems") syncPresetPicker(); });
+    window.addEventListener("resize", () => { if (appMode === "problems") syncPresetPicker(); });
     // every edit (typing, auto-indent, brackets, Format, suggestions, undo/redo...) saves; loading a problem doesn't
     // another tab saved progress or this problem's code: take it in
     window.addEventListener("storage", (e) => {

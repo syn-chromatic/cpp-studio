@@ -139,6 +139,30 @@
 
 .stdin-presets:empty { display: none; }
 
+/* default input picker:  ‹ [ Test 5 · 6 of 14 ▾ ] ›  (a native <select> sits invisibly on top, so phones get their own picker) */
+.stdin-presets { flex-wrap: nowrap; }
+.stdin-presets .sp-label { color: var(--stdin-picker-label-text); margin-right: 2px; white-space: nowrap; }
+.stdin-presets .sp-arrow { flex: none; width: 26px; min-height: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 17px; line-height: 1; background: var(--stdin-picker-bg); border: 1px solid var(--stdin-picker-border); color: var(--stdin-picker-text); border-radius: 5px; cursor: pointer; }
+.stdin-presets .sp-arrow:hover { background: var(--stdin-picker-hover-bg); border-color: var(--stdin-picker-hover-border); }
+.sp-pick { position: relative; flex: 1 1 auto; min-width: 0; max-width: 280px; height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 10px;
+    background: var(--stdin-picker-bg); border: 1px solid var(--stdin-picker-border); border-radius: 5px; color: var(--stdin-picker-text); font-size: 12px; box-sizing: border-box; }
+.sp-pick:hover { background: var(--stdin-picker-hover-bg); border-color: var(--stdin-picker-hover-border); }
+.sp-pick:focus-within { border-color: var(--accent-blue); }
+.sp-show { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-dim { color: var(--stdin-picker-dim-text); font-style: italic; }
+.sp-meta { color: var(--stdin-picker-meta-text); font-size: 11px; }
+.sp-chev { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--stdin-picker-dim-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sp-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: 0; }
+.sl-short { display: none; }
+@media (max-width: 768px) {
+    .sl-long { display: none; }
+    .sl-short { display: inline; }
+    .stdin-presets .sp-label { display: none; }
+    .stdin-presets .sp-arrow { width: 30px; height: 30px; min-height: 30px; }
+    .sp-pick { height: 30px; max-width: none; font-size: 12.5px; }
+}
+
 .stdin-presets button { background: transparent; border: 1px solid var(--border-color); color: var(--stdin-presets-button-text); border-radius: 5px; min-height: 26px; padding: 0 10px; font-size: 12px; cursor: pointer; }
 
 .stdin-presets button:hover { border-color: var(--stdin-presets-button-hover-border); }
