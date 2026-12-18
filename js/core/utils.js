@@ -23,12 +23,18 @@ function showToast(message, type = "info") {
     const node = document.createElement("div");
     node.className = "toast " + type;
     node.textContent = message;
+    node.title = "Tap to close";
     container.appendChild(node);
-    setTimeout(() => {
+    let gone = false;
+    const close = (fast) => {
+        if (gone) return;
+        gone = true;
+        node.style.transition = `opacity ${fast ? 0.12 : 0.25}s`;
         node.style.opacity = "0";
-        node.style.transition = "opacity 0.25s";
-        setTimeout(() => node.remove(), 260);
-    }, 2600);
+        setTimeout(() => node.remove(), fast ? 130 : 260);
+    };
+    node.addEventListener("click", () => close(true)); // tap or click closes it early
+    setTimeout(() => close(false), 2600);
 }
 
 function switchPanel(panelName) {

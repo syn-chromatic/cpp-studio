@@ -57,6 +57,8 @@
             font-size: 12px;
             box-shadow: 0 6px 20px var(--toast-shadow);
             animation: slideIn 0.18s ease-out;
+            pointer-events: auto;   /* the container lets clicks through; a toast itself closes on tap */
+            cursor: pointer;
         }
 
 .toast.success { border-left-color: var(--toast-success-border-left); }
