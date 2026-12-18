@@ -63,8 +63,8 @@
 .st-cc-dot.loading { background: var(--toolchain-pill-status-dot-pulse-bg); }
 .st-cc-dot.ready { background: var(--toolchain-pill-status-dot-ready-bg); }
 .st-cc-dot.failed { background: var(--toolchain-pill-status-dot-failed-bg); }
-.st-cc-name { font-weight: 600; white-space: nowrap; }
-.st-cc-meta { margin-left: auto; color: var(--st-q-text); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-cc-name { font-weight: 600; white-space: nowrap; flex: none; }
+.st-cc-meta { margin-left: auto; min-width: 0; color: var(--st-q-text); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-cc-bar { height: 4px; border-radius: 2px; background: var(--st-seg-border); overflow: hidden; }
 .st-cc-bar i { display: block; height: 100%; background: var(--toolchain-pill-status-dot-pulse-bg); }
 .st-cc-btn { justify-self: start; }

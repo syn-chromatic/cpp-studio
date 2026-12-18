@@ -39,10 +39,10 @@ function compilerCardHtml() {
     const st = toolchain.state === "ready" || toolchain.state === "loading" || toolchain.state === "failed" ? toolchain.state : "unloaded";
     const mb = (b) => Math.round(b / 1048576);
     const pct = Math.max(0, Math.min(100, Math.round((toolchain.loaded / CLANG_TOTAL_BYTES) * 100)));
-    const ver = CLANG_VERSION.split("-")[0];
+    const ver = CLANG_VERSION.split(/[.-]/)[0];
     const name = { unloaded: "Compiler not loaded", loading: "Loading compiler", ready: "Compiler ready", failed: "Couldn't load the compiler" }[st];
     const meta = st === "loading" ? (toolchain.loaded >= CLANG_TOTAL_BYTES - 1024 ? "starting…" : `${pct}% · ${mb(toolchain.loaded)} of ${mb(CLANG_TOTAL_BYTES)} MB`)
-        : st === "ready" ? `Clang ${escapeHtml(ver)} · in your browser` : st === "failed" ? "try again" : `~${mb(CLANG_TOTAL_BYTES)} MB, cached after`;
+        : st === "ready" ? `Clang ${escapeHtml(ver)}` : st === "failed" ? "try again" : `~${mb(CLANG_TOTAL_BYTES)} MB, cached after`;
     return `<div class="st-cc"><div class="st-cc-row"><span class="st-cc-dot ${st}"></span><span class="st-cc-name">${name}</span><span class="st-cc-meta">${meta}</span></div>`
         + (st === "loading" ? `<div class="st-cc-bar"><i style="width:${pct}%"></i></div>` : "")
         + (st === "unloaded" || st === "failed" ? `<button type="button" class="btn btn-xs st-cc-btn" data-cc-load>${st === "failed" ? "Retry" : "Load compiler"}</button>` : "")
